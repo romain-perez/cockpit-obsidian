@@ -1,0 +1,279 @@
+/* "Aujourd'hui · Accueil" of the plugin (TodayHud.tsx), "Hologramme" style. Tokens: hologram.css. */
+.cockpit-app .hud {
+  display: grid;
+  gap: 16px;
+  max-width: 1180px;
+  margin: 0 auto;
+  color: var(--text);
+}
+.cockpit-app .hud a {
+  color: inherit;
+  text-decoration: none;
+}
+.cockpit-app .hud a:hover {
+  color: var(--hud-accent);
+}
+.cockpit-app .hud-label {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.cockpit-app .hud-muted {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.cockpit-app .hud-panel {
+  position: relative;
+  min-width: 0;
+  padding: 14px 16px;
+  background: rgba(10, 22, 36, 0.55);
+  border: 1px solid var(--line);
+}
+.cockpit-app .hud-panel::before,
+.cockpit-app .hud-panel::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--hud-accent);
+}
+.cockpit-app .hud-panel::before {
+  top: -1px;
+  left: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.cockpit-app .hud-panel::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+
+/* current course */
+.cockpit-app .hud-now {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 18px;
+  align-items: center;
+  margin-top: 8px;
+}
+.cockpit-app .hud-ring {
+  position: relative;
+  width: 118px;
+  height: 118px;
+}
+.cockpit-app .hud-ring svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.cockpit-app .hud-ring circle {
+  fill: none;
+}
+.cockpit-app .hud-ring .track {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.cockpit-app .hud-ring .inner {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.cockpit-app .hud-ring .arc {
+  stroke: var(--c);
+  stroke-width: 3;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 4px var(--c));
+  transition: stroke-dashoffset 0.8s ease;
+}
+.cockpit-app .hud-ring .value {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.cockpit-app .hud-ring .value b {
+  font: 600 23px var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+.cockpit-app .hud-ring .value small {
+  font: 10px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.cockpit-app .hud-course {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cockpit-app .hud-course .code {
+  justify-self: start;
+  font: 700 32px/1 var(--font-title);
+  letter-spacing: 0.06em;
+  color: var(--c);
+  text-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent);
+}
+.cockpit-app .hud a.code:hover {
+  color: var(--c);
+  text-decoration: underline 1px;
+  text-underline-offset: 5px;
+}
+.cockpit-app .hud-course .title {
+  font-size: 15.5px;
+}
+.cockpit-app .hud-course .meta {
+  font: 12px var(--font-mono);
+  color: var(--muted);
+}
+.cockpit-app .hud-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font: 12px var(--font-mono);
+  color: var(--muted);
+}
+.cockpit-app .hud-next b {
+  color: var(--text);
+  font-weight: 500;
+}
+.cockpit-app .hud-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 6px var(--c);
+}
+
+/* week and tasks */
+.cockpit-app .hud-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.cockpit-app .hud-week {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.cockpit-app .hud-day {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+}
+.cockpit-app .hud-day.today {
+  border-color: var(--hud-accent);
+  box-shadow: inset 0 0 14px rgba(95, 212, 255, 0.08);
+}
+.cockpit-app .hud-day .d {
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.cockpit-app .hud-day.today .d {
+  color: var(--hud-accent);
+}
+.cockpit-app .hud-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 11.5px var(--font-mono);
+}
+.cockpit-app .hud-chip.exam {
+  color: var(--hud-exam);
+}
+.cockpit-app .hud-chip.free {
+  color: var(--muted);
+}
+.cockpit-app .hud-tasks {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cockpit-app .hud-task {
+  display: grid;
+  grid-template-columns: 3px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.cockpit-app .hud-task i {
+  align-self: stretch;
+  min-height: 18px;
+  background: var(--c);
+}
+.cockpit-app .hud-task > :nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cockpit-app .hud-task .when {
+  font: 11px var(--font-mono);
+  color: var(--muted);
+}
+.cockpit-app .hud-task.urgent .when {
+  color: var(--hud-exam);
+}
+
+/* CFC */
+.cockpit-app .hud-cfc {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+.cockpit-app .hud-cfc b {
+  font: 600 32px var(--font-title);
+  font-variant-numeric: tabular-nums;
+  color: var(--hud-accent);
+  text-shadow: 0 0 14px var(--hud-glow);
+}
+.cockpit-app .hud-cfc .scale {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+}
+.cockpit-app .hud-cfc .bar {
+  position: relative;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+}
+.cockpit-app .hud-cfc .bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--hud-accent);
+  box-shadow: 0 0 8px var(--hud-glow);
+}
+.cockpit-app .hud-cfc .ticks {
+  display: flex;
+  justify-content: space-between;
+  font: 10px var(--font-mono);
+  color: var(--muted);
+}
+
+@container (max-width: 700px) {
+  .cockpit-app .hud-cols,
+  .cockpit-app .hud-now {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cockpit-app .hud-ring .arc {
+    transition: none;
+  }
+}

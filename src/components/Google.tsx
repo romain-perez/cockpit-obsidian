@@ -4,6 +4,7 @@ import type { GoogleStatus } from "../../shared/types.ts";
 import { post } from "../api.ts";
 import { useConfig } from "../config.tsx";
 import { Icon } from "./Icon.tsx";
+import { host } from "../host.ts";
 
 const POLL_MS = 1500;
 
@@ -20,7 +21,9 @@ export function GooglePanel() {
   }, [message]);
 
   const load = useCallback(async () => {
-    const response = await fetch("/api/google").catch(() => null);
+    const response = await host()
+      .fetch("/api/google")
+      .catch(() => null);
     if (response?.ok) setStatus(await response.json());
   }, []);
   useEffect(() => {

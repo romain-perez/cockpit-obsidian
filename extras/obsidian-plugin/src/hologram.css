@@ -1,0 +1,250 @@
+/* "Hologramme" theme of the Cockpit inside Obsidian: cyan on night blue, thin lines, square corners.
+   Loaded after the web stylesheet (scoped to .cockpit-app): it redefines its tokens, then retouches the components.
+   Fonts are bundled (works offline). */
+@import "@fontsource/oxanium/latin-500.css";
+@import "@fontsource/oxanium/latin-600.css";
+@import "@fontsource/oxanium/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+
+/* ---------- the tab: a fixed frame, the Cockpit scrolls inside ---------- */
+.cockpit-view {
+  padding: 0 !important;
+  overflow: hidden !important;
+  position: relative;
+}
+.cockpit-app {
+  /* tokens of the web interface */
+  --ink: #05080e;
+  --ink-2: #0b1a2b;
+  --warm: #06101b;
+  --text: #d8e6f2;
+  --muted: #7b8ea3;
+  --line: rgba(95, 212, 255, 0.16);
+  --glass: rgba(10, 22, 36, 0.62);
+  --peach: #5fd4ff;
+  --peach-ink: #031018;
+  --red: #f87171;
+  --green: #4ade80;
+  --font-title: "Oxanium", var(--font-interface);
+  --font-text: var(--font-interface);
+  --font-mono: "JetBrains Mono", var(--font-monospace);
+  --dock-accent: #5fd4ff;
+  --dock-time: #7cc7ff;
+  --dock-action: #8fe3ff;
+  --dock-reading: #9fb8ff;
+  --dock-measure: #6fe0d0;
+  --dock-cards: #a6e6ff;
+  --dock-share: #5fd4ff;
+  --dock-neutral: #7b8ea3;
+  /* tokens of the "Aujourd'hui" screen */
+  --hud-accent: #5fd4ff;
+  --hud-glow: rgba(95, 212, 255, 0.45);
+  --hud-exam: #f87171;
+
+  /* A fixed frame (fixed elements such as the dock and the search stay in it); the interface scrolls inside (.app) */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size; /* sizes of the web stylesheet are sizes of the tab (scope-css.ts) */
+  transform: translateZ(0);
+  outline: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(95, 212, 255, 0.022) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 70% at 70% 0%, #0b1a2b, #05080e 65%) !important;
+}
+/* Obsidian styles every button: back to the Cockpit's own look */
+.cockpit-app button {
+  height: auto;
+  box-shadow: none;
+  letter-spacing: inherit;
+}
+.cockpit-app .app {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* In a box of fixed height, the content takes the height of what it shows (not of the tab):
+   the space below it stays free for the dock. The web page grows with its content instead. */
+.cockpit-app .app > * {
+  flex-shrink: 0;
+}
+.cockpit-app .app > .scene {
+  flex: 1 0 auto;
+}
+/* classes that Obsidian also styles everywhere (.card, .message): back to the Cockpit's own look */
+.cockpit-app .card {
+  background-color: transparent;
+}
+.cockpit-app .message {
+  display: block;
+}
+
+/* ---------- square corners everywhere, except round marks ---------- */
+.cockpit-app
+  :is(
+    .panel,
+    .card,
+    .strip,
+    .day,
+    .spaces button,
+    .button,
+    .dock,
+    .dock-item,
+    .search,
+    .results,
+    .task,
+    .journal,
+    .project-card,
+    .module-card,
+    .semester-tile,
+    .cal-cell,
+    .cal-detail,
+    .google-panel,
+    .drive-status,
+    .cfc-card,
+    .activity-tile,
+    .terminal,
+    .segment,
+    .pill,
+    .message,
+    .folder-group,
+    .course-block,
+    input,
+    select,
+    textarea
+  ) {
+  border-radius: 0 !important;
+}
+
+/* ---------- top bar: the name glows, monospace details ---------- */
+.cockpit-app .breadcrumb {
+  font: 700 17px var(--font-title);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--hud-accent);
+  text-shadow: 0 0 14px var(--hud-glow);
+}
+.cockpit-app .breadcrumb span {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-shadow: none;
+  margin-left: 6px;
+}
+.cockpit-app .clock b {
+  font: 600 30px/1 var(--font-title);
+  letter-spacing: 0.04em;
+}
+.cockpit-app .clock small {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- spaces, buttons: thin frames, cyan when active ---------- */
+.cockpit-app .spaces button {
+  background: transparent;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cockpit-app .spaces button.on,
+.cockpit-app .spaces button[aria-pressed="true"],
+.cockpit-app .spaces button[aria-current="page"] {
+  background: transparent;
+  color: var(--hud-accent);
+  border-color: var(--hud-accent);
+  box-shadow:
+    0 0 12px rgba(95, 212, 255, 0.18),
+    inset 0 0 12px rgba(95, 212, 255, 0.08);
+}
+.cockpit-app .button {
+  background: transparent;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.cockpit-app .button:hover {
+  border-color: var(--hud-accent);
+  color: var(--hud-accent);
+  background: transparent;
+}
+.cockpit-app .button.peach {
+  background: transparent;
+  color: var(--hud-accent);
+  border-color: var(--hud-accent);
+  box-shadow: 0 0 10px rgba(95, 212, 255, 0.2);
+}
+
+/* ---------- panels and cards: night glass, square brackets on two corners ---------- */
+.cockpit-app :is(.panel, .strip, .google-panel, .drive-status, .cfc-card) {
+  backdrop-filter: none;
+  background:
+    linear-gradient(var(--hud-accent), var(--hud-accent)) top left / 12px 1.5px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) top left / 1.5px 12px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) bottom right / 12px 1.5px no-repeat,
+    linear-gradient(var(--hud-accent), var(--hud-accent)) bottom right / 1.5px 12px no-repeat,
+    var(--glass);
+}
+.cockpit-app .card {
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.cockpit-app h2,
+.cockpit-app h3 {
+  font-family: var(--font-title);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- day strip: the selected day is framed, its content stays readable ---------- */
+.cockpit-app .strip .day.selected {
+  background: rgba(95, 212, 255, 0.08);
+  color: var(--hud-accent);
+  box-shadow: inset 0 0 0 1px var(--hud-accent);
+}
+.cockpit-app .strip .day.selected small {
+  color: var(--text);
+}
+.cockpit-app .strip .day.selected .dots i {
+  background: var(--hud-accent) !important;
+}
+
+/* ---------- dock: a thin frame, labels in capitals ---------- */
+.cockpit-app .dock {
+  background: rgba(5, 12, 20, 0.82);
+  border-color: var(--line);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 22px rgba(95, 212, 255, 0.08);
+}
+.cockpit-app .dock-item {
+  background: transparent;
+}
+.cockpit-app .dock-label {
+  font-family: var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- search ---------- */
+.cockpit-app .search-backdrop {
+  background: rgba(2, 6, 12, 0.72);
+}
+.cockpit-app .search {
+  background: #07111c;
+  border: 1px solid var(--hud-accent);
+  box-shadow: 0 0 30px rgba(95, 212, 255, 0.15);
+}
+
+/* ---------- forms ---------- */
+.cockpit-app :is(input, select, textarea):focus {
+  outline: 1px solid var(--hud-accent) !important;
+  box-shadow: 0 0 10px rgba(95, 212, 255, 0.25);
+}
+.cockpit-app :focus-visible {
+  outline-color: var(--hud-accent);
+  border-radius: 0;
+}

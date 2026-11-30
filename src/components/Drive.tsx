@@ -5,6 +5,7 @@ import { post } from "../api.ts";
 import { useConfig } from "../config.tsx";
 import { plural } from "../utils.ts";
 import { Icon } from "./Icon.tsx";
+import { host } from "../host.ts";
 
 interface DriveResponse {
   status: DriveStatus;
@@ -34,7 +35,7 @@ export function DriveView({ onUploaded }: { onUploaded?: () => void }) {
 
   const load = useCallback(async () => {
     try {
-      const r = await fetch("/api/drive");
+      const r = await host().fetch("/api/drive");
       if (r.ok) {
         setResponse(await r.json());
         setError(null);
@@ -213,7 +214,7 @@ export function DriveView({ onUploaded }: { onUploaded?: () => void }) {
           {lines.map((line, i) => (
             <span
               key={i}
-              className={line.startsWith("$") ? "prompt" : /^\s*✓|✅/.test(line) ? "ok" : /✗|⚠️|erreur/i.test(line) ? "fail" : ""}
+              className={line.startsWith("$") ? "command" : /^\s*✓|✅/.test(line) ? "ok" : /✗|⚠️|erreur/i.test(line) ? "fail" : ""}
             >
               {line}
               {"\n"}

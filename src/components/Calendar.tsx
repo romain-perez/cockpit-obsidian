@@ -6,6 +6,7 @@ import { useConfig } from "../config.tsx";
 import { addDaysIso, MONTHS, parseDate, periodLabel, toIsoDate, weekdayName } from "../utils.ts";
 import { GooglePanel } from "./Google.tsx";
 import { Icon } from "./Icon.tsx";
+import { host } from "../host.ts";
 
 const WEEKDAY_HEADERS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const GRID_DAYS = 42; // always 6 weeks
@@ -63,7 +64,7 @@ export function CalendarView({ onChange }: { onChange?: () => void }) {
   const range = `from=${toIsoDate(start)}&to=${toIsoDate(end)}`;
 
   const load = async () => {
-    const response = await fetch(`/api/calendar?${range}`);
+    const response = await host().fetch(`/api/calendar?${range}`);
     if (response.ok) setData(await response.json());
   };
   useEffect(() => {

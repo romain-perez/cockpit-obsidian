@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { SearchResult, VaultArea } from "../../shared/types.ts";
 import { openNote } from "../api.ts";
 import { Icon } from "./Icon.tsx";
+import { host } from "../host.ts";
 
 const AREA_NAMES: Record<VaultArea, string> = { school: "École", assistant: "Assistant", personal: "Perso", other: "Vault" };
 
@@ -25,7 +26,7 @@ export function Search({ onClose }: { onClose: () => void }) {
       return;
     }
     const timer = setTimeout(async () => {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      const response = await host().fetch(`/api/search?q=${encodeURIComponent(query)}`);
       if (response.ok) {
         setResults(await response.json());
         setSelected(0);

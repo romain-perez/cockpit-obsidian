@@ -1,7 +1,8 @@
 // Cockpit: dashboard of the whole vault, in spaces Aujourd'hui · École · Projets · Perso.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { ActivityData, PersonalData, ProjectsData, PublicConfig, SchoolData, TodayData } from "../shared/types.ts";
 import { openNote, useApi } from "./api.ts";
+import { host } from "./host.ts";
 import { projectCard, schoolCards, todayCards } from "./cards.ts";
 import { ConfigContext, useConfig } from "./config.tsx";
 import { readRoute, writeRoute, type Route, type Space } from "./routes.ts";
@@ -48,8 +49,13 @@ function Loading({ error }: { error: string | null }) {
   );
 }
 
+export interface AppProps {
+  /** Replaces the carousel of "Aujourd'hui · Accueil" (Obsidian plugin: the "Hologramme" screen). */
+  todayHome?: (today: TodayData) => ReactNode;
+}
+
 /** Loads the public configuration once, then renders the Cockpit. */
-export default function App() {
+export default function App({ todayHome }: AppProps = {}) {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
   if (!config)
     return (
@@ -59,12 +65,12 @@ export default function App() {
     );
   return (
     <ConfigContext.Provider value={config}>
-      <Cockpit />
+      <Cockpit todayHome={todayHome} />
     </ConfigContext.Provider>
   );
 }
 
-function Cockpit() {
+function Cockpit({ todayHome }: AppProps) {
   const { drive } = useConfig();
   const [route, setRoute] = useState<Route>(readRoute);
   const { space, view } = route;
@@ -75,11 +81,7 @@ function Cockpit() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
 
-  useEffect(() => {
-    const follow = () => setRoute(readRoute());
-    addEventListener("hashchange", follow);
-    return () => removeEventListener("hashchange", follow);
-  }, []);
+  useEffect(() => host().onRouteChange(() => setRoute(readRoute())), []);
 
   // Shortcuts: "/" or Ctrl+K opens the search
   useEffect(() => {
@@ -90,20 +92,23 @@ function Cockpit() {
         setSearching(true);
       }
     };
-    addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    const target = host().events();
+    target.addEventListener("keydown", onKey as EventListener);
+    return () => target.removeEventListener("keydown", onKey as EventListener);
   }, []);
 
-  // Every obsidian:// link goes through the server (browsers often block these links)
+  // Every obsidian:// link goes through the host (web: the server, as browsers often block these links; plugin: Obsidian)
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest?.("a[href^='obsidian://']") as HTMLAnchorElement | null;
-      if (!anchor || e.button !== 0 || e.ctrlKey || e.metaKey) return;
+      if (!anchor || e.button !== 0) return;
+      if (host().kind === "web" && (e.ctrlKey || e.metaKey)) return; // the browser handles it
       e.preventDefault();
-      openNote(anchor.getAttribute("href")!);
+      openNote(anchor.getAttribute("href")!, e);
     };
-    document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    const target = host().events();
+    target.addEventListener("click", onClick as EventListener);
+    return () => target.removeEventListener("click", onClick as EventListener);
   }, []);
 
   const today = useApi<TodayData>("/api/today", space === "today");
@@ -154,11 +159,13 @@ function Cockpit() {
 
   const selectSpace = (next: Space) => go({ space: next, view: docks[next][0].id });
   const spaceTitle = SPACES.find((s) => s.id === space)!.title;
-  const showStrip = schoolData && selectedDay && view === "home" && (space === "today" || space === "school");
+  const customToday = space === "today" && view === "home" && !!todayHome;
+  const showStrip = schoolData && selectedDay && view === "home" && (space === "today" || space === "school") && !customToday;
   const current = { today, school, projects, personal }[space];
 
   const content = () => {
     if (!current.data) return <Loading error={current.error} />;
+    if (customToday && today.data) return todayHome!(today.data);
     if (view === "home")
       return cards.length ? (
         <Carousel cards={cards} />

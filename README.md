@@ -72,6 +72,10 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 - **Journal** : une note `AAAA-MM-JJ.md` par jour dans `vault.journalFolder`, sections `## Sujet` avec puces `- **Demande** : …` et `- **Prochaine étape** : …`.
 - **Agenda** : créé au premier ajout (`vault.agendaFile`), un tableau éditable à la main. Un rendez-vous sur plusieurs jours a son dernier jour dans la colonne « Fin » (`AAAA-MM-JJ`, ou `AAAA-MM-JJ HH:MM` avec une heure de fin).
 
+## Dans Obsidian (facultatif)
+
+Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, en style « Hologramme » : mêmes espaces, mêmes vues, notes ouvertes directement dans Obsidian. Il passe par ce serveur pour les données et les actions. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
+
 ## Synchro Google Agenda (facultatif)
 
 Le Cockpit crée deux calendriers (cours et perso) et les tient à jour ; un événement ajouté sur le téléphone dans le calendrier perso devient une ligne de l'agenda (et suit ses modifications). Le Cockpit ne modifie jamais un événement qu'il n'a pas créé.

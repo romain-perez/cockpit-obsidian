@@ -4,6 +4,10 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Corrigé : Perso → Dossiers : les titres de notes trop longs sont coupés au lieu d'élargir la carte (dates et nombre de notes de nouveau visibles).
+
+- Ajouté : plugin Obsidian facultatif (`extras/obsidian-plugin`) : **tout le Cockpit dans un onglet Obsidian**, style « Hologramme » (mêmes espaces, vues et recherche ; accueil d'« Aujourd'hui » avec le cours en cours et son anneau de progression), notes ouvertes dans Obsidian avec aperçu, vue mémorisée par l'onglet, icône, commande et réglages. L'interface web passe par un hôte (`src/host.ts`) qui ne change rien à son comportement dans le navigateur. Compilé par `npm run build`.
+
 ## [1.4.0] - 2026-11-26
 
 - Ajouté : rendez-vous sur plusieurs jours : case « Plusieurs jours » et champ « Jusqu'au » dans le calendrier, affichage sur chaque jour de la période (« du 21 au 27 décembre »), dernier jour écrit dans la colonne « Fin » de l'agenda (les lignes existantes ne changent pas), synchro Google dans les deux sens. Les examens restent sur un seul jour.

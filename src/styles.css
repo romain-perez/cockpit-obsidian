@@ -1390,6 +1390,7 @@ code {
   gap: 14px;
 }
 .project-card {
+  min-width: 0;
   border-radius: 18px;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1475,7 +1476,9 @@ code {
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* long titles are cut, they do not widen the card */
   gap: 4px;
+  min-width: 0;
 }
 .note-list li {
   display: flex;
@@ -2275,7 +2278,7 @@ code {
   white-space: pre-wrap;
   word-break: break-word;
 }
-.terminal .prompt {
+.terminal .command {
   color: var(--peach);
 }
 .terminal .ok {

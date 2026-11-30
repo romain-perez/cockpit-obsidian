@@ -1,4 +1,6 @@
-// Routing through the address: #<space>/<view> (e.g. #school/stats).
+// Routing: <space>/<view> (e.g. school/stats), kept by the host (address of the page, or the Obsidian tab).
+import { host } from "./host.ts";
+
 export type Space = "today" | "school" | "projects" | "personal";
 
 export const VIEWS: Record<Space, string[]> = {
@@ -14,7 +16,7 @@ export interface Route {
 }
 
 export function readRoute(): Route {
-  const [first, second] = location.hash.replace(/^#/, "").split("/");
+  const [first, second] = host().readRoute().split("/");
   if (first in VIEWS) {
     const space = first as Space;
     return { space, view: VIEWS[space].includes(second) ? second : VIEWS[space][0] };
@@ -23,6 +25,5 @@ export function readRoute(): Route {
 }
 
 export function writeRoute({ space, view }: Route): void {
-  const hash = space === "today" && view === "home" ? "" : `#${space}${view === VIEWS[space][0] ? "" : `/${view}`}`;
-  history.replaceState(null, "", location.pathname + location.search + hash);
+  host().writeRoute(space === "today" && view === "home" ? "" : `${space}${view === VIEWS[space][0] ? "" : `/${view}`}`);
 }
