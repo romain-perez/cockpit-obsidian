@@ -1,7 +1,7 @@
 {
   "id": "cockpit",
   "name": "Cockpit",
-  "version": "0.2.0",
+  "version": "1.5.0",
   "minAppVersion": "1.8.0",
   "description": "Tout le Cockpit dans un onglet Obsidian (style Hologramme). Passe par le serveur du Cockpit pour les données et les actions.",
   "author": "Romain Perez",
