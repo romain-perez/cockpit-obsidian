@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : plugin Obsidian facultatif (`extras/obsidian-plugin`) : le Cockpit dans un onglet Obsidian, style « Hologramme » (cours en cours avec anneau de progression, cours suivant, semaine et examens, « À faire », note CFC provisoire), notes ouvertes dans Obsidian avec aperçu, icône, commande et réglages (adresse du serveur, ouverture au démarrage). Compilé par `npm run build`.
+
 ## [1.4.0] - 2026-11-26
 
 - Ajouté : rendez-vous sur plusieurs jours : case « Plusieurs jours » et champ « Jusqu'au » dans le calendrier, affichage sur chaque jour de la période (« du 21 au 27 décembre »), dernier jour écrit dans la colonne « Fin » de l'agenda (les lignes existantes ne changent pas), synchro Google dans les deux sens. Les examens restent sur un seul jour.
