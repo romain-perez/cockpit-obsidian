@@ -1,6 +1,8 @@
 // Cockpit plugin for Obsidian: opens the Cockpit dashboard in an Obsidian tab ("Hologramme" style).
 // Data comes from the Cockpit server (Google sync, git, Drive stay there); this plugin only shows it.
 import { App, Plugin, PluginSettingTab, Setting, type WorkspaceLeaf } from "obsidian";
+import "../../../src/styles.css"; // the web interface, scoped to the tab when building (scope-css.ts)
+import "./hologram.css";
 import "./styles.css";
 import { CockpitView, VIEW_TYPE } from "./view.tsx";
 

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { DriveStatus, SchoolData } from "../../shared/types.ts";
 import type { Card } from "../cards.ts";
 import { openFolder } from "../api.ts";
+import { host } from "../host.ts";
 import { useConfig } from "../config.tsx";
 import { dayOfMonth, drawWaves, longDate, plural, seedOf, shortWeekday } from "../utils.ts";
 import { Icon } from "./Icon.tsx";
@@ -40,9 +41,11 @@ export function TopBar({ breadcrumb, onSearch }: { breadcrumb: string; onSearch:
         </button>
         <b>{now.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" })}</b>
         <small>{longDate(now)}</small>
-        <a className="button" href={`obsidian://open?vault=${encodeURIComponent(vaultName)}`}>
-          <Icon name="obsidian" size={14} /> Ouvrir Obsidian
-        </a>
+        {host().kind === "web" && (
+          <a className="button" href={`obsidian://open?vault=${encodeURIComponent(vaultName)}`}>
+            <Icon name="obsidian" size={14} /> Ouvrir Obsidian
+          </a>
+        )}
       </div>
     </header>
   );
@@ -131,8 +134,9 @@ export function Carousel({ cards }: { cards: Card[] }) {
       if (e.key === "ArrowRight") move(1);
       if (e.key === "ArrowLeft") move(-1);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const target = host().events();
+    target.addEventListener("keydown", onKey as EventListener);
+    return () => target.removeEventListener("keydown", onKey as EventListener);
   });
 
   // Swipe with a finger or the mouse

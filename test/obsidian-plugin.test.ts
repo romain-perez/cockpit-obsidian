@@ -9,10 +9,12 @@ import {
   longDate,
   notePathFromLink,
   remainingLabel,
+  resolveExternalLink,
   ringArc,
   schoolDays,
   visibleTasks,
 } from "../extras/obsidian-plugin/src/logic.ts";
+import { HOLOGRAM_COLORS, recolor, scopeCss, scopeSelector } from "../extras/obsidian-plugin/scope-css.ts";
 import type { SchoolDay, Task } from "../shared/types.ts";
 
 test("plugin: obsidian:// links of this vault become note paths, others stay outside", () => {
@@ -69,4 +71,34 @@ test("plugin: course titles, CFC scale and tasks order", () => {
     ["b", "d", "c"],
   );
   assert.equal(more, 1);
+});
+
+test("plugin: the web stylesheet is scoped to the Cockpit tab", () => {
+  const css = `/* comment */
+:root { --a: 1; }
+html, body, #root { height: 100%; }
+body.dark .x { color: red; }
+* { box-sizing: border-box; }
+.card, .panel > a:not(.b, .c) { width: min(940px, 74vw); height: 50vh; }
+@keyframes spin { to { transform: rotate(1turn); } }
+@media (max-width: 760px) { .card { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .card { animation: none; } }`;
+  const out = scopeCss(css, ".app");
+  assert.match(out, /^\.app \{ --a: 1; \}/m);
+  assert.match(out, /^\.app,\n\.app,\n\.app \{ height: 100%; \}/m);
+  assert.match(out, /^\.app\.dark \.x \{/m);
+  assert.match(out, /^\.app \* \{ box-sizing/m);
+  assert.match(out, /^\.app \.card,\n\.app \.panel > a:not\(\.b, \.c\) \{ width: min\(940px, 74cqw\); height: 50cqh; \}/m);
+  assert.match(out, /@keyframes spin \{ to \{ transform: rotate\(1turn\); \} \}/);
+  assert.match(out, /@container \(max-width: 760px\) \{\n\.app \.card \{ width: 100%; \}\n\}/);
+  assert.match(out, /@media \(prefers-reduced-motion: reduce\) \{\n\.app \.card \{/);
+  assert.ok(!out.includes("comment"));
+  assert.equal(scopeSelector(":root-x", ".app"), ".app :root-x");
+  assert.equal(recolor("a: rgba(242, 181, 140, 0.5); b: #F2B58C;", HOLOGRAM_COLORS), "a: rgba(95, 212, 255, 0.5); b: #5fd4ff;");
+});
+
+test("plugin: links other than notes open outside Obsidian", () => {
+  assert.equal(resolveExternalLink("https://drive.google.com/x", "http://127.0.0.1:4321"), "https://drive.google.com/x");
+  assert.equal(resolveExternalLink("/api/google/connect", "http://127.0.0.1:4321"), "http://127.0.0.1:4321/api/google/connect");
+  assert.equal(resolveExternalLink("#school", "http://127.0.0.1:4321"), null);
 });

@@ -1,5 +1,6 @@
 // Access to the local server API.
 import { useCallback, useEffect, useState } from "react";
+import { host } from "./host.ts";
 
 // ?date=YYYY-MM-DD in the address simulates another day (tests)
 export const forcedDate = new URLSearchParams(location.search).get("date");
@@ -11,7 +12,7 @@ export function useApi<T>(route: string, enabled = true): { data: T | null; erro
   const url = route + (forcedDate ? `${route.includes("?") ? "&" : "?"}date=${forcedDate}` : "");
   const reload = useCallback(async () => {
     try {
-      const response = await fetch(url);
+      const response = await host().fetch(url);
       if (!response.ok) throw new Error(await response.text());
       setData(await response.json());
       setError(null);
@@ -35,7 +36,7 @@ export function useApi<T>(route: string, enabled = true): { data: T | null; erro
 
 /** POST with a JSON body. */
 export function post(route: string, body: unknown = {}): Promise<Response> {
-  return fetch(route, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  return host().fetch(route, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 }
 
 const postOk = (route: string, body: unknown) =>
@@ -44,10 +45,8 @@ const postOk = (route: string, body: unknown) =>
     () => false,
   );
 
-/** Opens a note in Obsidian through the server (fallback: the browser tries by itself). */
-export async function openNote(link: string): Promise<void> {
-  if (!(await postOk("/api/open-note", { link }))) location.href = link;
-}
+/** Opens a note in Obsidian (web: through the server, fallback: the browser tries by itself; plugin: directly). */
+export const openNote = (link: string, event?: MouseEvent): void => host().openNote(link, event);
 
 /** Opens a code folder in the editor (folders known by the Cockpit only). */
 export const openFolder = (path: string) => postOk("/api/open-folder", { path });

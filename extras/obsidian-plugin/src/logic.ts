@@ -10,6 +10,13 @@ export function notePathFromLink(link: string, vaultName: string): string | null
   return file;
 }
 
+/** Where a non-note link of the interface goes: web pages as they are, server pages ("/api/…") on the server, nothing else. */
+export function resolveExternalLink(href: string, serverUrl: string): string | null {
+  if (/^https?:\/\//.test(href)) return href;
+  if (href.startsWith("/")) return `${serverUrl}${href}`;
+  return null;
+}
+
 /** Remaining time of a course: "2:48" (hours:minutes), "0:05". */
 export function remainingLabel(minutes: number): string {
   const safe = Math.max(0, Math.round(minutes));

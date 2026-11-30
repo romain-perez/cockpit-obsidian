@@ -74,7 +74,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 
 ## Dans Obsidian (facultatif)
 
-Le plugin `extras/obsidian-plugin` affiche le Cockpit dans un onglet Obsidian (style « Hologramme ») : un clic sur une note l'ouvre dans Obsidian. Il lit ses données sur ce serveur. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
+Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, en style « Hologramme » : mêmes espaces, mêmes vues, notes ouvertes directement dans Obsidian. Il passe par ce serveur pour les données et les actions. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
 
 ## Synchro Google Agenda (facultatif)
 

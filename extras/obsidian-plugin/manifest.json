@@ -1,9 +1,9 @@
 {
   "id": "cockpit",
   "name": "Cockpit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.8.0",
-  "description": "Le tableau de bord Cockpit dans un onglet Obsidian (style Hologramme). Lit ses données sur le serveur du Cockpit.",
+  "description": "Tout le Cockpit dans un onglet Obsidian (style Hologramme). Passe par le serveur du Cockpit pour les données et les actions.",
   "author": "Romain Perez",
   "isDesktopOnly": true
 }

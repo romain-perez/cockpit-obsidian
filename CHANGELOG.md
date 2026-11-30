@@ -4,7 +4,7 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
-- Ajouté : plugin Obsidian facultatif (`extras/obsidian-plugin`) : le Cockpit dans un onglet Obsidian, style « Hologramme » (cours en cours avec anneau de progression, cours suivant, semaine et examens, « À faire », note CFC provisoire), notes ouvertes dans Obsidian avec aperçu, icône, commande et réglages (adresse du serveur, ouverture au démarrage). Compilé par `npm run build`.
+- Ajouté : plugin Obsidian facultatif (`extras/obsidian-plugin`) : **tout le Cockpit dans un onglet Obsidian**, style « Hologramme » (mêmes espaces, vues et recherche ; accueil d'« Aujourd'hui » avec le cours en cours et son anneau de progression), notes ouvertes dans Obsidian avec aperçu, vue mémorisée par l'onglet, icône, commande et réglages. L'interface web passe par un hôte (`src/host.ts`) qui ne change rien à son comportement dans le navigateur. Compilé par `npm run build`.
 
 ## [1.4.0] - 2026-11-26
 
