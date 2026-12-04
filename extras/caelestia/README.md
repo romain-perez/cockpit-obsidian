@@ -24,6 +24,43 @@ Le script :
 - Si un point d'insertion a disparu après une mise à jour de Caelestia, ou si le shell redémarré signale une erreur, la surcouche est retirée et le shell d'origine relancé, avec une notification.
 - Sans la surcouche, l'entrée `cockpit` restée dans `shell.json` est simplement ignorée.
 
+## Extensions d'autres projets
+
+La surcouche peut aussi porter les fichiers d'autres projets, par exemple l'onglet Jarvis du tableau de bord. Une extension est un dossier, ou un lien vers un dossier, placé dans `~/.config/caelestia-overlay.d/`. Il contient :
+
+- `overlay.json`, le manifeste :
+
+  ```json
+  {
+    "name": "jarvis",
+    "label": "Jarvis",
+    "added": ["services/JarvisData.qml"],
+    "patches": {
+      "modules/drawers/ContentWindow.qml": [{ "anchor": "texte présent une seule fois", "insert": "texte inséré juste avant" }]
+    },
+    "replacements": { "@JARVIS_PORT@": "4322" },
+    "logPatterns": ["Jarvis"]
+  }
+  ```
+
+- `shell/`, les fichiers ajoutés, avec les mêmes chemins que dans le shell.
+
+```bash
+ln -s ~/chemin/du/projet/extras/caelestia ~/.config/caelestia-overlay.d/jarvis
+python3 extras/caelestia/caelestia-overlay.py check        # reconstruit la surcouche avec l'extension
+python3 extras/caelestia/caelestia-overlay.py extensions   # liste les extensions et leur état
+```
+
+Une extension est **écartée seule**, avec une notification, dans ces cas :
+
+- son nom est invalide ;
+- un chemin sort du shell ;
+- un fichier ajouté manque ;
+- un fichier masquerait un fichier de Caelestia ou serait déjà ajouté par une autre extension ;
+- un point d'insertion est absent ou présent plusieurs fois.
+
+Le widget du Cockpit et les autres extensions restent actifs. Les lignes d'erreur du journal du shell qui contiennent un de ses `logPatterns` comptent dans la vérification après le redémarrage.
+
 ## Retirer
 
 ```bash

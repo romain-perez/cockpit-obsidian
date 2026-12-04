@@ -4,3 +4,4 @@ dist/
 cockpit.config.json
 .vscode/
 .claude/
+__pycache__/
