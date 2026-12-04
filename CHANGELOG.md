@@ -4,6 +4,12 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : la surcouche Caelestia (`extras/caelestia/caelestia-overlay.py`) accepte des **extensions** d'autres projets, déposées dans `~/.config/caelestia-overlay.d/` (manifeste `overlay.json` + dossier `shell/`) : fichiers ajoutés, insertions, remplacements.
+  - Une extension invalide, ou dont un point d'insertion a disparu, est écartée seule avec une notification. Le widget du Cockpit continue de marcher.
+  - `check` reconstruit aussi quand une extension apparaît, change ou disparaît.
+  - Nouvelle commande `extensions`, qui les liste.
+  - Tests Python lancés par `npm run check`.
+
 ## [1.5.0] - 2026-11-30
 
 - Ajouté : plugin Obsidian facultatif (`extras/obsidian-plugin`) : **tout le Cockpit dans un onglet Obsidian**, style « Hologramme » (mêmes espaces, vues et recherche ; accueil d'« Aujourd'hui » avec le cours en cours et son anneau de progression), notes ouvertes dans Obsidian avec aperçu, vue mémorisée par l'onglet, icône, commande et réglages. L'interface web passe par un hôte (`src/host.ts`) qui ne change rien à son comportement dans le navigateur. Compilé par `npm run build`.

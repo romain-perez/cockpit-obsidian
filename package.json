@@ -11,7 +11,8 @@
     "build": "vite build && npm run build:plugin",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json && tsc --noEmit -p extras/obsidian-plugin/tsconfig.json",
     "test": "node --test \"test/**/*.test.ts\"",
-    "check": "npm run typecheck && npm run format:check && npm test",
+    "check": "npm run typecheck && npm run format:check && npm test && npm run test:overlay",
+    "test:overlay": "python3 -m unittest discover -s extras/caelestia -p \"test_*.py\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "build:plugin": "vite build -c extras/obsidian-plugin/vite.config.ts"

@@ -10,14 +10,30 @@ of the packaged shell made of symbolic links, except:
 Every other file stays the packaged one, so updates of caelestia-shell apply as usual. After an update,
 `check` rebuilds the overlay (run by the systemd path unit when pacman changes packages).
 
-Safety: the overlay folder is only replaced if it carries our marker; if an insertion point is missing
-(the packaged shell changed too much) or the restarted shell logs an error, the overlay is removed and the
-packaged shell is restarted, with a desktop notification.
+Extensions: other projects can add their own files and insertions to the same overlay. Each extension is a
+folder (or a link to one) in ~/.config/caelestia-overlay.d/ holding an `overlay.json` manifest and a `shell/`
+folder with its files:
+  {
+    "name": "jarvis",                         lowercase letters, digits, dashes
+    "label": "Jarvis",                        shown in notifications
+    "added": ["services/JarvisData.qml"],     files copied from shell/, must not exist in the packaged shell
+    "patches": {"modules/x.qml": [{"anchor": "text found once", "insert": "text inserted before it"}]},
+    "replacements": {"@PLACEHOLDER@": "value"},   applied to the added files
+    "logPatterns": ["Jarvis"]                 shell log lines that count as errors of this extension
+  }
+An extension that is invalid, or whose insertion point disappeared, is left out (with a notification): the
+Cockpit widget and the other extensions keep working. `check` notices a new, changed or removed extension.
+
+Safety: the overlay folder is only replaced if it carries our marker; if an insertion point of the Cockpit is
+missing (the packaged shell changed too much) or the restarted shell logs an error, the overlay is removed and
+the packaged shell is restarted, with a desktop notification.
 
 Usage:
   caelestia-overlay.py install [--url URL] [--open-command CMD] [--no-restart]
                                                              build the overlay, restart and verify the shell
-  caelestia-overlay.py check                                 rebuild only if the packaged shell changed
+  caelestia-overlay.py check                                 rebuild only if the packaged shell, our files or
+                                                             the extensions changed
+  caelestia-overlay.py extensions                            list the extensions and their state
   caelestia-overlay.py remove                                back to the packaged shell
 """
 
@@ -25,22 +41,28 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 
+CONFIG_HOME = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
 SOURCE = Path(os.environ.get("CAELESTIA_SHELL_SOURCE", "/etc/xdg/quickshell/caelestia"))
-TARGET = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "quickshell" / "caelestia"
+TARGET = CONFIG_HOME / "quickshell" / "caelestia"
 EXTRA = Path(__file__).resolve().parent / "shell"
+EXTENSIONS = Path(os.environ.get("CAELESTIA_OVERLAY_EXTENSIONS", CONFIG_HOME / "caelestia-overlay.d"))
 MARKER = ".cockpit-overlay.json"
+MANIFEST = "overlay.json"
 DEFAULT_URL = "http://127.0.0.1:4321"
 VERIFY_SECONDS = 6
-SHELL_CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "caelestia" / "shell.json"
-UNITS = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "systemd" / "user"
+SHELL_CONFIG = CONFIG_HOME / "caelestia" / "shell.json"
+UNITS = CONFIG_HOME / "systemd" / "user"
 UNIT_NAME = "cockpit-caelestia"
 ENTRY = {"enabled": True, "id": "cockpit"}
+NAME_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
 
 ADDED = [
     "services/CockpitData.qml",
@@ -78,11 +100,25 @@ PATCHES = {
     ],
 }
 
-TOUCHED = set(ADDED) | set(PATCHES)
+COCKPIT_LOG_PATTERNS = ["Cockpit", "bar/Bar.qml", "popouts/Content.qml"]
 
 
 class OverlayError(Exception):
     pass
+
+
+@dataclass
+class Extension:
+    """Files added and insertions made by one contributor to the overlay (the Cockpit itself, or an extension)."""
+
+    name: str
+    label: str
+    root: Path  # folder holding the added files
+    added: list[str]
+    patches: dict[str, list[tuple[str, str]]]
+    replacements: dict[str, str] = field(default_factory=dict)
+    log_patterns: list[str] = field(default_factory=list)
+    manifest: Path | None = None
 
 
 def notify(message: str) -> None:
@@ -94,64 +130,222 @@ def open_command(url: str, command: str | None) -> list[str]:
     return ["sh", "-c", command] if command else ["xdg-open", url]
 
 
-def fingerprint(url: str, command: str | None = None) -> str:
-    """Changes when the packaged shell (files we patch, listing of mirrored folders) or our files change."""
+def cockpit_extension(url: str, command: str | None) -> Extension:
+    return Extension(
+        name="cockpit",
+        label="Cockpit",
+        root=EXTRA,
+        added=list(ADDED),
+        patches={relative: list(pairs) for relative, pairs in PATCHES.items()},
+        replacements={
+            "@COCKPIT_URL@": url,
+            "@COCKPIT_OPEN_COMMAND@": json.dumps(open_command(url, command), ensure_ascii=False),
+        },
+        log_patterns=list(COCKPIT_LOG_PATTERNS),
+    )
+
+
+def safe_relative(path: object) -> str:
+    """A path inside the shell folder: relative, no `..`, no hidden part."""
+    if not isinstance(path, str) or not path or path.startswith("/") or "\\" in path:
+        raise OverlayError(f"chemin invalide : {path!r}")
+    parts = path.split("/")
+    if any(part in ("", ".", "..") or part.startswith(".") for part in parts):
+        raise OverlayError(f"chemin invalide : {path!r}")
+    return path
+
+
+def string_list(value: object, what: str) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(item, str) and item for item in value):
+        raise OverlayError(f"« {what} » doit être une liste de textes")
+    return value
+
+
+def parse_extension(folder: Path) -> Extension:
+    """Reads and validates folder/overlay.json; raises OverlayError with a French message if anything is wrong."""
+    manifest = folder / MANIFEST
+    try:
+        data = json.loads(manifest.read_text())
+    except (OSError, json.JSONDecodeError) as error:
+        raise OverlayError(f"{MANIFEST} illisible ({error})") from error
+    if not isinstance(data, dict):
+        raise OverlayError(f"{MANIFEST} doit contenir un objet")
+
+    name = data.get("name")
+    if not isinstance(name, str) or not NAME_PATTERN.match(name) or name == "cockpit":
+        raise OverlayError(f"nom invalide : {name!r}")
+    label = data.get("label", name)
+    if not isinstance(label, str) or not label:
+        raise OverlayError("« label » doit être un texte")
+
+    root = folder / "shell"
+    added = [safe_relative(path) for path in string_list(data.get("added", []), "added")]
+    for relative in added:
+        if not (root / relative).is_file():
+            raise OverlayError(f"fichier ajouté introuvable : shell/{relative}")
+
+    raw_patches = data.get("patches", {})
+    if not isinstance(raw_patches, dict):
+        raise OverlayError("« patches » doit être un objet")
+    patches: dict[str, list[tuple[str, str]]] = {}
+    for relative, items in raw_patches.items():
+        relative = safe_relative(relative)
+        if not isinstance(items, list) or not items:
+            raise OverlayError(f"« patches » de {relative} : liste attendue")
+        pairs = []
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("anchor"), str) or not isinstance(item.get("insert"), str) or not item["anchor"]:
+                raise OverlayError(f"« patches » de {relative} : objets {{anchor, insert}} attendus")
+            pairs.append((item["anchor"], item["insert"]))
+        patches[relative] = pairs
+
+    replacements = data.get("replacements", {})
+    if not isinstance(replacements, dict) or not all(isinstance(k, str) and k and isinstance(v, str) for k, v in replacements.items()):
+        raise OverlayError("« replacements » doit associer des textes à des textes")
+    log_patterns = string_list(data.get("logPatterns", [label]), "logPatterns")
+
+    return Extension(name, label, root, added, patches, replacements, log_patterns, manifest)
+
+
+def check_against_source(extension: Extension, taken: set[str]) -> None:
+    """The extension's files must be new, not already added by another one, and its anchors present once."""
+    for relative in extension.added:
+        if (SOURCE / relative).exists():
+            raise OverlayError(f"{relative} existe déjà dans Caelestia (il serait masqué)")
+        if relative in taken:
+            raise OverlayError(f"{relative} est déjà ajouté par une autre extension")
+    for relative, pairs in extension.patches.items():
+        source = SOURCE / relative
+        if not source.is_file():
+            raise OverlayError(f"{relative} n'existe pas dans Caelestia")
+        text = source.read_text()
+        for anchor, _ in pairs:
+            if text.count(anchor) != 1:
+                raise OverlayError(f"point d'insertion introuvable dans {relative} (caelestia-shell a changé)")
+
+
+def extension_folders() -> list[Path]:
+    if not EXTENSIONS.is_dir():
+        return []
+    return sorted(path for path in EXTENSIONS.iterdir() if (path / MANIFEST).is_file())
+
+
+def load_extensions(report: bool = True) -> tuple[list[Extension], list[str]]:
+    """Valid extensions (sorted by folder name) and the messages about the ones left out."""
+    extensions: list[Extension] = []
+    problems: list[str] = []
+    taken = set(ADDED)
+    for folder in extension_folders():
+        try:
+            extension = parse_extension(folder)
+            check_against_source(extension, taken)
+        except OverlayError as error:
+            problems.append(f"extension {folder.name} écartée : {error}")
+            continue
+        taken.update(extension.added)
+        extensions.append(extension)
+    if report:
+        for problem in problems:
+            print(problem, file=sys.stderr)
+    return extensions, problems
+
+
+def all_patches(contributors: list[Extension]) -> dict[str, list[tuple[str, str]]]:
+    patches: dict[str, list[tuple[str, str]]] = {}
+    for contributor in contributors:
+        for relative, pairs in contributor.patches.items():
+            patches.setdefault(relative, []).extend(pairs)
+    return patches
+
+
+def touched(contributors: list[Extension]) -> set[str]:
+    return {relative for c in contributors for relative in c.added} | set(all_patches(contributors))
+
+
+def fingerprint(url: str, command: str | None = None, contributors: list[Extension] | None = None) -> str:
+    """Changes when the packaged shell (files we patch, listing of mirrored folders), our files or the extensions change."""
+    if contributors is None:
+        contributors = [cockpit_extension(url, command), *load_extensions(report=False)[0]]
     digest = hashlib.sha256(f"{url}\n{command or ''}".encode())
-    for relative in sorted(PATCHES):
+    patches = all_patches(contributors)
+    for relative in sorted(patches):
         digest.update((SOURCE / relative).read_bytes())
-    for folder in sorted({str(Path(p).parent) for p in TOUCHED} | {"."}):
+    for folder in sorted({str(Path(p).parent) for p in touched(contributors)} | {"."}):
         digest.update("\n".join(sorted(os.listdir(SOURCE / folder))).encode())
-    for relative in ADDED:
-        digest.update((EXTRA / relative).read_bytes())
+    for contributor in contributors:
+        digest.update(f"\n[{contributor.name}]\n".encode())
+        if contributor.manifest:
+            digest.update(contributor.manifest.read_bytes())
+        for relative in contributor.added:
+            digest.update((contributor.root / relative).read_bytes())
+    # Folders that are not valid extensions also count: fixing one must trigger a rebuild
+    digest.update("\n".join(path.name for path in extension_folders()).encode())
     digest.update(Path(__file__).read_bytes())
     return digest.hexdigest()
 
 
-def patched(relative: str) -> str:
+def patched(relative: str, patches: dict[str, list[tuple[str, str]]]) -> str:
     text = (SOURCE / relative).read_text()
-    for anchor, insertion in PATCHES[relative]:
+    for anchor, insertion in patches[relative]:
         if text.count(anchor) != 1:
             raise OverlayError(f"point d'insertion introuvable dans {relative} (caelestia-shell a changé)")
         text = text.replace(anchor, insertion + anchor)
     return text
 
 
-def mirror(source: Path, target: Path, relative: str) -> None:
+def mirror(source: Path, target: Path, relative: str, patches: dict[str, list[tuple[str, str]]], touched_paths: set[str]) -> None:
     """Real folders on the way to touched files, symbolic links everywhere else."""
     target.mkdir()
     for entry in sorted(os.listdir(source)):
         path = f"{relative}/{entry}" if relative else entry
-        if path in PATCHES:
-            (target / entry).write_text(patched(path))
-        elif any(t.startswith(path + "/") for t in TOUCHED):
-            mirror(source / entry, target / entry, path)
-        elif path not in TOUCHED:
+        if path in patches:
+            (target / entry).write_text(patched(path, patches))
+        elif any(t.startswith(path + "/") for t in touched_paths):
+            mirror(source / entry, target / entry, path, patches, touched_paths)
+        elif path not in touched_paths:
             (target / entry).symlink_to(source / entry)
+
+
+def add_files(staging: Path, contributor: Extension) -> None:
+    for relative in contributor.added:
+        text = (contributor.root / relative).read_text()
+        for placeholder, value in contributor.replacements.items():
+            text = text.replace(placeholder, value)
+        destination = staging / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(text)
 
 
 def owned(path: Path) -> bool:
     return (path / MARKER).is_file()
 
 
-def build(url: str, command: str | None = None) -> None:
+def build(url: str, command: str | None = None) -> list[Extension]:
+    """Builds the overlay with the Cockpit and the valid extensions; returns the extensions used."""
     if not (SOURCE / "shell.qml").is_file():
         raise OverlayError(f"shell Caelestia introuvable dans {SOURCE}")
     if TARGET.exists() and not owned(TARGET):
         raise OverlayError(f"{TARGET} existe et n'a pas été créé par le Cockpit : rien n'est touché")
+    extensions, problems = load_extensions()
+    for problem in problems:
+        notify(problem)
+    contributors = [cockpit_extension(url, command), *extensions]
+    patches = all_patches(contributors)
+    touched_paths = touched(contributors)
     staging = TARGET.with_name(TARGET.name + ".cockpit-new")
     shutil.rmtree(staging, ignore_errors=True)
     staging.parent.mkdir(parents=True, exist_ok=True)
     try:
-        mirror(SOURCE, staging, "")
-        for relative in ADDED:
-            text = (
-                (EXTRA / relative)
-                .read_text()
-                .replace("@COCKPIT_URL@", url)
-                .replace("@COCKPIT_OPEN_COMMAND@", json.dumps(open_command(url, command), ensure_ascii=False))
-            )
-            (staging / relative).write_text(text)
-        state = {"fingerprint": fingerprint(url, command), "url": url, "openCommand": command, "built": time.strftime("%Y-%m-%d %H:%M")}
+        mirror(SOURCE, staging, "", patches, touched_paths)
+        for contributor in contributors:
+            add_files(staging, contributor)
+        state = {
+            "fingerprint": fingerprint(url, command, contributors),
+            "url": url,
+            "openCommand": command,
+            "extensions": [extension.name for extension in extensions],
+            "built": time.strftime("%Y-%m-%d %H:%M"),
+        }
         (staging / MARKER).write_text(json.dumps(state, indent=2, ensure_ascii=False))
     except Exception:
         shutil.rmtree(staging, ignore_errors=True)
@@ -163,6 +357,7 @@ def build(url: str, command: str | None = None) -> None:
         TARGET.rename(previous)
     staging.rename(TARGET)
     shutil.rmtree(previous, ignore_errors=True)
+    return extensions
 
 
 def write_json(path: Path, data: dict) -> None:
@@ -249,11 +444,16 @@ def restart_shell() -> bool:
     return True
 
 
-def shell_errors() -> list[str]:
+def log_errors(log: str, patterns: list[str]) -> list[str]:
+    """Error lines of the shell log that concern one of the patterns (or any file that failed to load)."""
+    lines = [line for line in log.splitlines() if "ERROR" in line or "Failed to load" in line]
+    return [line for line in lines if "Failed to load" in line or any(pattern in line for pattern in patterns)]
+
+
+def shell_errors(patterns: list[str]) -> list[str]:
     time.sleep(VERIFY_SECONDS)
     log = subprocess.run(["caelestia", "shell", "-l"], capture_output=True, text=True, timeout=10).stdout
-    lines = [line for line in log.splitlines() if "ERROR" in line or "Failed to load" in line]
-    errors = [line for line in lines if "Cockpit" in line or "Failed to load" in line or "bar/Bar.qml" in line or "popouts/Content.qml" in line]
+    errors = log_errors(log, patterns)
     if len(shell_instances()) != 1:
         errors.append(f"{len(shell_instances())} instances du shell au lieu d'une")
     return errors
@@ -261,7 +461,7 @@ def shell_errors() -> list[str]:
 
 def install(url: str, restart: bool, command: str | None = None) -> int:
     try:
-        build(url, command)
+        extensions = build(url, command)
     except OverlayError as error:
         removed = remove_overlay()
         if removed and restart:
@@ -271,25 +471,27 @@ def install(url: str, restart: bool, command: str | None = None) -> int:
         return 1
     set_bar_entry(True)
     set_units(True)
+    names = ", ".join(e.label for e in extensions)
     if not restart:
-        print(f"Surcouche prête dans {TARGET} (redémarrer le shell : caelestia shell -r)")
+        print(f"Surcouche prête dans {TARGET}{f' (extensions : {names})' if names else ''} (redémarrer le shell : caelestia shell -r)")
         return 0
     if not restart_shell():
         notify("Widget prêt : il apparaîtra au prochain démarrage du shell (session verrouillée).")
         return 0
-    errors = shell_errors()
+    patterns = [p for c in [cockpit_extension(url, command), *extensions] for p in c.log_patterns]
+    errors = shell_errors(patterns)
     if errors:
         remove_overlay()
         restart_shell()
         notify("Le widget a provoqué une erreur : retour au shell d'origine.")
         print("Erreurs du shell, surcouche retirée :\n" + "\n".join(errors), file=sys.stderr)
         return 1
-    print(f"Widget Cockpit installé ({TARGET}), shell redémarré sans erreur.")
+    print(f"Widget Cockpit installé ({TARGET}){f', extensions : {names}' if names else ''}, shell redémarré sans erreur.")
     return 0
 
 
 def check() -> int:
-    """For the systemd path unit: rebuild only if the packaged shell or our files changed."""
+    """For the systemd path unit (and after adding an extension): rebuild only if something changed."""
     if not owned(TARGET):
         return 0
     state = json.loads((TARGET / MARKER).read_text())
@@ -302,6 +504,20 @@ def check() -> int:
     return install(url, restart=True, command=command)
 
 
+def list_extensions() -> int:
+    """Prints the extensions found, and whether the current overlay uses them."""
+    used = json.loads((TARGET / MARKER).read_text()).get("extensions", []) if owned(TARGET) else []
+    extensions, problems = load_extensions(report=False)
+    if not extensions and not problems:
+        print(f"Aucune extension dans {EXTENSIONS}")
+    for extension in extensions:
+        state = "active" if extension.name in used else "pas encore dans la surcouche (lancer : check)"
+        print(f"{extension.name} ({extension.label}) : {state}")
+    for problem in problems:
+        print(problem)
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Widget Cockpit dans la barre Caelestia")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -309,7 +525,8 @@ def main() -> int:
     install_parser.add_argument("--url", default=DEFAULT_URL, help=f"adresse du Cockpit (défaut : {DEFAULT_URL})")
     install_parser.add_argument("--open-command", help="commande lancée au clic (par défaut : ouvrir l'adresse dans le navigateur)")
     install_parser.add_argument("--no-restart", action="store_true", help="ne pas redémarrer le shell")
-    sub.add_parser("check", help="reconstruire seulement si caelestia-shell a changé")
+    sub.add_parser("check", help="reconstruire seulement si caelestia-shell, nos fichiers ou les extensions ont changé")
+    sub.add_parser("extensions", help=f"lister les extensions de {EXTENSIONS}")
     sub.add_parser("remove", help="retirer la surcouche et revenir au shell d'origine")
     args = parser.parse_args()
 
@@ -317,6 +534,8 @@ def main() -> int:
         return install(args.url, restart=not args.no_restart, command=args.open_command)
     if args.command == "check":
         return check()
+    if args.command == "extensions":
+        return list_extensions()
     set_units(False)
     set_bar_entry(False)
     if remove_overlay():
