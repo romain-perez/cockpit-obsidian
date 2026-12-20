@@ -2,7 +2,7 @@
 // the next exam within a week and the number of tasks. Read every minute by the bar: keep it light.
 import { config } from "./config.ts";
 import { addDays, daysBetween, relativeDayLabel, toIsoDate } from "./core/dates.ts";
-import { readAgenda } from "./agenda.ts";
+import { readAgenda } from "./modules/agenda/store.ts";
 import { modulesByCode } from "./school/modules.ts";
 import { blocksOfDay, readPeriods } from "./school/schedule.ts";
 import { courseMapper } from "./school/school-data.ts";

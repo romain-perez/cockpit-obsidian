@@ -15,7 +15,7 @@ import {
   upsertEvent,
   validateRow,
   type AgendaRow,
-} from "../server/agenda.ts";
+} from "../server/modules/agenda/store.ts";
 import { createTestVault, type TestVault } from "./helpers.ts";
 
 let vault: TestVault;

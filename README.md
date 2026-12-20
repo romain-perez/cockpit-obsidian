@@ -101,12 +101,12 @@ server/                 serveur Node (TypeScript exécuté directement, aucune d
   config.ts             lecture, valeurs par défaut et validation de cockpit.config.json
   core/                 safe-write (écritures sûres), dates, hachages stables, Markdown, HTTP,
                         contrat des modules (module.ts) et registre (registry.ts)
-  modules/              modules de la plateforme v2 (index.ts les liste)
+  modules/              modules de la plateforme v2 (index.ts les liste) : agenda/ (note d'agenda, calendrier)
   school/               horaire (.ics), modules, notes d'examen, données de l'espace École
   vault/                index du vault, recherche, perso, journal et activité
   projects/             fiches de projets et état git
   google/               OAuth (PKCE) et synchro des calendriers
-  agenda.ts, calendar.ts, today.ts, drive.ts, desktop.ts
+  today.ts, drive.ts, desktop.ts
 shared/types.ts         contrat de données entre le serveur et l'interface
 src/                    interface React (Vite)
 test/                   tests (node --test)
@@ -146,7 +146,7 @@ npm run check        # typecheck + format:check + tests
 
 ## API
 
-`GET` : `/api/config`, `/api/modules` (modules actifs), `/api/today`, `/api/school`, `/api/projects`, `/api/personal`, `/api/activity`, `/api/search?q=`, `/api/calendar?from=&to=`, `/api/schedule`, `/api/drive`, `/api/google`.
+`GET` : `/api/config`, `/api/modules` (modules actifs), `/api/today`, `/api/school`, `/api/projects`, `/api/personal`, `/api/activity`, `/api/search?q=`, `/api/agenda/calendar?from=&to=`, `/api/schedule`, `/api/drive`, `/api/google`.
 `POST` : `/api/agenda`, `/api/agenda/remove`, `/api/open-note`, `/api/open-folder`, `/api/google/sync`, `/api/drive/check`, `/api/drive/upload`.
 Les paramètres sont décrits en tête de [`server/main.ts`](server/main.ts). Tout ce qui est sous `/api/<id>/` appartient au module `<id>` (contrat dans [`server/core/module.ts`](server/core/module.ts)).
 

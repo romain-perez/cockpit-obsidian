@@ -1,12 +1,12 @@
 // Calendar over a period: courses (schedule), exams (module notes + agenda) and appointments (agenda).
-import { config } from "./config.ts";
-import { addDays, daysBetween } from "./core/dates.ts";
-import { obsidianLink } from "./core/markdown.ts";
-import { coversDate, readAgenda } from "./agenda.ts";
-import { modulesByCode } from "./school/modules.ts";
-import { blocksOfDay, readPeriods } from "./school/schedule.ts";
-import { courseMapper, EXAM_COLOR } from "./school/school-data.ts";
-import type { CalendarData, CalendarDay, CalendarExam } from "../shared/types.ts";
+import { config } from "../../config.ts";
+import { addDays, daysBetween } from "../../core/dates.ts";
+import { obsidianLink } from "../../core/markdown.ts";
+import { coversDate, readAgenda } from "./store.ts";
+import { modulesByCode } from "../../school/modules.ts";
+import { blocksOfDay, readPeriods } from "../../school/schedule.ts";
+import { courseMapper, EXAM_COLOR } from "../../school/school-data.ts";
+import type { CalendarData, CalendarDay, CalendarExam } from "../../../shared/types.ts";
 
 export const MAX_CALENDAR_DAYS = 120;
 

@@ -6,7 +6,7 @@ import { config } from "../config.ts";
 import { addDays, oneHourLater, today } from "../core/dates.ts";
 import { sha1Hex } from "../core/hash.ts";
 import { updateJson, writeJsonAtomic } from "../core/safe-write.ts";
-import { lastDay, readAgenda, removeEvent, upsertEvent } from "../agenda.ts";
+import { lastDay, readAgenda, removeEvent, upsertEvent } from "../modules/agenda/store.ts";
 import { readModules } from "../school/modules.ts";
 import { blocksOfDay, readPeriods } from "../school/schedule.ts";
 import { getAccessToken } from "./auth.ts";
