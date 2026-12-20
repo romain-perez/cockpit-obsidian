@@ -116,6 +116,7 @@ export interface Config {
     obsidian: { command: string; windowClass: string; workspace: number | null };
     editor: { command: string; windowClass: string };
   };
+  modules: Record<string, { enabled: boolean }>; // a module not listed here is on
   google: {
     enabled: boolean;
     secretsFolder: string;
@@ -203,6 +204,7 @@ const DEFAULTS = {
     obsidian: { command: "obsidian", windowClass: "^(md\\.obsidian\\.Obsidian)$", workspace: null as number | null },
     editor: { command: "code", windowClass: "^([Cc]ode(-url-handler)?)$" },
   },
+  modules: {} as Record<string, { enabled?: boolean }>,
   google: {
     enabled: false,
     secretsFolder: "~/.config/cockpit",
@@ -295,6 +297,21 @@ export function buildConfig(
       problems.push(`${key} : expression régulière invalide (${(e as Error).message})`);
       return /$^/;
     }
+  };
+  /** "modules": { "<id>": { "enabled": false } } (ids checked here, unknown ids are only a warning in main.ts). */
+  const modules = (value: unknown): Record<string, { enabled: boolean }> => {
+    const result: Record<string, { enabled: boolean }> = {};
+    if (!isPlainObject(value)) {
+      problems.push('modules : objet attendu, par exemple { "agenda": { "enabled": false } }');
+      return result;
+    }
+    for (const [id, settings] of Object.entries(value)) {
+      if (!/^[a-z][a-z0-9-]{0,31}$/.test(id)) problems.push(`modules.${id} : identifiant invalide (minuscules, chiffres, tirets)`);
+      else if (!isPlainObject(settings) || (settings.enabled !== undefined && typeof settings.enabled !== "boolean"))
+        problems.push(`modules.${id} : { "enabled": true } ou { "enabled": false } attendu`);
+      else result[id] = { enabled: settings.enabled !== false };
+    }
+    return result;
   };
   const positive = (key: string, value: unknown): number => {
     if (typeof value !== "number" || !Number.isFinite(value) || value <= 0)
@@ -485,6 +502,7 @@ export function buildConfig(
         windowClass: regex("desktop.editor.windowClass", merged.desktop.editor.windowClass).source,
       },
     },
+    modules: modules(merged.modules),
     google: {
       enabled: !!google.enabled,
       secretsFolder: google.secretsFolder,

@@ -58,6 +58,7 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 | `drive`    | script de partage et adresse web du dossier partagé (facultatif)                                                          |
 | `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                           |
 | `google`   | synchro Google Agenda (facultatif)                                                                                        |
+| `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                               |
 
 Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT`.
 
@@ -98,7 +99,9 @@ Pour les bureaux Hyprland avec [Caelestia](https://github.com/caelestia-dots/she
 server/                 serveur Node (TypeScript exécuté directement, aucune dépendance)
   main.ts               routes HTTP, chargement de la configuration, tâches périodiques
   config.ts             lecture, valeurs par défaut et validation de cockpit.config.json
-  core/                 safe-write (écritures sûres), dates, hachages stables, Markdown
+  core/                 safe-write (écritures sûres), dates, hachages stables, Markdown, HTTP,
+                        contrat des modules (module.ts) et registre (registry.ts)
+  modules/              modules de la plateforme v2 (index.ts les liste)
   school/               horaire (.ics), modules, notes d'examen, données de l'espace École
   vault/                index du vault, recherche, perso, journal et activité
   projects/             fiches de projets et état git
@@ -143,9 +146,9 @@ npm run check        # typecheck + format:check + tests
 
 ## API
 
-`GET` : `/api/config`, `/api/today`, `/api/school`, `/api/projects`, `/api/personal`, `/api/activity`, `/api/search?q=`, `/api/calendar?from=&to=`, `/api/schedule`, `/api/drive`, `/api/google`.
+`GET` : `/api/config`, `/api/modules` (modules actifs), `/api/today`, `/api/school`, `/api/projects`, `/api/personal`, `/api/activity`, `/api/search?q=`, `/api/calendar?from=&to=`, `/api/schedule`, `/api/drive`, `/api/google`.
 `POST` : `/api/agenda`, `/api/agenda/remove`, `/api/open-note`, `/api/open-folder`, `/api/google/sync`, `/api/drive/check`, `/api/drive/upload`.
-Les paramètres sont décrits en tête de [`server/main.ts`](server/main.ts).
+Les paramètres sont décrits en tête de [`server/main.ts`](server/main.ts). Tout ce qui est sous `/api/<id>/` appartient au module `<id>` (contrat dans [`server/core/module.ts`](server/core/module.ts)).
 
 ## Contribuer
 

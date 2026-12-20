@@ -90,6 +90,10 @@
     "editor": { "command": "code", "windowClass": "^([Cc]ode(-url-handler)?)$" }
   },
 
+  "modules": {
+    // plateforme v2 : chaque module est actif sauf s'il est coupé ici, par exemple "agenda": { "enabled": false }
+    // (les fonctions passent dans des modules au fil des versions 2.x, voir README)
+  },
   "google": {
     // facultatif : synchro avec Google Agenda (voir README)
     "enabled": false,

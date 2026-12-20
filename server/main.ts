@@ -1,5 +1,6 @@
 // Local server of the Cockpit (listens on 127.0.0.1 only).
 //   GET  /api/config                    public configuration for the interface (no secret, no absolute path)
+//   GET  /api/modules                   modules switched on (manifests); /api/<id>/… belongs to module <id>
 //   GET  /api/today[?date=]             "Aujourd'hui" space (school of the day, active projects, tasks, journal)
 //   GET  /api/school[?date=]            "École" space
 //   GET  /api/projects                  dev projects + code folders without a sheet
@@ -24,6 +25,8 @@
 //   POST /api/drive/upload              uploads (command -y), the only command the Cockpit can run
 //   anything else                       compiled interface (dist/)
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { HttpError, originAllowed, readBody, redirect, sendJson, sendText } from "./core/http.ts";
+import { ModuleRegistry } from "./core/registry.ts";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { ConfigError, config, expandHome, loadConfigFromDisk, PROJECT_ROOT, publicConfig, setConfig } from "./config.ts";
@@ -57,6 +60,12 @@ const { tickExam } = await import("./school/modules.ts");
 const { buildActivity } = await import("./vault/journal.ts");
 const { buildPersonalData } = await import("./vault/personal.ts");
 const { search } = await import("./vault/search.ts");
+const { builtInModules } = await import("./modules/index.ts");
+
+const modules = new ModuleRegistry(builtInModules, config().modules);
+for (const id of Object.keys(config().modules))
+  if (!builtInModules.some((module) => module.manifest.id === id))
+    console.warn(`Attention : modules.${id} : module inconnu, réglage ignoré.`);
 
 const DIST = join(PROJECT_ROOT, "dist/");
 const CONTENT_TYPES: Record<string, string> = {
@@ -69,57 +78,15 @@ const CONTENT_TYPES: Record<string, string> = {
   ".woff": "font/woff",
   ".json": "application/json",
 };
-const MAX_BODY_BYTES = 10_000;
-
-/** Only the Cockpit page can ask for actions (another website open in the browser is refused). */
-const originAllowed = (req: IncomingMessage) => !req.headers.origin || config().server.allowedOrigins.includes(req.headers.origin);
-
-function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    let body = "";
-    req.on("data", (chunk) => {
-      body += chunk;
-      if (body.length > MAX_BODY_BYTES) req.destroy(new Error("corps de requête trop gros"));
-    });
-    req.on("end", () => {
-      try {
-        const value = JSON.parse(body || "{}");
-        resolve(typeof value === "object" && value ? value : {});
-      } catch {
-        reject(new HttpError(400, "JSON invalide"));
-      }
-    });
-    req.on("error", reject);
-  });
-}
-
-class HttpError extends Error {
-  readonly status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
-
-function sendJson(res: ServerResponse, data: unknown): void {
-  res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
-  res.end(JSON.stringify(data));
-}
-function sendText(res: ServerResponse, status: number, text = ""): void {
-  res.writeHead(status, text ? { "content-type": "text/plain; charset=utf-8" } : {});
-  res.end(text);
-}
-function redirect(res: ServerResponse, location: string): void {
-  res.writeHead(302, { location });
-  res.end();
-}
-
 async function handleGet(url: URL, res: ServerResponse): Promise<boolean> {
   const date = url.searchParams.get("date");
   const forcedDate = date && isIsoDate(date) ? date : undefined;
   switch (url.pathname) {
     case "/api/config":
       sendJson(res, publicConfig());
+      return true;
+    case "/api/modules":
+      sendJson(res, modules.list());
       return true;
     case "/api/today":
       sendJson(res, await buildToday(forcedDate));
@@ -270,6 +237,7 @@ const server = createServer(async (req, res) => {
   try {
     if (req.method === "GET" && (await handleGet(url, res))) return;
     if (req.method === "POST" && (await handlePost(url, req, res))) return;
+    if (await modules.handle(url, req, res)) return;
     if (url.pathname.startsWith("/api/")) return sendText(res, 404, "Route inconnue");
     serveInterface(url, res);
   } catch (e) {
