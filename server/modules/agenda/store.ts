@@ -3,11 +3,11 @@
 // The file stays readable and editable by hand in Obsidian: French header, types "rdv" / "examen".
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { config } from "./config.ts";
-import { isIsoDate } from "./core/dates.ts";
-import { colorFor, stableNumber } from "./core/hash.ts";
-import { updateFile } from "./core/safe-write.ts";
-import type { AgendaEvent, AgendaEventType } from "../shared/types.ts";
+import { config } from "../../config.ts";
+import { isIsoDate } from "../../core/dates.ts";
+import { colorFor, stableNumber } from "../../core/hash.ts";
+import { updateFile } from "../../core/safe-write.ts";
+import type { AgendaEvent, AgendaEventType } from "../../../shared/types.ts";
 
 // ---------------------------------------------------------------- file format (user data, in French)
 

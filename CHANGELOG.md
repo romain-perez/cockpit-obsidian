@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Changé (plateforme v2, étape 2.2) : l'**agenda devient le premier module** (`server/modules/agenda/`) : rendez-vous, examens et calendrier. Les routes `POST /api/agenda`, `/api/agenda/update` et `/api/agenda/remove` ne changent pas ; le calendrier passe de `/api/calendar` à `/api/agenda/calendar`. Identifiants des événements inchangés (synchro Google). Aucun changement visible.
+
 - Ajouté (plateforme v2, étape 2.1) : **contrat des modules et registre**. Un module déclare un manifeste et ses routes sous `/api/<id>/` ; le cœur vérifie l'origine et la taille des requêtes pour tous. Nouvelle section `modules` dans `cockpit.config.json` (un module est actif sauf `"enabled": false`) et route `GET /api/modules`. Aucun changement visible : les fonctions actuelles passent dans des modules dans les versions suivantes, en commençant par l'agenda.
 
 - Ajouté : la surcouche Caelestia (`extras/caelestia/caelestia-overlay.py`) accepte des **extensions** d'autres projets, déposées dans `~/.config/caelestia-overlay.d/` (manifeste `overlay.json` + dossier `shell/`) : fichiers ajoutés, insertions, remplacements.

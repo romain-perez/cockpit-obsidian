@@ -1,20 +1,17 @@
 // Local server of the Cockpit (listens on 127.0.0.1 only).
 //   GET  /api/config                    public configuration for the interface (no secret, no absolute path)
 //   GET  /api/modules                   modules switched on (manifests); /api/<id>/… belongs to module <id>
+//                                       (agenda: see server/modules/agenda/index.ts)
 //   GET  /api/today[?date=]             "Aujourd'hui" space (school of the day, active projects, tasks, journal)
 //   GET  /api/school[?date=]            "École" space
 //   GET  /api/projects                  dev projects + code folders without a sheet
 //   GET  /api/personal                  personal folders + recent notes
 //   GET  /api/activity                  journal + activity over 90 days
 //   GET  /api/search?q=                 search in the vault (never excluded nor private folders)
-//   GET  /api/calendar?from=&to=        courses, exams and appointments over a period (120 days max)
 //   GET  /api/schedule                  source of the course schedule
 //   GET  /api/drive                     Drive status + upload in progress (live output)
 //   GET  /api/google                    Google sync status; /connect → OAuth consent; /callback ← Google's answer
 //   GET  /api/widget                    compact data for the desktop bar widget (extras/caelestia)
-//   POST /api/agenda                    { date, start, end, type: "appointment"|"exam", title, place, module, note }
-//   POST /api/agenda/update             { id, date, start, end, type, title, place, module, note }
-//   POST /api/agenda/remove             { id }
 //   POST /api/tasks/dismiss             { id, fingerprint } → task hidden until it changes
 //   POST /api/tasks/restore             { id } → hidden task shown again
 //   POST /api/tasks/tick                { module, exam } → "- [x] Test N" in the module note
@@ -43,9 +40,6 @@ try {
   process.exit(1);
 }
 
-const { addEvent, removeEvent, updateEvent } = await import("./agenda.ts");
-const { releasePhoneRow } = await import("./google/files.ts");
-const { buildCalendar } = await import("./calendar.ts");
 const { openInEditor, openInObsidian } = await import("./desktop.ts");
 const { checkDrive, driveStatus, startUpload, uploadStatus } = await import("./drive.ts");
 const { authorizationUrl, completeAuthorization } = await import("./google/auth.ts");
@@ -118,13 +112,6 @@ async function handleGet(url: URL, res: ServerResponse): Promise<boolean> {
     case "/api/google":
       sendJson(res, googleStatus());
       return true;
-    case "/api/calendar": {
-      const from = url.searchParams.get("from") ?? "",
-        to = url.searchParams.get("to") ?? "";
-      if (!isIsoDate(from) || !isIsoDate(to)) throw new HttpError(400, "from et to au format AAAA-MM-JJ");
-      sendJson(res, buildCalendar(from, to));
-      return true;
-    }
     case "/api/google/connect":
       redirect(res, authorizationUrl());
       return true;
@@ -160,22 +147,6 @@ async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): 
     case "/api/drive/upload":
       sendText(res, startUpload() ? 202 : 409);
       return true;
-    case "/api/agenda": {
-      const result = await addEvent(await readBody(req));
-      if (!result.ok) throw new HttpError(result.duplicate ? 409 : 400, result.error);
-      syncGoogleSoon();
-      sendText(res, 201);
-      return true;
-    }
-    case "/api/agenda/update": {
-      const { id, ...fields } = await readBody(req);
-      const result = await updateEvent(id, fields);
-      if (!result.ok) throw new HttpError("notFound" in result ? 404 : result.duplicate ? 409 : 400, result.error);
-      if (config().google.enabled) await releasePhoneRow(String(id));
-      syncGoogleSoon();
-      sendText(res, 200);
-      return true;
-    }
     case "/api/tasks/dismiss": {
       const { id, fingerprint } = await readBody(req);
       const today = await buildToday();
@@ -194,12 +165,6 @@ async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): 
       if (!(await tickExam(module, exam))) throw new HttpError(404, "Test introuvable dans la note du module.");
       syncGoogleSoon();
       sendText(res, 204);
-      return true;
-    }
-    case "/api/agenda/remove": {
-      const removed = await removeEvent((await readBody(req)).id);
-      if (removed) syncGoogleSoon();
-      sendText(res, removed ? 204 : 404);
       return true;
     }
     case "/api/open-note": {

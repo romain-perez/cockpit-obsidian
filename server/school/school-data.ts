@@ -2,7 +2,7 @@
 import { config } from "../config.ts";
 import { addDays, daysBetween, relativeDayLabel, today as todayDate } from "../core/dates.ts";
 import { obsidianLink } from "../core/markdown.ts";
-import { readAgenda } from "../agenda.ts";
+import { readAgenda } from "../modules/agenda/store.ts";
 import { driveStatus } from "../drive.ts";
 import { readSemesters } from "./grades.ts";
 import { computeCfcGrade } from "./cfc.ts";

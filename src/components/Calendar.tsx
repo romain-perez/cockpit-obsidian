@@ -64,7 +64,7 @@ export function CalendarView({ onChange }: { onChange?: () => void }) {
   const range = `from=${toIsoDate(start)}&to=${toIsoDate(end)}`;
 
   const load = async () => {
-    const response = await host().fetch(`/api/calendar?${range}`);
+    const response = await host().fetch(`/api/agenda/calendar?${range}`);
     if (response.ok) setData(await response.json());
   };
   useEffect(() => {
