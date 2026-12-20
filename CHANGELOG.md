@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (plateforme v2, étape 2.1) : **contrat des modules et registre**. Un module déclare un manifeste et ses routes sous `/api/<id>/` ; le cœur vérifie l'origine et la taille des requêtes pour tous. Nouvelle section `modules` dans `cockpit.config.json` (un module est actif sauf `"enabled": false`) et route `GET /api/modules`. Aucun changement visible : les fonctions actuelles passent dans des modules dans les versions suivantes, en commençant par l'agenda.
+
 - Ajouté : la surcouche Caelestia (`extras/caelestia/caelestia-overlay.py`) accepte des **extensions** d'autres projets, déposées dans `~/.config/caelestia-overlay.d/` (manifeste `overlay.json` + dossier `shell/`) : fichiers ajoutés, insertions, remplacements.
   - Une extension invalide, ou dont un point d'insertion a disparu, est écartée seule avec une notification. Le widget du Cockpit continue de marcher.
   - `check` reconstruit aussi quand une extension apparaît, change ou disparaît.

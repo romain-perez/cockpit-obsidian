@@ -4,6 +4,15 @@
 // ---------------------------------------------------------------- configuration
 
 /** Configuration exposed to the browser (no secrets, no absolute paths). */
+/** Identity of a module of the Cockpit (GET /api/modules, plan v2). */
+export interface ModuleInfo {
+  id: string; // lower case, digits, dashes: also the URL /api/<id> and the key in cockpit.config.json
+  name: string; // shown in the interface (French)
+  version: string;
+  icon: string; // name of an icon of src/components/Icon.tsx
+  description: string; // one sentence, French
+}
+
 export interface PublicConfig {
   vaultName: string;
   language: string;

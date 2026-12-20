@@ -46,6 +46,20 @@ test("every problem is reported at once, in French", () => {
   assert.throws(() => buildConfig({}), /vault.path : texte attendu/);
 });
 
+test("modules: on unless switched off, ids and values checked", () => {
+  const vault = createTestVault();
+  const path = vault.config.vault.path;
+  assert.deepEqual(buildConfig({ vault: { path } }).config.modules, {});
+  assert.deepEqual(buildConfig({ vault: { path }, modules: { agenda: { enabled: false }, school: {} } }).config.modules, {
+    agenda: { enabled: false },
+    school: { enabled: true },
+  });
+  assert.throws(() => buildConfig({ vault: { path }, modules: { Agenda: { enabled: false } } }), /modules.Agenda : identifiant invalide/);
+  assert.throws(() => buildConfig({ vault: { path }, modules: { agenda: { enabled: "non" } } }), /modules.agenda :/);
+  assert.throws(() => buildConfig({ vault: { path }, modules: [] }), /modules : objet attendu/);
+  vault.cleanup();
+});
+
 test("environment variables override the file", () => {
   const vault = createTestVault();
   const { config } = buildConfig(
