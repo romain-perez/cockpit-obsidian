@@ -376,6 +376,11 @@ button:disabled {
   color: var(--accent);
   line-height: 32px;
 }
+/* link to a note, centered under the tile it belongs to */
+.under-tile {
+  align-self: center;
+  text-align: center;
+}
 .pairs {
   display: flex;
   flex-direction: column;
@@ -955,15 +960,6 @@ dd {
   margin: 0;
   font-weight: 500;
   text-align: right;
-}
-.tracked {
-  grid-column: 1 / -1;
-}
-.tracked dt {
-  color: var(--text-muted);
-}
-.tracked dd {
-  text-align: left;
 }
 
 /* projects */

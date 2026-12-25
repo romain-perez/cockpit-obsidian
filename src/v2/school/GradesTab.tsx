@@ -1,11 +1,11 @@
 // Grades: provisional CFC grade, what is needed at the final practical work, averages of each semester.
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import type { CfcGrade, SchoolData, Semester } from "../../../shared/types.ts";
 import { useConfig } from "../../config.tsx";
 import { capital } from "../format.ts";
 import { NoteLink } from "../NoteLink.tsx";
 import { Shadow } from "../Shadow.tsx";
-import { grade, semesterName, shortSemester } from "./school.ts";
+import { followedSubjects, grade, semesterName, shortSemester } from "./school.ts";
 
 const MIN = 3;
 const MAX = 6;
@@ -30,9 +30,7 @@ export function GradesTab({ data }: { data: SchoolData }) {
   const previous = semesters[semesters.indexOf(semester) - 1];
   const change = previous ? semester.average - previous.average : 0;
   const sorted = [...semester.subjects].sort((a, b) => b.average - a.average);
-  const tracked = [...new Set(semesters.flatMap((s) => s.subjects.map((x) => x.subject)))]
-    .map((subject) => ({ subject, points: semesters.map((s) => s.subjects.find((x) => x.subject === subject)?.average ?? null) }))
-    .filter((x) => x.points.filter((p) => p !== null).length >= 2);
+  const tracked = followedSubjects(semesters);
 
   return (
     <div className="grades">
@@ -65,7 +63,14 @@ export function GradesTab({ data }: { data: SchoolData }) {
           <section className="tile color-blue">
             <h2>D'un semestre à l'autre</h2>
             <Curve semesters={semesters} />
-            <p className="muted small">Moyenne de tout : {grade(semesters.reduce((sum, s) => sum + s.average, 0) / semesters.length)}</p>
+            <dl>
+              {tracked.map((x) => (
+                <Fragment key={x.subject}>
+                  <dt>{x.subject}</dt>
+                  <dd>{x.points.map((p) => (p === null ? "–" : grade(p))).join(" → ")}</dd>
+                </Fragment>
+              ))}
+            </dl>
           </section>
           <section className="tile color-blue">
             <h2>À retenir</h2>
@@ -82,12 +87,8 @@ export function GradesTab({ data }: { data: SchoolData }) {
               <dd>
                 {sorted.filter((s) => s.average >= 5).length} sur {sorted.length}
               </dd>
-              {tracked.map((x) => (
-                <div key={x.subject} className="tracked">
-                  <dt>{x.subject}, au fil des semestres</dt>
-                  <dd>{x.points.map((p) => (p === null ? "–" : grade(p))).join(" → ")}</dd>
-                </div>
-              ))}
+              <dt>Moyenne de tous les semestres</dt>
+              <dd>{grade(semesters.reduce((sum, x) => sum + x.average, 0) / semesters.length)}</dd>
             </dl>
           </section>
         </div>
@@ -101,7 +102,7 @@ export function GradesTab({ data }: { data: SchoolData }) {
 function GradesSource() {
   const { gradesFile } = useConfig();
   return (
-    <div>
+    <div className="under-tile">
       <NoteLink path={gradesFile}>Ouvrir mes notes d'examen dans Obsidian</NoteLink>
       <p className="muted small">Dossier privé, jamais partagé</p>
     </div>

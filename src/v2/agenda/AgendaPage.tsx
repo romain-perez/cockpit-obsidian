@@ -172,7 +172,7 @@ export function AgendaPage({ date, add }: { date: string | null; add: boolean })
             </section>
           )}
           {data && (
-            <a className="more" href={data.agendaLink}>
+            <a className="more under-tile" href={data.agendaLink}>
               Ouvrir la note Agenda dans Obsidian
             </a>
           )}
