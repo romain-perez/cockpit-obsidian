@@ -956,15 +956,6 @@ dd {
   font-weight: 500;
   text-align: right;
 }
-.tracked {
-  grid-column: 1 / -1;
-}
-.tracked dt {
-  color: var(--text-muted);
-}
-.tracked dd {
-  text-align: left;
-}
 
 /* projects */
 .hero h2 button {

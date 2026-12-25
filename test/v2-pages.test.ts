@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { parseJournalNote } from "../server/vault/journal.ts";
 import type { CodeFolder, GitStatus, Project, SchoolModule } from "../shared/types.ts";
 import { folderState, needsAttention, withMostActiveFirst } from "../src/v2/projects/projects.ts";
-import { grade, groupModules, schoolTab, semesterName, sequenceLabel, shortSemester } from "../src/v2/school/school.ts";
+import { followedSubjects, grade, groupModules, schoolTab, semesterName, sequenceLabel, shortSemester } from "../src/v2/school/school.ts";
 import { createTestVault } from "./helpers.ts";
 
 const link = (note: string) => `obsidian://open?vault=v&file=${encodeURIComponent(note)}`;
@@ -71,6 +71,33 @@ test("school: grades and semesters as they are written", () => {
   assert.equal(shortSemester("2ème année · 1er semestre"), "2A S1");
   assert.equal(shortSemester("1ère année · 2ème semestre"), "1A S2");
   assert.equal(semesterName("1ère année · 2ème semestre"), "1ère année, semestre 2");
+});
+
+test("school: only the subjects that go on are followed", () => {
+  const semester = (averages: Record<string, number>) => ({
+    name: "",
+    average: 5,
+    inProgress: false,
+    subjects: Object.entries(averages).map(([subject, average]) => ({
+      subject,
+      average,
+      code: null,
+      grades: [],
+      final: true,
+      color: "",
+      link: null,
+    })),
+  });
+  const semesters = [
+    semester({ M117: 5, Maths: 4.5 }),
+    semester({ M117: 5, Maths: 5, Anglais: 5.5 }),
+    semester({ M320: 4.5, Maths: 4, Anglais: 5 }),
+  ];
+  assert.deepEqual(followedSubjects(semesters), [
+    { subject: "Maths", points: [4.5, 5, 4] },
+    { subject: "Anglais", points: [null, 5.5, 5] },
+  ]);
+  assert.deepEqual(followedSubjects([]), []);
 });
 
 const folder = (git: Partial<GitStatus> | null): CodeFolder => ({

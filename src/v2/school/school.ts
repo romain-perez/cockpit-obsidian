@@ -1,5 +1,5 @@
 // Pure logic of the school pages. Tested.
-import type { SchoolData, SchoolModule, Sequence } from "../../../shared/types.ts";
+import type { SchoolData, SchoolModule, Semester, Sequence } from "../../../shared/types.ts";
 
 /** "2.1" for the note "Séquence 2.1 …" (one note per PDF), otherwise the number of the sequence. */
 export function sequenceLabel(sequence: Pick<Sequence, "number" | "link">): string {
@@ -55,3 +55,9 @@ export const shortSemester = (name: string): string => name.replace(/(\d)(?:ère
 
 /** "2ème année · 1er semestre" → "2ème année, semestre 1" */
 export const semesterName = (name: string): string => name.replace(/ · (\d)(?:er|ème) semestre/, ", semestre $1");
+
+/** Averages of the subjects that go on (Maths, English…): graded in the last semester and at least once before. */
+export const followedSubjects = (semesters: readonly Semester[]): { subject: string; points: (number | null)[] }[] =>
+  (semesters.at(-1)?.subjects ?? [])
+    .map(({ subject }) => ({ subject, points: semesters.map((s) => s.subjects.find((x) => x.subject === subject)?.average ?? null) }))
+    .filter(({ points }) => points.filter((p) => p !== null).length >= 2);

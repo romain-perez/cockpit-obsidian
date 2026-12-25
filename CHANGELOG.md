@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Modifié (v2) : École, Notes : les branches qui continuent (maths, anglais) sont suivies sous la courbe des semestres, « À retenir » garde l'essentiel.
+
 - Modifié (v2) : dans École, Notes, un lien ouvre la note des examens dans Obsidian, sous « Ce qu'il te faut au TPI ».
 
 - Corrigé (v2) : la main apparaît aussi sur les cases à cocher, pas seulement autour.
