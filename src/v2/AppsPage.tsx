@@ -13,7 +13,6 @@ export const AppsPage = () => (
             <span>
               <strong>{app.name}</strong>
               <small>{app.description}</small>
-              {app.previous && <small className="faint">Interface actuelle, en attendant</small>}
               {!app.href && <small className="faint">Bientôt</small>}
             </span>
           </>
@@ -31,5 +30,8 @@ export const AppsPage = () => (
         );
       })}
     </ul>
+    <p className="muted">
+      Besoin de l'ancienne interface ? <a href="/">Elle est toujours là</a>.
+    </p>
   </main>
 );

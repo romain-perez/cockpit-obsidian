@@ -4,6 +4,13 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (refonte v2, étape 2) : **À faire, École, Projets et Notes** dans la nouvelle interface (`/v2`). Toutes les fonctions actuelles y sont.
+  - À faire : une liste par urgence, « Annuler » après avoir coché, tâches faites en bas avec « Remettre ».
+  - École : Semaine, Modules (séquences et refcard sur chaque carte, autres modules par année), Notes (note CFC, note nécessaire au TPI, semestres) et Drive. S'ouvre sur la semaine quand il y a des cours, sur les notes sinon.
+  - Projets : le plus actif en grand, une fiche par projet (dossiers, état Git, liens), archivés, dossiers de code, activité sur 90 jours.
+  - Notes : journal par jour, notes récentes, dossiers perso.
+- Ajouté : le journal lit aussi des **encadrés** (`> [!type] Titre`) comme des entrées : réglage `journal.calloutTypes`, vide par défaut.
+
 - Ajouté (refonte v2, étape 1) : **nouvelle interface en tuiles à l'adresse `/v2`**, thème « Monarque », pour téléphone et PC. L'interface actuelle (`/`) et le plugin Obsidian ne changent pas.
   - Accueil : l'agenda en tuile principale (prochain rendez-vous ou examen), puis À faire, École (prochain cours, ou note CFC provisoire quand il n'y en a pas) et Projets. Les tuiles des étapes suivantes ont déjà leur place.
   - Organiser : déplacer (flèches ou glisser), élargir, cacher ; une disposition pour le téléphone et une pour le PC, gardées par le serveur (module `home`, `GET` / `POST /api/home/layout`).

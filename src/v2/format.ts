@@ -13,6 +13,13 @@ export const hours = (start: string, end = ""): string =>
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** "2026-12-25" or a full date-time → "25 déc.", with the year when it is not the current one */
+export function shortDate(iso: string): string {
+  const date = parseDate(iso.slice(0, 10));
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return date.toLocaleDateString("fr-CH", { day: "numeric", month: "short", year });
+}
+
 /** "aujourd'hui", "demain", "dimanche", "lun. 8 mars" further away */
 export function dayName(today: string, date: string): string {
   const gap = daysBetween(today, date);

@@ -92,7 +92,7 @@ export interface Config {
     codeRules: CodeRule[];
     roomPrefixPattern: RegExp | null; // removed from the start of the room name
   };
-  journal: { requestLabel: string; nextStepLabel: string };
+  journal: { requestLabel: string; nextStepLabel: string; calloutTypes: string[] }; // calloutTypes: callouts read as journal entries
   agenda: { reminders: string[] }; // when another program sends reminders: shown for information in the agenda
   projects: {
     codeRoots: CodeRoot[];
@@ -181,7 +181,7 @@ const DEFAULTS = {
     codeRules: [] as { pattern: string; flags?: string; code: string }[],
     roomPrefixPattern: "",
   },
-  journal: { requestLabel: "Demande", nextStepLabel: "Prochaine[s]? étape" },
+  journal: { requestLabel: "Demande", nextStepLabel: "Prochaine[s]? étape", calloutTypes: [] as string[] },
   agenda: { reminders: [] as string[] },
   projects: {
     codeRoots: [] as CodeRoot[],
@@ -476,6 +476,9 @@ export function buildConfig(
     journal: {
       requestLabel: text("journal.requestLabel", merged.journal.requestLabel),
       nextStepLabel: text("journal.nextStepLabel", merged.journal.nextStepLabel),
+      calloutTypes: (Array.isArray(merged.journal.calloutTypes) ? merged.journal.calloutTypes : []).map((t, i) =>
+        text(`journal.calloutTypes[${i}]`, t).toLowerCase(),
+      ),
     },
     agenda: {
       reminders: (Array.isArray(merged.agenda.reminders) ? merged.agenda.reminders : []).map((r, i) => text(`agenda.reminders[${i}]`, r)),

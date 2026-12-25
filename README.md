@@ -72,7 +72,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 - **Notes d'examen** : une section `## 2ème année · 1er semestre` par semestre, un tableau `| Branche | Moyenne | Notes | Statut |` (`Statut` contient « définitive » quand c'est fini).
   La vue Stats en tire une **note CFC provisoire** selon l'ordonnance (modules d'école 80 % et cours interentreprises 20 % arrondis à la demi-note, maths + anglais par semestre, culture générale dispensée ou non) et la note nécessaire au TPI : réglages dans `school.cfc`.
 - **Projets** : une fiche par projet dans `vault.projectsFolder`, avec les propriétés `espace: projets`, `dossier: ~/code/mon-projet`, `prochaine-etape`, `statut`, `kb: "[[Note]]"`, `depot: https://…`.
-- **Journal** : une note `AAAA-MM-JJ.md` par jour dans `vault.journalFolder`, sections `## Sujet` avec puces `- **Demande** : …` et `- **Prochaine étape** : …`.
+- **Journal** : une note `AAAA-MM-JJ.md` par jour dans `vault.journalFolder`, sections `## Sujet` avec puces `- **Demande** : …` et `- **Prochaine étape** : …`. Les encadrés `> [!type] Titre` des types listés dans `journal.calloutTypes` comptent aussi.
 - **Agenda** : créé au premier ajout (`vault.agendaFile`), un tableau éditable à la main. Un rendez-vous sur plusieurs jours a son dernier jour dans la colonne « Fin » (`AAAA-MM-JJ`, ou `AAAA-MM-JJ HH:MM` avec une heure de fin).
 
 ## Dans Obsidian (facultatif)

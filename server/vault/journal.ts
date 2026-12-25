@@ -5,9 +5,9 @@ import { buildProjects } from "../projects/projects.ts";
 import { vaultIndex } from "./vault-index.ts";
 import type { ActivityData, ActivityDay, CommitEntry, JournalEntry, ProjectActivity } from "../../shared/types.ts";
 
-/** Text of a bullet "- **Label** : value", without Markdown formatting. Pure: used by tests. */
+/** Text of a line "- **Label** : value" (the dash is optional), without Markdown formatting. Pure: used by tests. */
 export function bulletValue(section: string, labelPattern: string): string {
-  const match = section.match(new RegExp(`^- \\*\\*(?:${labelPattern})[^*]*\\*\\*\\s*:?\\s*(.*)$`, "mi"));
+  const match = section.match(new RegExp(`^(?:- )?\\*\\*(?:${labelPattern})[^*]*\\*\\*\\s*:?\\s*(.*)$`, "mi"));
   return match
     ? match[1]
         .replace(/\*\*|`|\[\[([^\]|]*\|)?|\]\]/g, "")
@@ -16,22 +16,33 @@ export function bulletValue(section: string, labelPattern: string): string {
     : "";
 }
 
-/** Journal sections ("## title") of a day note. Pure: used by tests. */
+/** "Assistant, 19.12.2026 (home) : what was done" → "what was done" */
+const withoutAuthor = (title: string) => title.replace(/^[^:]*\b\d{1,2}\.\d{1,2}\.\d{4}[^:]*(?::\s*|$)/, "");
+
+/**
+ * Entries of a day note: "## title" sections, and callouts "> [!type] title" of the configured types
+ * (journal.calloutTypes). A callout right under a heading is the text of that section. Pure: used by tests.
+ */
 export function parseJournalNote(text: string, date: string, link: string): JournalEntry[] {
-  const { requestLabel, nextStepLabel } = config().journal;
-  return text
-    .split(/^## /m)
-    .slice(1)
-    .map((section) => ({
-      date,
-      title: section
-        .split("\n")[0]
-        .replace(/\*\*|`/g, "")
-        .trim(),
-      request: bulletValue(section, requestLabel),
-      nextStep: bulletValue(section, nextStepLabel),
-      link,
-    }));
+  const { requestLabel, nextStepLabel, calloutTypes } = config().journal;
+  const sections: { title: string; lines: string[] }[] = [];
+  for (const line of text.split("\n")) {
+    const heading = /^## (.*)/.exec(line);
+    const callout = /^> \[!([\w-]+)\][+-]?\s*(.*)/.exec(line);
+    const current = sections.at(-1);
+    if (heading) sections.push({ title: heading[1], lines: [] });
+    else if (callout && calloutTypes.includes(callout[1].toLowerCase()) && !(current && current.lines.every((l) => !l.trim()))) {
+      const title = withoutAuthor(callout[2]);
+      if (title.trim()) sections.push({ title, lines: ["(callout)"] });
+    } else current?.lines.push(line.replace(/^> ?/, ""));
+  }
+  return sections.map(({ title, lines }) => ({
+    date,
+    title: title.replace(/\*\*|`|\[\[([^\]|]*\|)?|\]\]/g, "").trim(),
+    request: bulletValue(lines.join("\n"), requestLabel),
+    nextStep: bulletValue(lines.join("\n"), nextStepLabel),
+    link,
+  }));
 }
 
 export function readJournal(): JournalEntry[] {

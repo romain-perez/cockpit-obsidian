@@ -5,7 +5,8 @@ import type { Card } from "../cards.ts";
 import { openFolder } from "../api.ts";
 import { host } from "../host.ts";
 import { useConfig } from "../config.tsx";
-import { dayOfMonth, drawWaves, longDate, plural, seedOf, shortWeekday } from "../utils.ts";
+import { dayOfMonth, longDate, plural, shortWeekday } from "../utils.ts";
+import { drawWaves, seedOf } from "../waves.ts";
 import { Icon } from "./Icon.tsx";
 
 /** Canvas of waves, redrawn when its size changes. */
