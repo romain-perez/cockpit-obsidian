@@ -21,6 +21,7 @@ export interface PublicConfig {
   projectsFolder: string;
   drive: { enabled: boolean; remoteLabel: string; commandName: string; webUrl: string | null };
   google: { enabled: boolean; personalCalendar: string; coursesCalendar: string };
+  agendaReminders: string[]; // "Une heure avant"… (config: agenda.reminders)
 }
 
 // ---------------------------------------------------------------- school

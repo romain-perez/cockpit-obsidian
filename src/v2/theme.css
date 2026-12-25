@@ -1,0 +1,31 @@
+/* Themes of the v2 interface: a theme only sets these variables (every color of styles.css comes from here). */
+:root,
+:root[data-theme="monarque"] {
+  color-scheme: dark;
+  --bg: #0a080f;
+  --tile: #17131f;
+  --tile-quiet: #110e18;
+  --tile-raised: #2a2338;
+  --hero: #241246;
+  --hero-button: #150a2c;
+  --shadow-1: #41208a;
+  --shadow-2: #6a3bd6;
+  --shadow-3: #a67cff;
+  --text: #f1ecfb;
+  --text-soft: #c3b9d8;
+  --text-muted: #b3a9c9;
+  --text-faint: #8a80a0;
+  --accent: #b79bff;
+  --accent-soft: #d6c6ff;
+  --action: #e3d8ff;
+  --on-action: #241246;
+  --selected: #57309f;
+  --today: #342b47;
+  --line: #5a3fa8;
+  --blue: #8fb8ff;
+  --pink: #dd9cf0;
+  --danger: #ff7a85; /* real problems only */
+  --radius-tile: 18px;
+  --radius-control: 12px;
+  --font: "Kanit", "Segoe UI", system-ui, sans-serif;
+}

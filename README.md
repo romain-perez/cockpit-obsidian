@@ -3,6 +3,7 @@
 Tableau de bord local pour un coffre **Obsidian** : cours et examens, projets de code, notes perso, journal, recherche, agenda synchronisé avec le téléphone.
 Le vault reste la source de vérité (fichiers Markdown). Le Cockpit les lit et les affiche dans une page web locale.
 
+- **Refonte v2 en cours** à l'adresse `/v2` : accueil en tuiles à organiser, thème « Monarque », téléphone et PC.
 - Espaces **Aujourd'hui · École · Projets · Perso**, chacun avec un carrousel et des vues (calendrier, à faire, modules, notes d'examen, activité…).
 - Recherche dans tout le vault : `/` ou `Ctrl+K` (sans accents, plusieurs mots).
 - **Lecture seule** du vault, sauf la note d'agenda (rendez-vous et examens ajoutés depuis le calendrier) et la case d'un test coché depuis « À faire ».
@@ -58,6 +59,7 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 | `drive`    | script de partage et adresse web du dossier partagé (facultatif)                                                          |
 | `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                           |
 | `google`   | synchro Google Agenda (facultatif)                                                                                        |
+| `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda de la v2                    |
 | `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                               |
 
 Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT`.

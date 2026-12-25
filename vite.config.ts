@@ -5,5 +5,6 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, proxy: { "/api": "http://localhost:4321" } },
-  build: { outDir: "dist", emptyOutDir: true },
+  // Two pages: the current interface (/) and the v2 one, built step by step (/v2)
+  build: { outDir: "dist", emptyOutDir: true, rollupOptions: { input: ["index.html", "v2/index.html"] } },
 });

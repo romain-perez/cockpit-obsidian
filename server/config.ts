@@ -93,6 +93,7 @@ export interface Config {
     roomPrefixPattern: RegExp | null; // removed from the start of the room name
   };
   journal: { requestLabel: string; nextStepLabel: string };
+  agenda: { reminders: string[] }; // when another program sends reminders: shown for information in the agenda
   projects: {
     codeRoots: CodeRoot[];
     frontmatter: {
@@ -181,6 +182,7 @@ const DEFAULTS = {
     roomPrefixPattern: "",
   },
   journal: { requestLabel: "Demande", nextStepLabel: "Prochaine[s]? étape" },
+  agenda: { reminders: [] as string[] },
   projects: {
     codeRoots: [] as CodeRoot[],
     frontmatter: {
@@ -475,6 +477,9 @@ export function buildConfig(
       requestLabel: text("journal.requestLabel", merged.journal.requestLabel),
       nextStepLabel: text("journal.nextStepLabel", merged.journal.nextStepLabel),
     },
+    agenda: {
+      reminders: (Array.isArray(merged.agenda.reminders) ? merged.agenda.reminders : []).map((r, i) => text(`agenda.reminders[${i}]`, r)),
+    },
     projects: {
       codeRoots: roots,
       frontmatter: merged.projects.frontmatter,
@@ -574,5 +579,6 @@ export function publicConfig(c: Config = config()): PublicConfig {
       personalCalendar: c.google.calendars.personal.name,
       coursesCalendar: c.google.calendars.courses.name,
     },
+    agendaReminders: c.agenda.reminders,
   };
 }
