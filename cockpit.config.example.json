@@ -48,6 +48,10 @@
     }
   },
 
+  "agenda": {
+    "reminders": [] // si un autre programme envoie des rappels, texte affiché dans l'agenda : ["La veille à 12 h", "Une heure avant"]
+  },
+
   "schedule": {
     "url": null, // lien d'un calendrier .ics en ligne (horaire de classe), ou null
     "cacheFile": "~/.cache/cockpit/schedule.ics",

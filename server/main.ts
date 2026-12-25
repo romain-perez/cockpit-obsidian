@@ -24,11 +24,12 @@
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { HttpError, originAllowed, readBody, redirect, sendJson, sendText } from "./core/http.ts";
 import { ModuleRegistry } from "./core/registry.ts";
-import { existsSync, readFileSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { extname, join } from "node:path";
 import { ConfigError, config, expandHome, loadConfigFromDisk, PROJECT_ROOT, publicConfig, setConfig } from "./config.ts";
 import { isIsoDate } from "./core/dates.ts";
 import { isAllowedNoteLink } from "./core/markdown.ts";
+import { resolveStaticFile } from "./core/static.ts";
 
 // The configuration is loaded BEFORE any other module of the Cockpit runs.
 try {
@@ -187,11 +188,9 @@ async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): 
   return false;
 }
 
-/** Files of the compiled interface (unknown paths fall back to index.html). */
+/** Files of the compiled interface: the current one at /, the v2 at /v2 (unknown paths fall back to index.html). */
 function serveInterface(url: URL, res: ServerResponse): void {
-  const requested = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "");
-  let file = join(DIST, requested);
-  if (!file.startsWith(DIST) || !existsSync(file) || statSync(file).isDirectory()) file = join(DIST, "index.html");
+  const file = resolveStaticFile(DIST, url.pathname);
   if (!existsSync(file)) return sendText(res, 503, "Interface pas encore compilée : lance « npm run build » dans le dossier du projet.");
   res.writeHead(200, { "content-type": CONTENT_TYPES[extname(file)] ?? "application/octet-stream" });
   res.end(readFileSync(file));

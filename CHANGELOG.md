@@ -4,6 +4,14 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (refonte v2, étape 1) : **nouvelle interface en tuiles à l'adresse `/v2`**, thème « Monarque », pour téléphone et PC. L'interface actuelle (`/`) et le plugin Obsidian ne changent pas.
+  - Accueil : l'agenda en tuile principale (prochain rendez-vous ou examen), puis À faire, École (prochain cours, ou note CFC provisoire quand il n'y en a pas) et Projets. Les tuiles des étapes suivantes ont déjà leur place.
+  - Organiser : déplacer (flèches ou glisser), élargir, cacher ; une disposition pour le téléphone et une pour le PC, gardées par le serveur (module `home`, `GET` / `POST /api/home/layout`).
+  - Agenda : toutes les fonctions du calendrier actuel, plus l'ajout en une phrase (« dentiste mardi à 14 h »).
+  - « Annuler » pendant quelques secondes à la place d'une confirmation.
+  - Applis : tout le Cockpit au même endroit, les parties pas encore refaites s'ouvrent dans l'interface actuelle.
+  - Nouveau réglage facultatif `agenda.reminders` (texte affiché dans l'agenda).
+
 - Changé (plateforme v2, étape 2.2) : l'**agenda devient le premier module** (`server/modules/agenda/`) : rendez-vous, examens et calendrier. Les routes `POST /api/agenda`, `/api/agenda/update` et `/api/agenda/remove` ne changent pas ; le calendrier passe de `/api/calendar` à `/api/agenda/calendar`. Identifiants des événements inchangés (synchro Google). Aucun changement visible.
 
 - Ajouté (plateforme v2, étape 2.1) : **contrat des modules et registre**. Un module déclare un manifeste et ses routes sous `/api/<id>/` ; le cœur vérifie l'origine et la taille des requêtes pour tous. Nouvelle section `modules` dans `cockpit.config.json` (un module est actif sauf `"enabled": false`) et route `GET /api/modules`. Aucun changement visible : les fonctions actuelles passent dans des modules dans les versions suivantes, en commençant par l'agenda.
