@@ -19,9 +19,9 @@ interface Props<T extends string> {
 export const AppPage = <T extends string>({ page, title, tabs, active, children }: Props<T>) => (
   <main className="app-page">
     <header className="page-head">
-      <a className="button back" href="#" aria-label="Retour à l'accueil">
+      <a className="button back" href="#apps" aria-label="Retour aux applis">
         <Icon name="left" size={20} />
-        <span>Accueil</span>
+        <span>Applis</span>
       </a>
       <h1>{title}</h1>
       {tabs && (

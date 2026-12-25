@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Modifié (v2) : dans une app, le bouton retour ramène aux Applis au lieu de l'accueil.
+
 - Corrigé (v2) : dans l'agenda, le calendrier garde la même taille quel que soit le nombre de rendez-vous du jour choisi.
 
 - Ajouté (refonte v2, étape 2) : **À faire, École, Projets et Notes** dans la nouvelle interface (`/v2`). Toutes les fonctions actuelles y sont.
