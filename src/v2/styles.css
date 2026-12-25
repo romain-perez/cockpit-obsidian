@@ -1142,6 +1142,147 @@ dd {
   text-decoration: none;
 }
 
+/* servers */
+.alert-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-tile);
+  background: var(--alert);
+  color: var(--on-alert);
+}
+.alert-banner svg {
+  color: var(--danger-soft);
+}
+.alert-banner p {
+  flex: 1 1 200px;
+}
+.alert-banner strong {
+  font-size: 17px;
+  color: var(--text);
+}
+.alert-banner .button {
+  background: var(--danger-action);
+  color: var(--on-danger-action);
+  font-weight: 500;
+}
+.gauge-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gauge-line + .gauge {
+  margin-top: 5px;
+}
+.high strong {
+  color: var(--danger);
+}
+.high .gauge div {
+  background: var(--danger);
+}
+.checked {
+  margin-top: -6px;
+}
+.tile .bottom {
+  margin-top: auto;
+}
+.tile p > small,
+.alert-list small {
+  display: block;
+}
+.overview h2 {
+  font-size: 25px;
+  line-height: 1.15;
+  color: var(--text);
+}
+.overview p {
+  color: var(--accent-soft);
+}
+.overview.wrong {
+  background: var(--alert);
+}
+.overview.wrong .shadow {
+  opacity: 0.25;
+}
+.overview.wrong p {
+  color: var(--on-alert);
+}
+.overview .button {
+  align-self: flex-start;
+}
+button.more {
+  padding: 0;
+  text-decoration: underline;
+}
+.machine {
+  gap: 14px;
+}
+.machine header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+}
+.machine h2 {
+  font-size: 21px;
+}
+.machine .since {
+  margin-left: auto;
+}
+.machine .model {
+  display: none;
+}
+.light {
+  width: 11px;
+  height: 11px;
+  border-radius: 11px;
+  background: var(--text-faint);
+}
+.light.on {
+  background: var(--ok);
+}
+.light.off {
+  background: var(--danger);
+}
+.gauges {
+  display: grid;
+  gap: 12px;
+}
+.machine.off .gauges {
+  opacity: 0.5;
+}
+.services summary {
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  background: var(--tile-raised);
+  color: var(--text);
+}
+.services li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  border-bottom: 1px solid var(--tile-raised);
+}
+.services li:last-child {
+  border: 0;
+}
+.services li > span:first-child {
+  flex: 1;
+}
+.services li small {
+  color: var(--text-muted);
+}
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 60dvh;
+  overflow-y: auto;
+}
+
 /* drive: component shared with the current interface */
 .drive {
   display: flex;
@@ -1251,6 +1392,11 @@ dd {
   flex-direction: column;
   gap: 14px;
   padding: 22px;
+}
+.dialog form.buttons {
+  flex-direction: row;
+  gap: 8px;
+  padding: 0;
 }
 .dialog h2 {
   font-size: 22px;
@@ -1762,6 +1908,50 @@ dd {
   }
   .drive {
     padding: 24px 28px;
+  }
+  .alert-banner {
+    padding: 14px 16px 14px 22px;
+  }
+  .alert-banner strong {
+    margin-right: 10px;
+    font-size: 19px;
+  }
+  .page-servers .app-page {
+    position: relative;
+  }
+  .checked {
+    position: absolute;
+    top: 14px;
+    right: 0;
+    margin: 0;
+  }
+  .tiles.servers {
+    grid-auto-rows: auto;
+    align-items: stretch;
+  }
+  .tiles .overview {
+    min-height: 232px;
+    justify-content: flex-start;
+  }
+  .overview h2 {
+    font-size: 40px;
+    line-height: 1.1;
+  }
+  .machine {
+    gap: 18px;
+  }
+  .machine h2 {
+    font-size: 26px;
+  }
+  .machine .model {
+    display: inline;
+  }
+  .gauges {
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 18px;
+  }
+  .services summary {
+    display: none;
   }
 
   /* agenda: month on the left, chosen day on the right */

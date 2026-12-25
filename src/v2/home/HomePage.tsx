@@ -8,6 +8,7 @@ import { addDaysIso, dayOfMonth, parseDate, toIsoDate, weekdayName } from "../..
 import { upcomingEvents } from "../agenda/upcoming.ts";
 import { capital, dayName, hour } from "../format.ts";
 import { agendaLink } from "../routes.ts";
+import { AlertBanner } from "../servers/AlertBanner.tsx";
 import { Shadow } from "../Shadow.tsx";
 import { isPlaceholder, TILES } from "./tiles.tsx";
 import { useLayout } from "./useLayout.ts";
@@ -56,6 +57,8 @@ export function HomePage({ organizing, onSearch }: { organizing: boolean; onSear
         </button>
         <time>{time}</time>
       </header>
+
+      {!organizing && <AlertBanner />}
 
       {organizing && (
         <section className="organize-bar" aria-label="Organiser">

@@ -4,6 +4,12 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (refonte v2, étape 3) : app **Serveurs** et bandeau d'alerte.
+  - État de chaque machine (batterie, température, mémoire, disque), services, sauvegardes et historique des alertes, donnés par Jarvis. Sans réponse de Jarvis, le dernier état connu reste affiché, marqué comme tel.
+  - Redémarrer un service ou lancer la sauvegarde, après confirmation. Seules les actions listées dans la configuration passent, et Jarvis a sa propre liste.
+  - Accueil : tuile Serveurs remplie, et bandeau rouge seulement quand quelque chose est vraiment arrêté.
+  - Nouveaux réglages `jarvis` et `servers`, désactivés par défaut. Le jeton de Jarvis ne quitte pas le serveur.
+
 - Corrigé (v2) : les cases entièrement cliquables s'éclairent au survol ; dans Projets, le détail de chaque jour d'activité s'affiche de nouveau.
 
 - Modifié (v2) : les liens vers les notes Obsidian sont centrés sous leur case (agenda, notes d'examen).

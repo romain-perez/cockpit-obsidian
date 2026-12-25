@@ -16,7 +16,7 @@ export const APPS: readonly AppEntry[] = [
   { id: "school", name: "École", icon: "school", description: "Semaine, modules, notes, Drive", href: "#school" },
   { id: "projects", name: "Projets", icon: "projects", description: "Projets, dossiers de code, activité", href: "#projects" },
   { id: "notes", name: "Notes", icon: "journal", description: "Journal, notes récentes, dossiers perso", href: "#notes" },
-  { id: "servers", name: "Serveurs", icon: "activity", description: "État et redémarrage des services", href: null },
+  { id: "servers", name: "Serveurs", icon: "activity", description: "État, sauvegardes, alertes, redémarrages", href: "#servers" },
   { id: "jarvis", name: "Jarvis", icon: "personal", description: "Conversation et voix", href: null },
   { id: "favorites", name: "Favoris", icon: "external", description: "Liens internet", href: null },
   { id: "finances", name: "Finances", icon: "stats", description: "Budget et reste du mois", href: null },

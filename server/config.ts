@@ -49,6 +49,17 @@ export interface CfcSettings {
   targets: number[]; // final grades for which the required grade on the remaining domains is shown
 }
 
+/** A service shown on the servers page. Containers that match none are only listed by name. */
+export interface ServerServiceSettings {
+  machine: string;
+  container: RegExp;
+  name: string;
+  description: string;
+  restart: string | null; // name of the restart action known by Jarvis (null: no button)
+  restartNote: string; // said in the confirmation, e.g. what is cut meanwhile
+  link: string | null;
+}
+
 export interface Config {
   configFile: string | null;
   server: { host: string; port: number; allowedOrigins: string[]; stateFolder: string }; // stateFolder: small state files of the Cockpit (outside the vault)
@@ -110,6 +121,8 @@ export interface Config {
     archivedStatusPattern: RegExp;
     sheetSuffix: string; // removed from the sheet file name to get the project name
   };
+  jarvis: { enabled: boolean; url: string; tokenFile: string }; // personal assistant: state of the servers, later the conversation
+  servers: { siteUrl: string | null; machines: Record<string, { name: string; model: string }>; services: ServerServiceSettings[] };
   drive: { enabled: boolean; command: string; remoteLabel: string; webUrl: string | null; checkEveryMinutes: number };
   desktop: {
     enabled: boolean; // Hyprland window handling (when a running Hyprland instance is found)
@@ -205,6 +218,12 @@ const DEFAULTS = {
     launcher: "app2unit --",
     obsidian: { command: "obsidian", windowClass: "^(md\\.obsidian\\.Obsidian)$", workspace: null as number | null },
     editor: { command: "code", windowClass: "^([Cc]ode(-url-handler)?)$" },
+  },
+  jarvis: { enabled: false, url: "", tokenFile: "" },
+  servers: {
+    siteUrl: null as string | null,
+    machines: {} as Record<string, { name?: string; model?: string }>,
+    services: [] as Partial<Record<"machine" | "container" | "name" | "description" | "restart" | "restartNote" | "link", string>>[],
   },
   modules: {} as Record<string, { enabled?: boolean }>,
   google: {
@@ -335,6 +354,13 @@ export function buildConfig(
     problems.push(`${key} : adresse https:// attendue, ou null`);
     return null;
   };
+  /** Optional address of something at home: http is fine there. */
+  const webAddress = (key: string, value: unknown): string | null => {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "string" && /^https?:\/\/[^\s/]+/.test(value)) return value;
+    problems.push(`${key} : adresse http(s) attendue, ou null`);
+    return null;
+  };
   const color = (key: string, value: unknown): string => {
     if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) problems.push(`${key} : couleur au format #RRGGBB attendue`);
     return String(value);
@@ -387,6 +413,12 @@ export function buildConfig(
   if (drive.enabled && (!drive.command || (checkPaths && !existsSync(drive.command)))) {
     warnings.push(`drive : commande introuvable (${drive.command || "drive.command vide"}), fonction Drive désactivée`);
     drive.enabled = false;
+  }
+  const jarvis = { enabled: !!merged.jarvis.enabled, url: "", tokenFile: "" };
+  if (jarvis.enabled) {
+    jarvis.url = webAddress("jarvis.url", merged.jarvis.url)?.replace(/\/+$/, "") ?? "";
+    if (!merged.jarvis.url) problems.push("jarvis.url : adresse de Jarvis attendue");
+    jarvis.tokenFile = expandHome(text("jarvis.tokenFile", merged.jarvis.tokenFile));
   }
   const google = { ...merged.google, secretsFolder: expandHome(merged.google.secretsFolder) };
 
@@ -510,6 +542,25 @@ export function buildConfig(
         windowClass: regex("desktop.editor.windowClass", merged.desktop.editor.windowClass).source,
       },
     },
+    jarvis,
+    servers: {
+      siteUrl: webAddress("servers.siteUrl", merged.servers.siteUrl),
+      machines: Object.fromEntries(
+        Object.entries(merged.servers.machines).map(([id, m]) => [id, { name: String(m?.name || id), model: String(m?.model ?? "") }]),
+      ),
+      services: (Array.isArray(merged.servers.services) ? merged.servers.services : []).map((s, i) => {
+        const key = `servers.services[${i}]`;
+        return {
+          machine: text(`${key}.machine`, s?.machine),
+          container: regex(`${key}.container`, text(`${key}.container`, s?.container)),
+          name: text(`${key}.name`, s?.name),
+          description: String(s?.description ?? ""),
+          restart: s?.restart ? text(`${key}.restart`, s.restart) : null,
+          restartNote: String(s?.restartNote ?? ""),
+          link: webAddress(`${key}.link`, s?.link),
+        };
+      }),
+    },
     modules: modules(merged.modules),
     google: {
       enabled: !!google.enabled,
@@ -583,5 +634,6 @@ export function publicConfig(c: Config = config()): PublicConfig {
       coursesCalendar: c.google.calendars.courses.name,
     },
     agendaReminders: c.agenda.reminders,
+    servers: c.jarvis.enabled && c.modules.servers?.enabled !== false,
   };
 }

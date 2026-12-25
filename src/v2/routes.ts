@@ -1,7 +1,7 @@
 // Addresses of the v2 interface: #agenda/2026-12-27, #school/grades, #apps… (nothing: the home page).
 import { useEffect, useState } from "react";
 
-const PAGES = ["home", "agenda", "tasks", "school", "projects", "notes", "apps", "jarvis", "organize"] as const;
+const PAGES = ["home", "agenda", "tasks", "school", "projects", "notes", "servers", "apps", "jarvis", "organize"] as const;
 export type Page = (typeof PAGES)[number];
 
 export interface Route {

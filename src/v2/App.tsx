@@ -11,6 +11,8 @@ import { HomePage } from "./home/HomePage.tsx";
 import { NotesPage } from "./notes/NotesPage.tsx";
 import { ProjectsPage } from "./projects/ProjectsPage.tsx";
 import { SchoolPage } from "./school/SchoolPage.tsx";
+import { ServersPage } from "./servers/ServersPage.tsx";
+import { ServersProvider } from "./servers/useServers.tsx";
 import { TasksPage } from "./tasks/TasksPage.tsx";
 import { useRoute, type Page } from "./routes.ts";
 import { UndoProvider } from "./undo.tsx";
@@ -23,16 +25,18 @@ const NAVIGATION: { page: Page; label: string; href: string }[] = [
 ];
 
 /** Pages with a header of their own: on a wide screen it replaces the navigation. */
-const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes"]);
+const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers"]);
 
 export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
   if (!config) return <p className="loading">{error ? `Le Cockpit ne répond pas : ${error}` : "Ouverture du Cockpit…"}</p>;
   return (
     <ConfigContext.Provider value={config}>
-      <UndoProvider>
-        <Shell />
-      </UndoProvider>
+      <ServersProvider enabled={config.servers}>
+        <UndoProvider>
+          <Shell />
+        </UndoProvider>
+      </ServersProvider>
     </ConfigContext.Provider>
   );
 }
@@ -89,6 +93,8 @@ function Shell() {
           <ProjectsPage tab={tab} />
         ) : page === "notes" ? (
           <NotesPage tab={tab} />
+        ) : page === "servers" ? (
+          <ServersPage />
         ) : page === "apps" ? (
           <AppsPage />
         ) : page === "jarvis" ? (
