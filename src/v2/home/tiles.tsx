@@ -1,10 +1,10 @@
 // Tiles of the home page. Adding one = a component here + a line in TILES.
 import type { ComponentType } from "react";
 import type { HomeLayout } from "../../../shared/home-layout.ts";
-import type { SchoolData, Task, TodayData } from "../../../shared/types.ts";
+import type { SchoolData, TodayData } from "../../../shared/types.ts";
 import { dayName, hour } from "../format.ts";
 import { parseDate } from "../../utils.ts";
-import { postNow, useUndo } from "../undo.tsx";
+import { useTaskCheck } from "../tasks/useTaskCheck.ts";
 
 export interface TileProps {
   today: TodayData | null;
@@ -28,27 +28,16 @@ const Waiting = () => <p className="muted">Lecture du vault…</p>;
 const SHOWN_TASKS = 4;
 
 function TasksTile({ today, reload }: TileProps) {
-  const { defer, isPending } = useUndo();
+  const { check, isChecked } = useTaskCheck(reload);
   if (!today) return <Waiting />;
   // A checked task stays visible, crossed out, as long as "Annuler" is possible
   const tasks = today.tasks;
-  const check = (task: Task) =>
-    defer({
-      id: `task-${task.id}`,
-      label: task.tick ? "Test coché dans la note du module" : "Tâche faite",
-      commit: async () => {
-        await (task.tick
-          ? postNow("/api/tasks/tick", task.tick)
-          : postNow("/api/tasks/dismiss", { id: task.id, fingerprint: task.fingerprint }));
-        reload();
-      },
-    });
   if (!tasks.length) return <p className="muted">Rien à faire pour l'instant.</p>;
   return (
     <>
       <ul className="tasks">
         {tasks.slice(0, SHOWN_TASKS).map((task) => {
-          const done = isPending(`task-${task.id}`);
+          const done = isChecked(task);
           return (
             <li key={task.id} className={`${done ? "done" : ""} ${task.severity}`}>
               <label>
@@ -63,7 +52,7 @@ function TasksTile({ today, reload }: TileProps) {
         })}
       </ul>
       {tasks.length > SHOWN_TASKS && (
-        <a className="more" href="/#today/tasks">
+        <a className="more" href="#tasks">
           Voir {tasks.length - SHOWN_TASKS === 1 ? "la dernière" : `les ${tasks.length - SHOWN_TASKS} autres`}
         </a>
       )}
@@ -140,9 +129,9 @@ const soon = (text: string) => () => <p className="muted">{text}</p>;
 /** In the default order. The agenda is not here: it is always the main tile. */
 export const TILES: readonly TileDefinition[] = [
   { id: "servers", name: "Serveurs", color: "accent", size: "small", content: soon("Le Pi et le Mac, à une prochaine étape") },
-  { id: "school", name: "École", color: "blue", href: "/#school", size: "small", content: SchoolTile },
-  { id: "tasks", name: "À faire", color: "text", href: "/#today/tasks", size: "wide", content: TasksTile },
-  { id: "projects", name: "Projets", color: "pink", href: "/#projects/list", size: "small", content: ProjectsTile },
+  { id: "school", name: "École", color: "blue", href: "#school", size: "small", content: SchoolTile },
+  { id: "tasks", name: "À faire", color: "text", href: "#tasks", size: "wide", content: TasksTile },
+  { id: "projects", name: "Projets", color: "pink", href: "#projects", size: "small", content: ProjectsTile },
   { id: "finances", name: "Finances", color: "accent", size: "small", content: soon("Reste du mois, quand le module existera") },
   { id: "favorites", name: "Favoris", color: "blue", size: "wide", content: soon("Tes liens internet, à une prochaine étape") },
   {

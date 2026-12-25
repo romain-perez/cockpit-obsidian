@@ -8,6 +8,10 @@ import { ConfigContext } from "../config.tsx";
 import { AgendaPage } from "./agenda/AgendaPage.tsx";
 import { AppsPage } from "./AppsPage.tsx";
 import { HomePage } from "./home/HomePage.tsx";
+import { NotesPage } from "./notes/NotesPage.tsx";
+import { ProjectsPage } from "./projects/ProjectsPage.tsx";
+import { SchoolPage } from "./school/SchoolPage.tsx";
+import { TasksPage } from "./tasks/TasksPage.tsx";
 import { useRoute, type Page } from "./routes.ts";
 import { UndoProvider } from "./undo.tsx";
 
@@ -17,6 +21,9 @@ const NAVIGATION: { page: Page; label: string; href: string }[] = [
   { page: "jarvis", label: "Jarvis", href: "#jarvis" },
   { page: "organize", label: "Organiser", href: "#organize" },
 ];
+
+/** Pages with a header of their own: on a wide screen it replaces the navigation. */
+const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes"]);
 
 export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
@@ -31,7 +38,7 @@ export default function App() {
 }
 
 function Shell() {
-  const { page, date, add } = useRoute();
+  const { page, tab, date, add } = useRoute();
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
@@ -71,9 +78,17 @@ function Shell() {
       <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), document.getElementById("content")?.focus())}>
         Aller au contenu
       </a>
-      <div className={`shell page-${page}`} id="content" tabIndex={-1}>
+      <div className={`shell page-${page}${OWN_HEADER.has(page) ? " own-header" : ""}`} id="content" tabIndex={-1}>
         {page === "agenda" ? (
           <AgendaPage date={date} add={add} />
+        ) : page === "tasks" ? (
+          <TasksPage />
+        ) : page === "school" ? (
+          <SchoolPage tab={tab} />
+        ) : page === "projects" ? (
+          <ProjectsPage tab={tab} />
+        ) : page === "notes" ? (
+          <NotesPage tab={tab} />
         ) : page === "apps" ? (
           <AppsPage />
         ) : page === "jarvis" ? (
