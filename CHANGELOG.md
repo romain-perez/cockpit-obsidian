@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Corrigé (v2) : dans l'agenda, le calendrier garde la même taille quel que soit le nombre de rendez-vous du jour choisi.
+
 - Ajouté (refonte v2, étape 2) : **À faire, École, Projets et Notes** dans la nouvelle interface (`/v2`). Toutes les fonctions actuelles y sont.
   - À faire : une liste par urgence, « Annuler » après avoir coché, tâches faites en bas avec « Remettre ».
   - École : Semaine, Modules (séquences et refcard sur chaque carte, autres modules par année), Notes (note CFC, note nécessaire au TPI, semestres) et Drive. S'ouvre sur la semaine quand il y a des cours, sur les notes sinon.

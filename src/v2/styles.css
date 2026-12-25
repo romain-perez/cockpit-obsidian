@@ -4,6 +4,7 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-gutter: stable; /* nothing shifts when a page becomes long enough to scroll */
 }
 body {
   margin: 0;
@@ -1789,8 +1790,13 @@ dd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 16px;
+    align-items: start; /* the month never follows the height of the right column */
   }
   .month {
+    position: sticky; /* stays in view when the chosen day has a long list */
+    top: 28px;
+    height: calc(100dvh - 138px); /* the window, without the header and the margins */
+    min-height: 640px;
     padding: 18px 22px 22px;
     gap: 10px;
   }
@@ -1817,7 +1823,8 @@ dd {
   .month-days {
     flex: 1;
     gap: 6px;
-    grid-auto-rows: minmax(98px, 1fr);
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr); /* 4, 5 or 6 weeks share the same height */
   }
   .day {
     height: auto;
@@ -1914,6 +1921,10 @@ dd {
   .agenda-body,
   .grades {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .month {
+    position: relative;
+    top: 0;
   }
 }
 
