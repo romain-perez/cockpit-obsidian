@@ -79,9 +79,9 @@ export function AgendaPage({ date, add }: { date: string | null; add: boolean })
   return (
     <main className="agenda">
       <header className="agenda-head">
-        <a className="button back" href="#" aria-label="Retour à l'accueil">
+        <a className="button back" href="#apps" aria-label="Retour aux applis">
           <Icon name="left" size={20} />
-          <span>Accueil</span>
+          <span>Applis</span>
         </a>
         <h1>Agenda</h1>
         <button className="button action" onClick={() => setForm({ event: emptyEvent(selected), id: null })}>
