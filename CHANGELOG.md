@@ -4,6 +4,10 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Modifié (v2) : dans École, Notes, un lien ouvre la note des examens dans Obsidian, sous « Ce qu'il te faut au TPI ».
+
+- Corrigé (v2) : la main apparaît aussi sur les cases à cocher, pas seulement autour.
+
 - Modifié (v2) : dans une app, le bouton retour ramène aux Applis au lieu de l'accueil.
 
 - Corrigé (v2) : dans l'agenda, le calendrier garde la même taille quel que soit le nombre de rendez-vous du jour choisi.

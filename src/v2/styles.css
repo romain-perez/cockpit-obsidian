@@ -361,6 +361,16 @@ input[type="checkbox"] {
   margin: 0;
   accent-color: var(--shadow-3);
 }
+/* Browsers give form controls their own cursor: the hand must cover the box too, not only its line */
+label:has(> input[type="checkbox"]:enabled),
+input[type="checkbox"]:enabled,
+select {
+  cursor: pointer;
+}
+label:has(> input[type="checkbox"]:disabled),
+button:disabled {
+  cursor: default;
+}
 .more {
   align-self: flex-start;
   color: var(--accent);
