@@ -102,7 +102,7 @@ export function GradesTab({ data }: { data: SchoolData }) {
 function GradesSource() {
   const { gradesFile } = useConfig();
   return (
-    <div>
+    <div className="under-tile">
       <NoteLink path={gradesFile}>Ouvrir mes notes d'examen dans Obsidian</NoteLink>
       <p className="muted small">Dossier privé, jamais partagé</p>
     </div>

@@ -376,6 +376,11 @@ button:disabled {
   color: var(--accent);
   line-height: 32px;
 }
+/* link to a note, centered under the tile it belongs to */
+.under-tile {
+  align-self: center;
+  text-align: center;
+}
 .pairs {
   display: flex;
   flex-direction: column;
