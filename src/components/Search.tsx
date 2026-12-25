@@ -7,7 +7,8 @@ import { host } from "../host.ts";
 
 const AREA_NAMES: Record<VaultArea, string> = { school: "École", assistant: "Assistant", personal: "Perso", other: "Vault" };
 
-export function Search({ onClose }: { onClose: () => void }) {
+/** `onAsk` (v2): what is typed can also be sent to Jarvis, the last line of the list. */
+export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (question: string) => void }) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [selected, setSelected] = useState(0);
@@ -35,6 +36,11 @@ export function Search({ onClose }: { onClose: () => void }) {
     return () => clearTimeout(timer);
   }, [query]);
 
+  const askable = !!onAsk && query.trim().length >= 2;
+  const ask = () => {
+    onAsk?.(query.trim());
+    onClose();
+  };
   const open = (r: SearchResult) => {
     openNote(r.link);
     onClose();
@@ -43,11 +49,14 @@ export function Search({ onClose }: { onClose: () => void }) {
     if (e.key === "Escape") onClose();
     else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelected((i) => Math.min(i + 1, results.length - 1));
+      setSelected((i) => Math.min(i + 1, results.length - (askable ? 0 : 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((i) => Math.max(i - 1, 0));
-    } else if (e.key === "Enter" && results[selected]) open(results[selected]);
+    } else if (e.key === "Enter") {
+      if (askable && (e.ctrlKey || e.metaKey || !results[selected])) ask();
+      else if (results[selected]) open(results[selected]);
+    }
   };
 
   return (
@@ -61,7 +70,7 @@ export function Search({ onClose }: { onClose: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={onKey}
-            placeholder="Rechercher dans le vault (sans accents, plusieurs mots possibles)"
+            placeholder={onAsk ? "Chercher ou demander à Jarvis" : "Rechercher dans le vault (sans accents, plusieurs mots possibles)"}
             autoComplete="off"
           />
           <kbd>Échap</kbd>
@@ -84,6 +93,14 @@ export function Search({ onClose }: { onClose: () => void }) {
               )}
             </li>
           ))}
+          {askable && (
+            <li className={`ask${selected >= results.length ? " on" : ""}`} onMouseEnter={() => setSelected(results.length)} onClick={ask}>
+              <div className="title">
+                <b>Demander à Jarvis : « {query.trim()} »</b>
+                <span className="pill">Ctrl Entrée</span>
+              </div>
+            </li>
+          )}
         </ul>
         <p className="hint muted">↑ ↓ pour choisir · Entrée pour ouvrir dans Obsidian · Échap pour fermer</p>
       </div>

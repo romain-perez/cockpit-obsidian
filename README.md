@@ -48,21 +48,21 @@ puis `systemctl --user daemon-reload && systemctl --user enable --now cockpit`.
 
 Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//` autorisés). Le modèle commenté est [`cockpit.config.example.json`](cockpit.config.example.json). Seul `vault.path` est obligatoire.
 
-| Section    | Contenu                                                                                                                   |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `server`   | port (le serveur n'écoute que sur 127.0.0.1)                                                                              |
-| `locale`   | langue et fuseau horaire (dates, synchro Google)                                                                          |
-| `vault`    | chemin et nom du coffre, **dossiers exclus**, emplacement des notes (agenda, notes d'examen, journal, fiches de projets)  |
-| `school`   | conventions des notes de modules, couleurs, cours sans module, dossier des PDF téléchargés, calcul de la note CFC (`cfc`) |
-| `schedule` | horaire de cours : adresse d'un calendrier `.ics`, cache, fichier de repli, règles titre → code, cours masqués            |
-| `projects` | dossiers où chercher du code (et leur groupe), propriétés des fiches de projets                                           |
-| `drive`    | script de partage et adresse web du dossier partagé (facultatif)                                                          |
-| `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                           |
-| `google`   | synchro Google Agenda (facultatif)                                                                                        |
-| `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda de la v2                    |
-| `jarvis`   | adresse et fichier du jeton de l'assistant Jarvis, qui donne l'état des serveurs (désactivé par défaut)                   |
-| `servers`  | page Serveurs : noms des machines, services affichés, redémarrages possibles                                              |
-| `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                               |
+| Section    | Contenu                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `server`   | port (le serveur n'écoute que sur 127.0.0.1)                                                                               |
+| `locale`   | langue et fuseau horaire (dates, synchro Google)                                                                           |
+| `vault`    | chemin et nom du coffre, **dossiers exclus**, emplacement des notes (agenda, notes d'examen, journal, fiches de projets)   |
+| `school`   | conventions des notes de modules, couleurs, cours sans module, dossier des PDF téléchargés, calcul de la note CFC (`cfc`)  |
+| `schedule` | horaire de cours : adresse d'un calendrier `.ics`, cache, fichier de repli, règles titre → code, cours masqués             |
+| `projects` | dossiers où chercher du code (et leur groupe), propriétés des fiches de projets                                            |
+| `drive`    | script de partage et adresse web du dossier partagé (facultatif)                                                           |
+| `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                            |
+| `google`   | synchro Google Agenda (facultatif)                                                                                         |
+| `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda de la v2                     |
+| `jarvis`   | adresse et fichier du jeton de l'assistant Jarvis, qui donne l'état des serveurs et la conversation (désactivé par défaut) |
+| `servers`  | page Serveurs : noms des machines, services affichés, redémarrages possibles                                               |
+| `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                                |
 
 Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT`.
 

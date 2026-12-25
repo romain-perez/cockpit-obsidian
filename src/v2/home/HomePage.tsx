@@ -4,6 +4,7 @@ import { changeTile, moveTile, placeTile, type TilePlacement } from "../../../sh
 import type { CalendarData, TodayData } from "../../../shared/types.ts";
 import { forcedDate, useApi } from "../../api.ts";
 import { Icon } from "../../components/Icon.tsx";
+import { useConfig } from "../../config.tsx";
 import { addDaysIso, dayOfMonth, parseDate, toIsoDate, weekdayName } from "../../utils.ts";
 import { upcomingEvents } from "../agenda/upcoming.ts";
 import { capital, dayName, hour } from "../format.ts";
@@ -26,6 +27,7 @@ function useNow(): Date {
 }
 
 export function HomePage({ organizing, onSearch }: { organizing: boolean; onSearch: () => void }) {
+  const { jarvis } = useConfig();
   const now = useNow();
   const today = forcedDate ?? toIsoDate(now);
   const time = now.toTimeString().slice(0, 5);
@@ -52,7 +54,7 @@ export function HomePage({ organizing, onSearch }: { organizing: boolean; onSear
         </h1>
         <button className="search-bar" onClick={onSearch}>
           <Icon name="search" size={19} />
-          <span>Chercher dans mes notes</span>
+          <span>{jarvis ? "Chercher ou demander à Jarvis" : "Chercher dans mes notes"}</span>
           <kbd>Ctrl K</kbd>
         </button>
         <time>{time}</time>

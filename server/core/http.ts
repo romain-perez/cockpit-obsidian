@@ -17,6 +17,13 @@ export class HttpError extends Error {
 export const originAllowed = (req: IncomingMessage): boolean =>
   !req.headers.origin || config().server.allowedOrigins.includes(req.headers.origin);
 
+/**
+ * The page must have been asked for under a known name. Without this, a website could point its own name at this
+ * computer (DNS rebinding) and read the Cockpit, conversation with Jarvis included.
+ */
+export const hostAllowed = (req: IncomingMessage): boolean =>
+  config().server.allowedOrigins.some((origin) => new URL(origin).host === (req.headers.host ?? "").toLowerCase());
+
 /** JSON object of a POST body (10 kB max); anything else is a 400. */
 export function readBody(req: IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {

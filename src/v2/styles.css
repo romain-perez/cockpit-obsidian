@@ -1142,6 +1142,214 @@ dd {
   text-decoration: none;
 }
 
+/* jarvis */
+.new-conversation {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--tile);
+  color: var(--text-soft);
+}
+.new-conversation span {
+  display: none;
+}
+.messages-end {
+  margin-top: -14px;
+  scroll-margin-bottom: calc(230px + env(safe-area-inset-bottom)); /* suggestions, field and navigation */
+}
+.page-jarvis .app-page {
+  position: relative;
+}
+.jarvis aside {
+  display: none;
+}
+.conversation,
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.messages {
+  min-height: calc(100dvh - 330px);
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.question {
+  align-self: flex-end;
+  max-width: 84%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.question p {
+  padding: 10px 16px;
+  border-radius: 18px 18px 5px 18px;
+  background: var(--selected);
+  white-space: pre-wrap;
+}
+.question small {
+  color: var(--text-muted);
+}
+.answer {
+  max-width: 94%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.answer .heading {
+  font-weight: 500;
+}
+.answer ul,
+.answer ol {
+  margin: 0;
+  padding-left: 22px;
+  list-style: disc;
+}
+.answer ol {
+  list-style: decimal;
+}
+.answer code,
+.messages pre {
+  font:
+    0.9em/1.5 ui-monospace,
+    "JetBrains Mono",
+    monospace;
+  color: var(--accent-soft);
+}
+.messages pre {
+  max-width: 100%;
+  margin: 0;
+  white-space: pre-wrap;
+}
+.answer pre {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.event-card {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--hero);
+}
+.event-card > span:nth-child(2) {
+  flex: 1;
+}
+.event-card .day-number {
+  font-size: 32px;
+}
+.event-card strong,
+.event-card small {
+  display: block;
+}
+.event-card small {
+  color: var(--accent-soft);
+}
+.approval {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--tile-quiet);
+}
+.approval pre {
+  max-height: 200px;
+  overflow: auto;
+}
+.suggestions {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.suggestions .button {
+  flex: none;
+  background: var(--tile);
+}
+.composer {
+  position: sticky;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--tile-quiet);
+}
+.composer:focus-within {
+  border-color: var(--accent);
+}
+.composer textarea {
+  flex: 1;
+  min-width: 0;
+  max-height: 156px;
+  padding: 11px 13px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  line-height: 22px;
+}
+.composer textarea::placeholder {
+  color: var(--text-faint);
+}
+.composer .button {
+  padding: 0;
+}
+.last-answer {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.ring {
+  width: 224px;
+  height: 224px;
+  fill: none;
+}
+.ring circle {
+  transform-origin: 75px 75px;
+}
+.ring-edge {
+  stroke: var(--shadow-2);
+  stroke-width: 1.5;
+}
+.ring-arcs {
+  stroke: var(--shadow-3);
+  stroke-width: 6;
+  stroke-dasharray: 70 22 120 30;
+}
+.ring-dots {
+  stroke: var(--accent-soft);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+}
+.ring text {
+  fill: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  text-anchor: middle;
+}
+.ring.working .ring-arcs {
+  animation: spin 6s linear infinite;
+}
+.ring.working .ring-dots {
+  animation: spin 20s linear infinite reverse;
+}
+
 /* servers */
 .alert-banner {
   display: flex;
@@ -1919,6 +2127,71 @@ button.more {
   .page-servers .app-page {
     position: relative;
   }
+  /* conversation: as tall as the window, only the messages scroll */
+  .messages-end {
+    margin-top: -18px;
+    scroll-margin-bottom: 0;
+  }
+  .new-conversation {
+    gap: 0;
+    min-height: 52px;
+    padding: 0 20px;
+  }
+  .new-conversation span {
+    display: inline;
+    white-space: pre;
+  }
+  .jarvis {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 16px;
+    height: calc(100dvh - 138px);
+    min-height: 560px;
+  }
+  .jarvis aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .jarvis aside .button {
+    justify-content: flex-start;
+  }
+  .conversation {
+    min-height: 0;
+    padding: 26px 28px 22px;
+    border-radius: 22px;
+    background: var(--tile);
+  }
+  .messages {
+    flex: 1;
+    min-height: 0;
+    gap: 18px;
+    margin-right: -14px;
+    padding-right: 14px;
+    overflow-y: auto;
+    scrollbar-color: var(--tile-raised) transparent;
+  }
+  .question {
+    max-width: 72%;
+  }
+  .answer {
+    max-width: 82%;
+  }
+  .composer {
+    position: static;
+  }
+  .ring-tile {
+    align-items: center;
+    padding: 24px;
+    gap: 16px;
+    text-align: center;
+  }
+  .ring-tile p {
+    font-size: 18px;
+  }
+  .conversation .suggestions {
+    display: none;
+  }
   .checked {
     position: absolute;
     top: 14px;
@@ -2122,8 +2395,12 @@ button.more {
     grid-row: 2;
   }
   .agenda-body,
-  .grades {
+  .grades,
+  .jarvis {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .jarvis aside {
+    display: none;
   }
   .month {
     position: relative;
