@@ -157,6 +157,12 @@ svg {
   .button.action:not(:disabled):hover {
     filter: brightness(0.93);
   }
+  /* What can be clicked as a whole lights up */
+  .tiles .tile:not(.hero):has(> h2 > a:hover, > .tile-part:hover),
+  .project:hover,
+  a.app:hover {
+    background: color-mix(in srgb, var(--tile-raised) 55%, var(--tile));
+  }
   .navigation a:hover,
   .more:hover {
     color: var(--text);
@@ -259,6 +265,7 @@ svg {
   inset: 0;
   border-radius: inherit;
 }
+.tile-part,
 .tile label,
 .tile li a,
 .tile .more,

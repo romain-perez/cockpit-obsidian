@@ -4,6 +4,8 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Corrigé (v2) : les cases entièrement cliquables s'éclairent au survol ; dans Projets, le détail de chaque jour d'activité s'affiche de nouveau.
+
 - Modifié (v2) : les liens vers les notes Obsidian sont centrés sous leur case (agenda, notes d'examen).
 
 - Modifié (v2) : École, Notes : les branches qui continuent (maths, anglais) sont suivies sous la courbe des semestres, « À retenir » garde l'essentiel.

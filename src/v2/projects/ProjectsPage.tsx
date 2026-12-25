@@ -103,7 +103,10 @@ function ProjectGrid({ projects, main, activity, onOpen }: GridProps) {
               )}
             </span>
           </h2>
-          <Heatmap days={activity.days} field="commits" />
+          {/* Above the title link that covers the tile, so that each day keeps its tooltip; same destination */}
+          <a className="tile-part" href="#projects/activity" tabIndex={-1} aria-hidden="true">
+            <Heatmap days={activity.days} field="commits" />
+          </a>
           <ul className="feed">
             {activity.commits.slice(0, 2).map((c) => (
               <li key={c.at + c.message}>
