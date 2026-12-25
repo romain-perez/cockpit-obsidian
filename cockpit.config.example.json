@@ -58,6 +58,26 @@
     "reminders": [] // si un autre programme envoie des rappels, texte affiché dans l'agenda : ["La veille à 12 h", "Une heure avant"]
   },
 
+  // Assistant Jarvis (facultatif) : donne l'état des serveurs. Le jeton reste côté serveur, le navigateur ne le reçoit jamais.
+  "jarvis": { "enabled": false, "url": "https://jarvis.example.ts.net", "tokenFile": "~/.config/cockpit/jarvis-token" },
+
+  // Page Serveurs (demande « jarvis »)
+  "servers": {
+    "siteUrl": null, // site hébergé à la maison, ex. "https://example.org"
+    "machines": { "pi": { "name": "Pi", "model": "Raspberry Pi 5" } }, // noms affichés, dans l'ordre
+    "services": [
+      // container : expression régulière du nom du conteneur ; restart : nom de l'action connue de Jarvis (sans : pas de bouton)
+      {
+        "machine": "pi",
+        "container": "^pihole$",
+        "name": "Pi-hole",
+        "description": "DNS",
+        "restart": "pihole",
+        "restartNote": "Internet peut sembler coupé quelques secondes."
+      }
+    ]
+  },
+
   "schedule": {
     "url": null, // lien d'un calendrier .ics en ligne (horaire de classe), ou null
     "cacheFile": "~/.cache/cockpit/schedule.ics",

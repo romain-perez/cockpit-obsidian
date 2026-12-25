@@ -60,6 +60,8 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 | `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                           |
 | `google`   | synchro Google Agenda (facultatif)                                                                                        |
 | `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda de la v2                    |
+| `jarvis`   | adresse et fichier du jeton de l'assistant Jarvis, qui donne l'état des serveurs (désactivé par défaut)                   |
+| `servers`  | page Serveurs : noms des machines, services affichés, redémarrages possibles                                              |
 | `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                               |
 
 Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT`.

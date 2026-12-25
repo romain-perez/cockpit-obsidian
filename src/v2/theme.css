@@ -25,6 +25,12 @@
   --blue: #8fb8ff;
   --pink: #dd9cf0;
   --danger: #ff7a85; /* real problems only */
+  --danger-soft: #ffb3ba;
+  --alert: #5c1526;
+  --on-alert: #ffd5d9;
+  --danger-action: #ffe1e4;
+  --on-danger-action: #4a0d1b;
+  --ok: #7fe0a5;
   --radius-tile: 18px;
   --radius-control: 12px;
   --font: "Kanit", "Segoe UI", system-ui, sans-serif;

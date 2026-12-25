@@ -4,6 +4,7 @@ import type { HomeLayout } from "../../../shared/home-layout.ts";
 import type { SchoolData, TodayData } from "../../../shared/types.ts";
 import { dayName, hour } from "../format.ts";
 import { parseDate } from "../../utils.ts";
+import { ServersTile } from "../servers/ServersTile.tsx";
 import { useTaskCheck } from "../tasks/useTaskCheck.ts";
 
 export interface TileProps {
@@ -128,7 +129,7 @@ const soon = (text: string) => () => <p className="muted">{text}</p>;
 
 /** In the default order. The agenda is not here: it is always the main tile. */
 export const TILES: readonly TileDefinition[] = [
-  { id: "servers", name: "Serveurs", color: "accent", size: "small", content: soon("Le Pi et le Mac, à une prochaine étape") },
+  { id: "servers", name: "Serveurs", color: "accent", href: "#servers", size: "small", content: ServersTile },
   { id: "school", name: "École", color: "blue", href: "#school", size: "small", content: SchoolTile },
   { id: "tasks", name: "À faire", color: "text", href: "#tasks", size: "wide", content: TasksTile },
   { id: "projects", name: "Projets", color: "pink", href: "#projects", size: "small", content: ProjectsTile },

@@ -5,5 +5,6 @@
 import type { CockpitModule } from "../core/module.ts";
 import { agendaModule } from "./agenda/index.ts";
 import { homeModule } from "./home/index.ts";
+import { serversModule } from "./servers/index.ts";
 
-export const builtInModules: readonly CockpitModule[] = [homeModule, agendaModule];
+export const builtInModules: readonly CockpitModule[] = [homeModule, agendaModule, serversModule];

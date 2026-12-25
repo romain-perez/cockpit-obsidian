@@ -6,7 +6,7 @@ import { DEFAULT_LAYOUT } from "./tiles.tsx";
 
 const PHONE = "(max-width: 719px)";
 
-function useScreen(): Screen {
+export function useScreen(): Screen {
   const [phone, setPhone] = useState(() => matchMedia(PHONE).matches);
   useEffect(() => {
     const query = matchMedia(PHONE);

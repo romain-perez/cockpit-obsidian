@@ -21,6 +21,7 @@ export interface PublicConfig {
   projectsFolder: string;
   drive: { enabled: boolean; remoteLabel: string; commandName: string; webUrl: string | null };
   google: { enabled: boolean; personalCalendar: string; coursesCalendar: string };
+  servers: boolean; // the servers page is available (config: jarvis)
   agendaReminders: string[]; // "Une heure avant"… (config: agenda.reminders)
 }
 
@@ -347,6 +348,58 @@ export interface ScheduleSource {
   online: boolean;
   updatedAt: string | null;
   error: string | null;
+}
+
+// ---------------------------------------------------------------- servers
+
+export interface ServerGauge {
+  id: "battery" | "temperature" | "memory" | "disk";
+  name: string;
+  value: string; // "41 °C", "111 Go libres"
+  percent: number; // length of the bar
+  high: boolean; // worth a look
+}
+
+export interface ServerService {
+  name: string;
+  description: string;
+  running: boolean | null; // null: unknown (machine off, or no report)
+  restart: string | null; // action to send, null: no button
+  restartNote: string;
+  link: string | null;
+}
+
+export interface ServerMachine {
+  id: string;
+  name: string;
+  model: string;
+  online: boolean | null; // null: can't be judged (home network down)
+  lastSeen: number | null; // epoch, seconds
+  uptime: number | null; // seconds
+  plugged: boolean | null;
+  gauges: ServerGauge[];
+  services: ServerService[];
+  others: string[]; // running containers without an entry in the configuration
+}
+
+export interface ServerAlert {
+  key: string;
+  title: string;
+  start: number; // epoch, seconds
+  end: number | null; // null: still going on
+  critical: boolean; // something is really down: red banner on the home page
+}
+
+export interface ServersData {
+  /** False: Jarvis does not answer, what follows is the last known state (or nothing). */
+  reachable: boolean;
+  error: string | null;
+  checkedAt: number | null; // epoch, seconds
+  stale: boolean; // the watcher stopped: the report can't be trusted
+  site: { url: string | null; ok: boolean } | null;
+  machines: ServerMachine[];
+  backups: { id: string; name: string; last: number | null; ok: boolean }[];
+  alerts: ServerAlert[]; // most recent first
 }
 
 // ---------------------------------------------------------------- desktop bar widget
