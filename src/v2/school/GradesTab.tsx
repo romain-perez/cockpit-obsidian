@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { CfcGrade, SchoolData, Semester } from "../../../shared/types.ts";
 import { useConfig } from "../../config.tsx";
 import { capital } from "../format.ts";
+import { NoteLink } from "../NoteLink.tsx";
 import { Shadow } from "../Shadow.tsx";
 import { grade, semesterName, shortSemester } from "./school.ts";
 
@@ -20,7 +21,8 @@ export function GradesTab({ data }: { data: SchoolData }) {
       <section className="tile">
         <h2>Aucune note trouvée</h2>
         <p className="muted">
-          Le Cockpit lit la note {gradesFile} : une section par semestre et un tableau Branche, Moyenne, Notes, Statut.
+          Le Cockpit lit la note <NoteLink path={gradesFile}>{gradesFile}</NoteLink> : une section par semestre et un tableau Branche,
+          Moyenne, Notes, Statut.
         </p>
       </section>
     );
@@ -89,8 +91,19 @@ export function GradesTab({ data }: { data: SchoolData }) {
             </dl>
           </section>
         </div>
-        <p className="muted small">Source : {gradesFile} (dossier privé, jamais partagé)</p>
+        {!data.cfc && <GradesSource />}
       </div>
+    </div>
+  );
+}
+
+/** The note the grades come from. */
+function GradesSource() {
+  const { gradesFile } = useConfig();
+  return (
+    <div>
+      <NoteLink path={gradesFile}>Ouvrir mes notes d'examen dans Obsidian</NoteLink>
+      <p className="muted small">Dossier privé, jamais partagé</p>
     </div>
   );
 }
@@ -163,6 +176,7 @@ function CfcColumn({ cfc }: { cfc: CfcGrade }) {
           </div>
         </section>
       )}
+      <GradesSource />
     </div>
   );
 }
