@@ -4,6 +4,12 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (refonte v2, étape 3) : **conversation avec Jarvis**, la même que sur ses autres interfaces.
+  - Origine et heure de chaque message, activité en direct, demandes d'accord (Autoriser, Refuser), carte des rendez-vous qu'il ajoute, demandes rapides, nouvelle conversation après confirmation.
+  - Barre de l'accueil : chercher dans les notes ou demander à Jarvis (Ctrl Entrée). La tuile Jarvis montre sa dernière réponse, ou qu'il attend un accord.
+  - Ses réponses sont mises en forme sans jamais passer par du HTML brut.
+- Sécurité : le Cockpit ne répond plus qu'aux noms connus (`localhost`, `127.0.0.1` et `server.allowedOrigins`), pour qu'un site web ne puisse pas lire ses données en détournant un nom de domaine.
+
 - Ajouté (refonte v2, étape 3) : app **Serveurs** et bandeau d'alerte.
   - État de chaque machine (batterie, température, mémoire, disque), services, sauvegardes et historique des alertes, donnés par Jarvis. Sans réponse de Jarvis, le dernier état connu reste affiché, marqué comme tel.
   - Redémarrer un service ou lancer la sauvegarde, après confirmation. Seules les actions listées dans la configuration passent, et Jarvis a sa propre liste.

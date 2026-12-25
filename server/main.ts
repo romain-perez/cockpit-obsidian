@@ -22,7 +22,7 @@
 //   POST /api/drive/upload              uploads (command -y), the only command the Cockpit can run
 //   anything else                       compiled interface (dist/)
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { HttpError, originAllowed, readBody, redirect, sendJson, sendText } from "./core/http.ts";
+import { hostAllowed, HttpError, originAllowed, readBody, redirect, sendJson, sendText } from "./core/http.ts";
 import { ModuleRegistry } from "./core/registry.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -199,6 +199,7 @@ function serveInterface(url: URL, res: ServerResponse): void {
 const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
+    if (!hostAllowed(req)) return sendText(res, 403, "Nom d'hôte refusé (server.allowedOrigins)");
     if (req.method === "GET" && (await handleGet(url, res))) return;
     if (req.method === "POST" && (await handlePost(url, req, res))) return;
     if (await modules.handle(url, req, res)) return;

@@ -21,6 +21,7 @@ export interface PublicConfig {
   projectsFolder: string;
   drive: { enabled: boolean; remoteLabel: string; commandName: string; webUrl: string | null };
   google: { enabled: boolean; personalCalendar: string; coursesCalendar: string };
+  jarvis: boolean; // the conversation with Jarvis is available (config: jarvis)
   servers: boolean; // the servers page is available (config: jarvis)
   agendaReminders: string[]; // "Une heure avant"… (config: agenda.reminders)
 }
@@ -348,6 +349,31 @@ export interface ScheduleSource {
   online: boolean;
   updatedAt: string | null;
   error: string | null;
+}
+
+// ---------------------------------------------------------------- Jarvis
+
+/** Where a question was asked from ("local": desktop bar or terminal, "voice": spoken). */
+export type JarvisSource = "local" | "telegram" | "voice" | "cockpit";
+
+export interface JarvisExchange {
+  question: string;
+  answer: string;
+  failed: boolean;
+  source: JarvisSource;
+  askedAt: string | null; // ISO date-time
+  added: { date: string; start: string; title: string }[]; // events really in the agenda
+}
+
+export interface JarvisState {
+  /** False: Jarvis does not answer, the exchanges are the last known ones. */
+  reachable: boolean;
+  error: string | null;
+  busy: boolean;
+  activity: string; // "lit l'agenda", while busy
+  current: { question: string; source: JarvisSource } | null; // question being answered
+  pending: { id: string; command: string; description: string } | null; // waits for an approval
+  exchanges: JarvisExchange[]; // oldest first
 }
 
 // ---------------------------------------------------------------- servers

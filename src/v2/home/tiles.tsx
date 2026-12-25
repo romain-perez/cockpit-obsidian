@@ -4,6 +4,7 @@ import type { HomeLayout } from "../../../shared/home-layout.ts";
 import type { SchoolData, TodayData } from "../../../shared/types.ts";
 import { dayName, hour } from "../format.ts";
 import { parseDate } from "../../utils.ts";
+import { JarvisTile } from "../jarvis/JarvisTile.tsx";
 import { ServersTile } from "../servers/ServersTile.tsx";
 import { useTaskCheck } from "../tasks/useTaskCheck.ts";
 
@@ -141,9 +142,9 @@ export const TILES: readonly TileDefinition[] = [
     color: "accent",
     href: "#jarvis",
     size: "wide",
-    content: soon("Sa conversation et sa voix, à une prochaine étape"),
+    content: JarvisTile,
   },
 ];
 
 export const DEFAULT_LAYOUT: HomeLayout = TILES.map(({ id, size }) => ({ id, size, hidden: false }));
-export const isPlaceholder = (tile: TileDefinition) => !tile.href || tile.id === "jarvis";
+export const isPlaceholder = (tile: TileDefinition) => !tile.href;

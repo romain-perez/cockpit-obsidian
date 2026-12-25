@@ -8,13 +8,15 @@ import { ConfigContext } from "../config.tsx";
 import { AgendaPage } from "./agenda/AgendaPage.tsx";
 import { AppsPage } from "./AppsPage.tsx";
 import { HomePage } from "./home/HomePage.tsx";
+import { JarvisPage } from "./jarvis/JarvisPage.tsx";
+import { JarvisProvider, useJarvis } from "./jarvis/useJarvis.tsx";
 import { NotesPage } from "./notes/NotesPage.tsx";
 import { ProjectsPage } from "./projects/ProjectsPage.tsx";
 import { SchoolPage } from "./school/SchoolPage.tsx";
 import { ServersPage } from "./servers/ServersPage.tsx";
 import { ServersProvider } from "./servers/useServers.tsx";
 import { TasksPage } from "./tasks/TasksPage.tsx";
-import { useRoute, type Page } from "./routes.ts";
+import { useRoute, type Page, type Route } from "./routes.ts";
 import { UndoProvider } from "./undo.tsx";
 
 const NAVIGATION: { page: Page; label: string; href: string }[] = [
@@ -25,7 +27,7 @@ const NAVIGATION: { page: Page; label: string; href: string }[] = [
 ];
 
 /** Pages with a header of their own: on a wide screen it replaces the navigation. */
-const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers"]);
+const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers", "jarvis"]);
 
 export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
@@ -34,18 +36,28 @@ export default function App() {
     <ConfigContext.Provider value={config}>
       <ServersProvider enabled={config.servers}>
         <UndoProvider>
-          <Shell />
+          <Shell jarvisEnabled={config.jarvis} />
         </UndoProvider>
       </ServersProvider>
     </ConfigContext.Provider>
   );
 }
 
-function Shell() {
-  const { page, tab, date, add } = useRoute();
+function Shell({ jarvisEnabled }: { jarvisEnabled: boolean }) {
+  const route = useRoute();
+  return (
+    <JarvisProvider enabled={jarvisEnabled} onPage={route.page === "jarvis"}>
+      <Pages route={route} />
+    </JarvisProvider>
+  );
+}
+
+function Pages({ route: { page, tab, date, add } }: { route: Route }) {
+  const jarvis = useJarvis();
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
+    if (page === "jarvis") return; // opens on the last message
     scrollTo(0, 0); // in braces: recent browsers return a promise, which React would take for a cleanup function
   }, [page]);
 
@@ -77,6 +89,12 @@ function Shell() {
     return () => removeEventListener("click", onClick);
   }, []);
 
+  /** From the search: the answer is read on the page of Jarvis. */
+  const onAsk = (question: string) => {
+    location.hash = "jarvis";
+    void jarvis.ask(question);
+  };
+
   return (
     <>
       <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), document.getElementById("content")?.focus())}>
@@ -98,14 +116,7 @@ function Shell() {
         ) : page === "apps" ? (
           <AppsPage />
         ) : page === "jarvis" ? (
-          <main className="simple-page">
-            <h1>Jarvis</h1>
-            <section className="tile">
-              <p>
-                Sa conversation et sa voix arrivent ici à une prochaine étape. En attendant, il répond sur Telegram et dans son application.
-              </p>
-            </section>
-          </main>
+          <JarvisPage />
         ) : (
           <HomePage organizing={page === "organize"} onSearch={() => setSearching(true)} />
         )}
@@ -122,7 +133,7 @@ function Shell() {
           </button>
         )}
       </nav>
-      {searching && <Search onClose={() => setSearching(false)} />}
+      {searching && <Search onClose={() => setSearching(false)} {...(jarvis.enabled ? { onAsk } : {})} />}
     </>
   );
 }

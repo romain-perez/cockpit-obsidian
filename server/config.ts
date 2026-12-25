@@ -635,5 +635,6 @@ export function publicConfig(c: Config = config()): PublicConfig {
     },
     agendaReminders: c.agenda.reminders,
     servers: c.jarvis.enabled && c.modules.servers?.enabled !== false,
+    jarvis: c.jarvis.enabled && c.modules.jarvis?.enabled !== false,
   };
 }
