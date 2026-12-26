@@ -33,19 +33,21 @@ export interface PublicConfig {
 
 // ---------------------------------------------------------------- devices
 
-export type DeviceState = { status: "allowed" } | { status: "waiting"; code: string } | { status: "unknown" };
+export type DeviceState = { status: "allowed" } | { status: "waiting"; code: string; key?: string } | { status: "unknown" };
 
 export interface DeviceInfo {
   id: string;
   name: string;
   added: number; // ms
   seen: number; // ms, within a day
+  widgets: boolean; // a key for the phone widgets: reads /api/widgets only
   current: boolean; // the one asking
 }
 export interface DeviceRequest {
   id: string;
   name: string;
   code: string;
+  widgets: boolean;
 }
 export interface DevicesData {
   devices: DeviceInfo[];
@@ -506,4 +508,51 @@ export interface WidgetData {
   exam: { title: string; date: string; day: string; inDays: number } | null; // within 7 days
   tasks: number;
   url: string; // address of the Cockpit
+}
+
+// ---------------------------------------------------------------- phone widgets (GET /api/widgets/<name>)
+// Drawn by public/cockpit-widget.js. "until": local time after which the phone drops the line by itself.
+
+export interface WidgetEvent {
+  date: string;
+  start: string; // "" = whole day
+  title: string;
+  until: string; // "2026-12-27T14:00"
+}
+export interface WidgetsAgenda {
+  events: WidgetEvent[];
+}
+export interface WidgetsServers {
+  title: string; // "Tout est en ordre"
+  detail: string;
+  machines: { name: string; value: string; percent: number | null }[]; // null: no gauge to show
+}
+export interface WidgetsSchool {
+  courses: { label: string; title: string; room: string; date: string; start: string; until: string }[];
+  grade: number | null; // provisional CFC grade
+  back: { code: string; date: string } | null; // next course, further than the days above
+  exam: { title: string; date: string } | null;
+}
+export interface WidgetsTasks {
+  total: number;
+  tasks: { title: string; when: string }[];
+}
+export interface WidgetsProjects {
+  total: number;
+  projects: { name: string; next: string }[];
+}
+export interface WidgetsFinances {
+  problem: string | null;
+  end: string;
+  living: string | null; // "250.00"
+  next: { label: string; amount: string } | null;
+  paid: number;
+  toPay: number;
+}
+export interface WidgetsFavorites {
+  favorites: { name: string; url: string }[];
+}
+export interface WidgetsJarvis {
+  text: string;
+  askedAt: string | null;
 }

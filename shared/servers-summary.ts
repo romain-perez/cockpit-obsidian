@@ -1,5 +1,5 @@
-// What the servers page says first, and what the red banner shows. Pure: tested.
-import type { ServerAlert, ServersData } from "../../../shared/types.ts";
+// What the servers page and widget say first, and what the red banner shows. Pure: tested.
+import type { ServerAlert, ServersData } from "./types.ts";
 
 /** Problems going on now, the serious ones first. */
 export const openAlerts = (data: ServersData): ServerAlert[] =>

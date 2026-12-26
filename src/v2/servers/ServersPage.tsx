@@ -8,7 +8,7 @@ import { useScreen } from "../home/useLayout.ts";
 import { Shadow } from "../Shadow.tsx";
 import { Sheet } from "../Sheet.tsx";
 import { Gauge } from "./Gauge.tsx";
-import { openAlerts, summary } from "./summary.ts";
+import { openAlerts, summary } from "../../../shared/servers-summary.ts";
 import { duration, moment, period } from "./time.ts";
 import { useServers } from "./useServers.tsx";
 
