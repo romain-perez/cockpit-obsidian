@@ -140,7 +140,7 @@ test("servers: moments and durations in French", () => {
 test("servers: configuration mistakes are explained", () => {
   const problems = (raw: object) => {
     try {
-      buildConfig({ vault: { path: "/tmp" }, ...raw });
+      buildConfig({ vault: { path: tmpdir() }, ...raw });
       return "";
     } catch (e) {
       return (e as ConfigError).message;
