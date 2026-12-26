@@ -27,6 +27,29 @@ export interface PublicConfig {
   jarvis: boolean; // the conversation with Jarvis is available (config: jarvis)
   servers: boolean; // the servers page is available (config: jarvis)
   agendaReminders: string[]; // "Une heure avant"… (config: agenda.reminders)
+  desktop: boolean; // the server runs on the user's computer: it opens notes and folders itself
+  devices: boolean; // devices are allowed one by one (config: server.deviceAccess)
+}
+
+// ---------------------------------------------------------------- devices
+
+export type DeviceState = { status: "allowed" } | { status: "waiting"; code: string } | { status: "unknown" };
+
+export interface DeviceInfo {
+  id: string;
+  name: string;
+  added: number; // ms
+  seen: number; // ms, within a day
+  current: boolean; // the one asking
+}
+export interface DeviceRequest {
+  id: string;
+  name: string;
+  code: string;
+}
+export interface DevicesData {
+  devices: DeviceInfo[];
+  requests: DeviceRequest[];
 }
 
 // ---------------------------------------------------------------- school

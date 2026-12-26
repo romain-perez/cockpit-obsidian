@@ -4,7 +4,8 @@
 {
   "server": {
     "port": 4321, // http://localhost:4321 (le serveur n'écoute qu'en local)
-    "stateFolder": "~/.local/state/cockpit" // petits fichiers d'état du Cockpit (tâches masquées), hors du vault
+    "stateFolder": "~/.local/state/cockpit", // petits fichiers d'état du Cockpit (tâches masquées), hors du vault
+    "deviceAccess": false // true si le Cockpit est ouvert à d'autres appareils : chacun doit être autorisé (voir README)
   },
   "locale": { "language": "fr-CH", "timeZone": "Europe/Zurich" },
 

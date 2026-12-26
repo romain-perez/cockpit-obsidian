@@ -7,9 +7,12 @@ import "@fontsource/kanit/600.css";
 import "./theme.css";
 import "./styles.css";
 import App from "./App.tsx";
+import { DeviceGate } from "./devices/DeviceGate.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <DeviceGate>
+      <App />
+    </DeviceGate>
   </StrictMode>,
 );

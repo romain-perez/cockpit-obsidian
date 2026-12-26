@@ -1,5 +1,8 @@
 // Local server of the Cockpit (listens on 127.0.0.1 only).
 //   GET  /api/config                    public configuration for the interface (no secret, no absolute path)
+//   GET  /api/device                    is this device allowed? (the only data route open to an unknown device)
+//   POST /api/device                    { name } → asks for access, answers with the code to confirm
+//   GET  /api/devices                   devices allowed, requests; POST /allow { code }, /remove { id }
 //   GET  /api/modules                   modules switched on (manifests); /api/<id>/… belongs to module <id>
 //                                       (agenda: see server/modules/agenda/index.ts)
 //   GET  /api/today[?date=]             "Aujourd'hui" space (school of the day, active projects, tasks, journal)
@@ -23,6 +26,7 @@
 //   anything else                       compiled interface (dist/)
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { hostAllowed, HttpError, originAllowed, readBody, redirect, sendJson, sendText } from "./core/http.ts";
+import { approve, deviceAllowed, deviceState, listDevices, removeDevice, requestAccess } from "./core/devices.ts";
 import { ModuleRegistry } from "./core/registry.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { extname, join } from "node:path";
@@ -72,13 +76,17 @@ const CONTENT_TYPES: Record<string, string> = {
   ".woff2": "font/woff2",
   ".woff": "font/woff",
   ".json": "application/json",
+  ".webmanifest": "application/manifest+json",
 };
-async function handleGet(url: URL, res: ServerResponse): Promise<boolean> {
+async function handleGet(url: URL, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   const date = url.searchParams.get("date");
   const forcedDate = date && isIsoDate(date) ? date : undefined;
   switch (url.pathname) {
     case "/api/config":
       sendJson(res, publicConfig());
+      return true;
+    case "/api/devices":
+      sendJson(res, listDevices(req));
       return true;
     case "/api/modules":
       sendJson(res, modules.list());
@@ -137,6 +145,14 @@ async function handleGet(url: URL, res: ServerResponse): Promise<boolean> {
 async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
   if (!originAllowed(req)) throw new HttpError(403, "Origine refusée");
   switch (url.pathname) {
+    case "/api/devices/allow":
+      await approve((await readBody(req)).code);
+      sendText(res, 204);
+      return true;
+    case "/api/devices/remove":
+      await removeDevice((await readBody(req)).id);
+      sendText(res, 204);
+      return true;
     case "/api/google/sync":
       syncGoogle();
       sendText(res, 202);
@@ -171,12 +187,14 @@ async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): 
     case "/api/open-note": {
       const { link } = await readBody(req);
       if (!isAllowedNoteLink(link)) throw new HttpError(400, "Lien refusé : seulement obsidian://open vers le coffre configuré.");
+      if (!config().desktop.enabled) throw new HttpError(409, "Le serveur n'est pas sur cet ordinateur.");
       openInObsidian(link);
       sendText(res, 204);
       return true;
     }
     case "/api/open-folder": {
       const { path } = await readBody(req);
+      if (!config().desktop.enabled) throw new HttpError(409, "Le serveur n'est pas sur cet ordinateur.");
       const absolute = typeof path === "string" ? expandHome(path) : "";
       if (!absolute || !(await allowedFolders()).has(absolute))
         throw new HttpError(400, "Dossier refusé : seulement les dossiers de code connus du Cockpit.");
@@ -200,7 +218,14 @@ const server = createServer(async (req, res) => {
   const url = new URL(req.url ?? "/", "http://localhost");
   try {
     if (!hostAllowed(req)) return sendText(res, 403, "Nom d'hôte refusé (server.allowedOrigins)");
-    if (req.method === "GET" && (await handleGet(url, res))) return;
+    if (url.pathname === "/api/device") {
+      if (req.method === "GET") return sendJson(res, await deviceState(req, res));
+      if (req.method !== "POST" || !originAllowed(req)) return sendText(res, 403, "Origine refusée");
+      return sendJson(res, await requestAccess(req, res, (await readBody(req)).name));
+    }
+    // Everything else under /api is data; the rest is the interface, the same for everyone
+    if (url.pathname.startsWith("/api/") && !deviceAllowed(req)) return sendText(res, 401, "Appareil non autorisé : recharge la page.");
+    if (req.method === "GET" && (await handleGet(url, req, res))) return;
     if (req.method === "POST" && (await handlePost(url, req, res))) return;
     if (await modules.handle(url, req, res)) return;
     if (url.pathname.startsWith("/api/")) return sendText(res, 404, "Route inconnue");

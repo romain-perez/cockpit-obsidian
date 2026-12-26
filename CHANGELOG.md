@@ -4,6 +4,11 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : le Cockpit sur un serveur de la maison, ouvert depuis le téléphone ou la tablette.
+  - `docker/` : image sans aucune dépendance installée, exemple de `compose.yaml`.
+  - `server.deviceAccess` : seuls les appareils autorisés un par un ouvrent le Cockpit. Un nouvel appareil affiche un code, confirmé dans **Applis > Appareils** ou dans un terminal (`node server/devices-cli.ts allow <code>`). Un appareil retiré est refusé aussitôt.
+  - Icône et mode plein écran pour l'écran d'accueil d'un téléphone.
+  - Quand le serveur n'est pas sur l'ordinateur utilisé (`desktop.enabled` à `false`), les liens vers les notes sont ouverts par l'appareil lui-même.
 - Ajouté : app **Finances**, qui lit le plan de budget du vault (section `finances`, facultative).
   - Argent prévu pour vivre, année en un coup d'œil, factures à cocher, répartition du mois, remboursements, épargne.
   - Bilan du mois : trois montants déjà remplis avec le plan, l'écart est calculé et écrit dans la note du budget.

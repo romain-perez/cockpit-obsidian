@@ -7,7 +7,7 @@ import type { CockpitModule, ModuleHandler, ModuleRouter } from "./module.ts";
 /** Module ids: lower case, digits and dashes, starting with a letter (they become URLs and config keys). */
 export const MODULE_ID = /^[a-z][a-z0-9-]{0,31}$/;
 /** Paths owned by the core: no module can take these ids. */
-const RESERVED_IDS = new Set(["config", "modules"]);
+const RESERVED_IDS = new Set(["config", "modules", "device", "devices"]);
 const ROUTE_PATH = /^(\/[a-z0-9-]+)*$/;
 
 type Method = "GET" | "POST";

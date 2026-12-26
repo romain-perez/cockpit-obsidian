@@ -113,6 +113,12 @@ const PATHS = {
   ),
   send: <path d="M12 19V5M6 11l6-6 6 6" />,
   star: <path d="M12 3l2.7 5.8 6.3.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z" fill="currentColor" />,
+  phone: (
+    <>
+      <rect x="7" y="3" width="10" height="18" rx="2.5" />
+      <path d="M11 18h2" />
+    </>
+  ),
   pencil: <path d="M4 20h4L19 9l-4-4L4 16z" />,
   chevronUp: <path d="M5 15l7-7 7 7" />,
   chevronDown: <path d="M5 9l7 7 7-7" />,
