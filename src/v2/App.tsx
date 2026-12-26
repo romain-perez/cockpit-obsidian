@@ -4,9 +4,10 @@ import { hostOf } from "../../shared/favorites.ts";
 import type { PublicConfig } from "../../shared/types.ts";
 import { openNote, useApi } from "../api.ts";
 import { Search } from "../components/Search.tsx";
-import { ConfigContext } from "../config.tsx";
+import { ConfigContext, useConfig } from "../config.tsx";
 import { AgendaPage } from "./agenda/AgendaPage.tsx";
 import { AppsPage } from "./AppsPage.tsx";
+import { DevicesPage } from "./devices/DevicesPage.tsx";
 import { FavoritesPage } from "./favorites/FavoritesPage.tsx";
 import { matchFavorites } from "./favorites/favorites.ts";
 import { FavoritesProvider, useFavorites } from "./favorites/useFavorites.tsx";
@@ -42,6 +43,7 @@ const OWN_HEADER: ReadonlySet<Page> = new Set([
   "jarvis",
   "favorites",
   "finances",
+  "devices",
 ]);
 
 export default function App() {
@@ -70,6 +72,7 @@ function Shell({ jarvisEnabled }: { jarvisEnabled: boolean }) {
 }
 
 function Pages({ route: { page, tab, date, add } }: { route: Route }) {
+  const { desktop } = useConfig();
   const jarvis = useJarvis();
   const { favorites } = useFavorites();
   /** Sites offered by the search, before the notes. */
@@ -100,8 +103,9 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
     return () => removeEventListener("keydown", onKey);
   }, []);
 
-  // Notes open in Obsidian through the server (browsers often block these links)
+  // Notes open in Obsidian through the server (browsers often block these links), when it is on this computer
   useEffect(() => {
+    if (!desktop) return;
     const onClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement).closest?.("a[href^='obsidian://']");
       if (!anchor || e.button !== 0 || e.ctrlKey || e.metaKey) return;
@@ -110,7 +114,7 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
     };
     addEventListener("click", onClick);
     return () => removeEventListener("click", onClick);
-  }, []);
+  }, [desktop]);
 
   /** From the search: the answer is read on the page of Jarvis. */
   const onAsk = (question: string) => {
@@ -140,6 +144,8 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
           <FavoritesPage />
         ) : page === "finances" ? (
           <FinancesPage tab={tab} />
+        ) : page === "devices" ? (
+          <DevicesPage />
         ) : page === "apps" ? (
           <AppsPage onSearch={() => setSearching(true)} />
         ) : page === "jarvis" ? (

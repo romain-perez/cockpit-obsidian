@@ -8,6 +8,8 @@ export interface AppEntry {
   description: string;
   /** Address, or null when the app does not exist yet. */
   href: string | null;
+  /** Only when this part of the configuration is on. */
+  needs?: "devices";
 }
 
 export const APPS: readonly AppEntry[] = [
@@ -20,4 +22,5 @@ export const APPS: readonly AppEntry[] = [
   { id: "jarvis", name: "Jarvis", icon: "personal", description: "Conversation et voix", href: "#jarvis" },
   { id: "favorites", name: "Favoris", icon: "star", description: "Tes sites, par groupe", href: "#favorites" },
   { id: "finances", name: "Finances", icon: "stats", description: "Budget du mois et remboursements", href: "#finances" },
+  { id: "devices", name: "Appareils", icon: "phone", description: "Qui peut ouvrir le Cockpit", href: "#devices", needs: "devices" },
 ];

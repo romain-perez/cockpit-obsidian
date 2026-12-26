@@ -62,7 +62,13 @@ export interface ServerServiceSettings {
 
 export interface Config {
   configFile: string | null;
-  server: { host: string; port: number; allowedOrigins: string[]; stateFolder: string }; // stateFolder: small state files of the Cockpit (outside the vault)
+  server: {
+    host: string;
+    port: number;
+    allowedOrigins: string[];
+    stateFolder: string; // small state files of the Cockpit (outside the vault)
+    deviceAccess: boolean; // only the devices allowed one by one (server/core/devices.ts)
+  };
   locale: { language: string; timeZone: string };
   vault: {
     path: string;
@@ -146,7 +152,7 @@ export interface Config {
 // ---------------------------------------------------------------- defaults
 
 const DEFAULTS = {
-  server: { host: "127.0.0.1", port: 4321, allowedOrigins: [] as string[], stateFolder: "~/.local/state/cockpit" },
+  server: { host: "127.0.0.1", port: 4321, allowedOrigins: [] as string[], stateFolder: "~/.local/state/cockpit", deviceAccess: false },
   locale: { language: "fr-CH", timeZone: "Europe/Zurich" },
   vault: {
     path: "",
@@ -432,6 +438,7 @@ export function buildConfig(
       host: text("server.host", merged.server.host),
       stateFolder: expandHome(text("server.stateFolder", merged.server.stateFolder)),
       port,
+      deviceAccess: merged.server.deviceAccess === true,
       allowedOrigins: [`http://localhost:${port}`, `http://127.0.0.1:${port}`, "http://localhost:5173", ...merged.server.allowedOrigins],
     },
     locale: { language: text("locale.language", merged.locale.language), timeZone: text("locale.timeZone", merged.locale.timeZone) },
@@ -643,6 +650,8 @@ export function publicConfig(c: Config = config()): PublicConfig {
       coursesCalendar: c.google.calendars.courses.name,
     },
     agendaReminders: c.agenda.reminders,
+    desktop: c.desktop.enabled,
+    devices: c.server.deviceAccess,
     servers: c.jarvis.enabled && c.modules.servers?.enabled !== false,
     jarvis: c.jarvis.enabled && c.modules.jarvis?.enabled !== false,
   };

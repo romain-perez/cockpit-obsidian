@@ -133,10 +133,21 @@ Toutes les écritures passent par `server/core/safe-write.ts` :
 
 ### Sécurité
 
-- Le serveur n'écoute que sur `127.0.0.1`.
+- Le serveur n'écoute que sur `127.0.0.1`, sauf réglage contraire (`server.host`, à combiner avec `server.deviceAccess`).
 - Les requêtes `POST` venant d'un autre site sont refusées (contrôle de l'en-tête `Origin`).
 - Ouvrir une note : seulement un lien `obsidian://open` vers le coffre configuré. Ouvrir un dossier : seulement les dossiers de code connus du Cockpit. La seule commande exécutable est le script de partage configuré (`-n` pour vérifier, `-y` pour envoyer).
 - `/api/config` ne donne à l'interface ni secret ni chemin absolu.
+
+## Sur un serveur de la maison
+
+Le Cockpit peut tourner dans un conteneur et s'ouvrir depuis un téléphone. Il faut un réseau privé qui donne une adresse `https` (Tailscale par exemple), jamais un port ouvert sur internet.
+
+1. Compiler puis construire l'image : `npm run build`, puis `docker build -f docker/Dockerfile -t cockpit:latest .` (ajouter `--platform linux/arm64` pour un Raspberry Pi).
+2. Copier `docker/compose.example.yaml` sur le serveur, avec un dossier `config` et un dossier `state`.
+3. Dans la configuration : `"host": "0.0.0.0"`, **`"deviceAccess": true`**, l'adresse du serveur dans `allowedOrigins`, et `desktop`, `drive` désactivés.
+4. Ouvrir l'adresse sur le premier appareil, demander l'accès, puis confirmer son code : `docker exec cockpit node server/devices-cli.ts allow 123456`. Les suivants se confirment dans **Applis > Appareils**.
+
+`google` ne doit être activé qu'à un seul endroit à la fois.
 
 ## Commandes
 

@@ -1,0 +1,23 @@
+# Cockpit on a home server. Copy as compose.yaml next to a "config" folder (cockpit.config.json) and a "state" one.
+# In the configuration: "host": "0.0.0.0", "deviceAccess": true, "stateFolder": "/state", vault "path": "/vault",
+# and the address of the server in "allowedOrigins". Then: tailscale serve --bg --https=443 http://127.0.0.1:4321
+services:
+  cockpit:
+    image: cockpit:latest
+    container_name: cockpit
+    restart: unless-stopped
+    init: true
+    user: "1000:1000" # owner of the vault
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:4321:4321" # this computer only: the outside goes through tailscale serve
+    volumes:
+      - /home/me/vault:/vault
+      - ./config:/config:ro
+      - ./state:/state
+    tmpfs:
+      - /tmp
+      # - /vault/Work   # an empty folder instead of one the Cockpit must never see

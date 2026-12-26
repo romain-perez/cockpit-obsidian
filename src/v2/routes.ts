@@ -9,6 +9,7 @@ const PAGES = [
   "servers",
   "favorites",
   "finances",
+  "devices",
   "apps",
   "jarvis",
   "organize",
