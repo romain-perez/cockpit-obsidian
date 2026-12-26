@@ -4,6 +4,9 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Modifié : **la nouvelle interface remplace l'ancienne**, à l'adresse principale. `/v2` y mène, et les anciennes adresses (`#today/calendar`, `#school/stats`…) ouvrent la page équivalente. L'ancienne interface reste dans le plugin Obsidian.
+- Corrigé : même en-tête (date, menu, recherche, heure) sur l'accueil, Organiser et Applis : le menu ne se décale plus.
+
 - Ajouté (refonte v2, étape 3) : **parler à Jarvis**.
   - PC : clic sur l'anneau (un silence envoie la question) ou barre d'espace maintenue ; Échap annule ou l'interrompt. Téléphone : écran vocal complet.
   - Une question posée à voix haute reçoit une réponse à voix haute, une question écrite une réponse silencieuse. L'anneau montre les ondes de la voix entendue.

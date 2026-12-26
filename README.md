@@ -3,8 +3,8 @@
 Tableau de bord local pour un coffre **Obsidian** : cours et examens, projets de code, notes perso, journal, recherche, agenda synchronisé avec le téléphone.
 Le vault reste la source de vérité (fichiers Markdown). Le Cockpit les lit et les affiche dans une page web locale.
 
-- **Refonte v2 en cours** à l'adresse `/v2` : accueil en tuiles à organiser, thème « Monarque », téléphone et PC.
-- Espaces **Aujourd'hui · École · Projets · Perso**, chacun avec un carrousel et des vues (calendrier, à faire, modules, notes d'examen, activité…).
+- **Accueil en tuiles** à organiser (une disposition pour le téléphone, une pour le PC), thème « Monarque ».
+- **Applis** : Agenda, À faire, École, Projets, Notes, et avec l'assistant Jarvis (facultatif) Serveurs et conversation.
 - Recherche dans tout le vault : `/` ou `Ctrl+K` (sans accents, plusieurs mots).
 - **Lecture seule** du vault, sauf la note d'agenda (rendez-vous et examens ajoutés depuis le calendrier) et la case d'un test coché depuis « À faire ».
 - Dossiers exclus (travail, privé…) jamais lus, jamais affichés, jamais trouvés par la recherche.
@@ -79,7 +79,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 
 ## Dans Obsidian (facultatif)
 
-Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, en style « Hologramme » : mêmes espaces, mêmes vues, notes ouvertes directement dans Obsidian. Il passe par ce serveur pour les données et les actions. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
+Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, en style « Hologramme », avec l'interface de la 1.5 (espaces et carrousel) : notes ouvertes directement dans Obsidian. Il passe par ce serveur pour les données et les actions. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
 
 ## Synchro Google Agenda (facultatif)
 
@@ -146,7 +146,7 @@ npm run format       # met en forme tout le code (Prettier, lignes de 140)
 npm run check        # typecheck + format:check + tests
 ```
 
-`?date=AAAA-MM-JJ` dans l'adresse simule une autre journée. Adresses des vues : `#<espace>/<vue>` (ex. `#school/stats`).
+`?date=AAAA-MM-JJ` dans l'adresse simule une autre journée. Adresses des vues : `#<appli>/<onglet>` (ex. `#school/grades`) ; celles de la 1.5 mènent à leur équivalent.
 
 ## API
 

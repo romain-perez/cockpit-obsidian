@@ -127,7 +127,7 @@ async function handleGet(url: URL, res: ServerResponse): Promise<boolean> {
       } catch (e) {
         message = `Connexion Google impossible : ${(e as Error).message}`;
       }
-      redirect(res, `/?google=${encodeURIComponent(message)}#today/calendar`);
+      redirect(res, `/?google=${encodeURIComponent(message)}#agenda`);
       return true;
     }
   }
@@ -188,7 +188,7 @@ async function handlePost(url: URL, req: IncomingMessage, res: ServerResponse): 
   return false;
 }
 
-/** Files of the compiled interface: the current one at /, the v2 at /v2 (unknown paths fall back to index.html). */
+/** Files of the compiled interface (unknown paths fall back to index.html). */
 function serveInterface(url: URL, res: ServerResponse): void {
   const file = resolveStaticFile(DIST, url.pathname);
   if (!existsSync(file)) return sendText(res, 503, "Interface pas encore compilée : lance « npm run build » dans le dossier du projet.");
@@ -204,6 +204,8 @@ const server = createServer(async (req, res) => {
     if (req.method === "POST" && (await handlePost(url, req, res))) return;
     if (await modules.handle(url, req, res)) return;
     if (url.pathname.startsWith("/api/")) return sendText(res, 404, "Route inconnue");
+    // Address of the v2 while it was being built; browsers keep what follows the #
+    if (/^\/v2\/?$/.test(url.pathname)) return redirect(res, `/${url.search}`);
     serveInterface(url, res);
   } catch (e) {
     if (e instanceof HttpError) return sendText(res, e.status, e.message);

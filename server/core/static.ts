@@ -5,7 +5,7 @@ import { join, normalize, sep } from "node:path";
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile();
 
 /**
- * File answered for an address: the file itself, or the page of a folder ("/v2" → v2/index.html).
+ * File answered for an address: the file itself, or the page of a folder ("/help" → help/index.html).
  * Unknown addresses, and anything outside the folder, get the main page.
  */
 export function resolveStaticFile(folder: string, pathname: string): string {

@@ -1,37 +1,23 @@
 // Home page: the agenda as the main tile, then the tiles in the order chosen in "Organiser".
-import { useEffect, useMemo, useState, type DragEvent } from "react";
+import { useMemo, useState, type DragEvent } from "react";
 import { changeTile, moveTile, placeTile, type TilePlacement } from "../../../shared/home-layout.ts";
 import type { CalendarData, TodayData } from "../../../shared/types.ts";
-import { forcedDate, useApi } from "../../api.ts";
+import { useApi } from "../../api.ts";
 import { Icon } from "../../components/Icon.tsx";
-import { useConfig } from "../../config.tsx";
-import { addDaysIso, dayOfMonth, parseDate, toIsoDate, weekdayName } from "../../utils.ts";
+import { addDaysIso, dayOfMonth } from "../../utils.ts";
 import { upcomingEvents } from "../agenda/upcoming.ts";
-import { capital, dayName, hour } from "../format.ts";
+import { dayName, hour } from "../format.ts";
 import { agendaLink } from "../routes.ts";
 import { AlertBanner } from "../servers/AlertBanner.tsx";
 import { Shadow } from "../Shadow.tsx";
 import { isPlaceholder, TILES } from "./tiles.tsx";
+import { TopBar, useClock } from "../TopBar.tsx";
 import { useLayout } from "./useLayout.ts";
 
 const DAYS_AHEAD = 90;
 
-/** Current time, refreshed often enough for a clock showing minutes. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 5000);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
-}
-
 export function HomePage({ organizing, onSearch }: { organizing: boolean; onSearch: () => void }) {
-  const { jarvis } = useConfig();
-  const now = useNow();
-  const today = forcedDate ?? toIsoDate(now);
-  const time = now.toTimeString().slice(0, 5);
-  const date = parseDate(today);
+  const { today, time } = useClock();
   const data = useApi<TodayData>("/api/today");
   const { layout, screen, customized, error, save } = useLayout();
   const [dragged, setDragged] = useState<string | null>(null);
@@ -48,17 +34,7 @@ export function HomePage({ organizing, onSearch }: { organizing: boolean; onSear
 
   return (
     <main className="home">
-      <header className="home-head">
-        <h1>
-          {capital(weekdayName(date))} {date.getDate()}
-        </h1>
-        <button className="search-bar" onClick={onSearch}>
-          <Icon name="search" size={19} />
-          <span>{jarvis ? "Chercher ou demander à Jarvis" : "Chercher dans mes notes"}</span>
-          <kbd>Ctrl K</kbd>
-        </button>
-        <time>{time}</time>
-      </header>
+      <TopBar onSearch={onSearch} />
 
       {!organizing && <AlertBanner />}
 

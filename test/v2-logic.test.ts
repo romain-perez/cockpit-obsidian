@@ -10,6 +10,7 @@ import { changeTile, completeLayout, moveTile, parseLayout, placeTile, type Home
 import { parseQuickAdd } from "../shared/quick-add.ts";
 import type { AgendaEvent, CalendarDay } from "../shared/types.ts";
 import { monthDays, upcomingEvents } from "../src/v2/agenda/upcoming.ts";
+import { parseRoute } from "../src/v2/routes.ts";
 import { createTestVault } from "./helpers.ts";
 
 const FRIDAY = "2026-12-25";
@@ -115,14 +116,14 @@ test("tiles: one arrangement per screen, stored outside the vault", async () => 
 test("interface files: pages of a folder, main page by default, nothing outside", () => {
   const root = mkdtempSync(join(tmpdir(), "cockpit-static-"));
   const dist = join(root, "dist");
-  mkdirSync(join(dist, "v2"), { recursive: true });
+  mkdirSync(join(dist, "help"), { recursive: true });
   writeFileSync(join(root, "secret.txt"), "secret");
-  for (const file of ["index.html", "v2/index.html", "app.js"]) writeFileSync(join(dist, file), file);
+  for (const file of ["index.html", "help/index.html", "app.js"]) writeFileSync(join(dist, file), file);
   const resolved = (path: string) => resolveStaticFile(dist, path).slice(dist.length + 1);
   assert.equal(resolved("/"), "index.html");
   assert.equal(resolved("/app.js"), "app.js");
-  assert.equal(resolved("/v2"), "v2/index.html");
-  assert.equal(resolved("/v2/"), "v2/index.html");
+  assert.equal(resolved("/help"), "help/index.html");
+  assert.equal(resolved("/help/"), "help/index.html");
   for (const path of ["/nope", "/../secret.txt", "/%2e%2e/secret.txt", "/%2e%2e%2fsecret.txt", "/%", "/app.js%00"])
     assert.equal(resolved(path), "index.html", path);
   rmSync(root, { recursive: true });
@@ -172,4 +173,22 @@ test("month grid: whole weeks from Monday, only those of the month", () => {
   assert.deepEqual(span(2026, 11), [35, 1, 30, 3]);
   assert.deepEqual(span(2027, 1), [28, 1, 1, 28]); // February 2027 is exactly four weeks
   assert.deepEqual(span(2026, 7), [42, 1, 27, 6]);
+});
+
+test("addresses: pages, tabs, days, and those of the former interface", () => {
+  const route = (hash: string) => {
+    const { page, tab, date, add } = parseRoute(hash);
+    return [page, tab, date, add];
+  };
+  assert.deepEqual(route(""), ["home", null, null, false]);
+  assert.deepEqual(route("#agenda/2026-12-27/add"), ["agenda", "2026-12-27", "2026-12-27", true]);
+  assert.deepEqual(route("#school/grades"), ["school", "grades", null, false]);
+  assert.deepEqual(route("#nope"), ["home", null, null, false]);
+  const former = {
+    "#today/calendar": "agenda",
+    "#school/stats": "school grades",
+    "#projects/list": "projects",
+    "#personal": "notes folders",
+  };
+  for (const [hash, expected] of Object.entries(former)) assert.equal(route(hash).slice(0, 2).filter(Boolean).join(" "), expected, hash);
 });
