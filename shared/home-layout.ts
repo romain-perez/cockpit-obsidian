@@ -1,4 +1,4 @@
-// Arrangement of the home tiles (v2 interface). Pure functions, used by the server (checks what it stores)
+// Arrangement of the home tiles. Pure functions, used by the server (checks what it stores)
 // and by the interface (adds the tiles that appeared since). One arrangement per kind of screen.
 
 export type Screen = "phone" | "desktop";

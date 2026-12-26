@@ -1,4 +1,4 @@
-// Pure logic of the v2 pages: school, projects, journal entries written as callouts.
+// Pure logic of the pages: school, projects, journal entries written as callouts.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseJournalNote } from "../server/vault/journal.ts";

@@ -1,6 +1,6 @@
 # Contribuer au Cockpit
 
-La V1 fixe le niveau du code : chaque changement doit le garder. Ce fichier décrit les règles et le chemin d'une nouvelle fonctionnalité.
+La 1.0 a fixé le niveau du code : chaque changement doit le garder. Ce fichier décrit les règles et le chemin d'une nouvelle fonctionnalité.
 
 ## Règles du code
 
@@ -11,7 +11,7 @@ La V1 fixe le niveau du code : chaque changement doit le garder. Ce fichier déc
 - **Contrat de données** : les types partagés entre serveur et interface sont dans `shared/types.ts`.
 - **Tests** : toute nouvelle logique du serveur a ses tests dans `test/` (`node --test`). Les fonctions pures (parseurs, calculs) sont testées directement ; un vault temporaire est créé par `test/helpers.ts`.
 - **Format** : Prettier, lignes de 140 caractères (`npm run format`).
-- **Sécurité** : le serveur n'écoute qu'en local ; les routes `POST` vérifient l'origine et n'acceptent que des valeurs en liste blanche ; aucun secret dans le dépôt ni dans le vault.
+- **Sécurité** : le serveur n'écoute qu'en local par défaut, et sur un serveur de la maison chaque appareil est autorisé (`server.deviceAccess`), jamais de port ouvert sur internet ; les routes `POST` vérifient l'origine et n'acceptent que des valeurs en liste blanche ; aucun secret dans le dépôt ni dans le vault.
 
 ## Chemin d'une nouvelle fonctionnalité
 
@@ -22,7 +22,7 @@ La V1 fixe le niveau du code : chaque changement doit le garder. Ce fichier déc
 5. **Vérifier** : `npm run check` et `npm run build` ; essayer la branche sur un autre port (`COCKPIT_PORT=4399 npm start`) sans toucher au service habituel.
 6. **Pull request** en français (modèle fourni) : la vérification automatique doit être verte. Le propriétaire du dépôt relit et fusionne.
 7. **Après la fusion** : `git switch main && git pull && npm run build`, puis redémarrer le service.
-8. **Version** : tag `vX.Y.Z` et release GitHub ; `Y` pour une nouvelle fonctionnalité, `Z` pour une correction. Les changements sont résumés dans `CHANGELOG.md`.
+8. **Version** : tag `vX.Y.Z` et release GitHub ; `X` quand quelque chose change de façon incompatible, `Y` pour une nouvelle fonctionnalité, `Z` pour une correction. Les changements sont résumés dans `CHANGELOG.md`.
 
 ## Protection de `main`
 

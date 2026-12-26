@@ -1,7 +1,7 @@
 # Cockpit
 
-Tableau de bord local pour un coffre **Obsidian** : cours et examens, projets de code, notes perso, journal, recherche, agenda synchronisé avec le téléphone.
-Le vault reste la source de vérité (fichiers Markdown). Le Cockpit les lit et les affiche dans une page web locale.
+Tableau de bord personnel pour un coffre **Obsidian** : cours et examens, projets de code, notes perso, journal, recherche, agenda synchronisé avec le téléphone.
+Le vault reste la source de vérité (fichiers Markdown). Le Cockpit les lit et les affiche dans une page web, sur l'ordinateur ou sur un serveur de la maison, et dans un onglet d'Obsidian.
 
 - **Accueil en tuiles** à organiser (une disposition pour le téléphone, une pour le PC), thème « Monarque ».
 - **Applis** : Agenda, À faire, École, Projets, Notes, Favoris, Finances, et avec l'assistant Jarvis (facultatif) Serveurs et conversation.
@@ -50,7 +50,7 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 
 | Section    | Contenu                                                                                                                    |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `server`   | port (le serveur n'écoute que sur 127.0.0.1)                                                                               |
+| `server`   | port, adresse d'écoute (127.0.0.1 par défaut), adresses acceptées, appareils autorisés un par un (`deviceAccess`)          |
 | `locale`   | langue et fuseau horaire (dates, synchro Google)                                                                           |
 | `vault`    | chemin et nom du coffre, **dossiers exclus**, emplacement des notes (agenda, notes d'examen, journal, fiches de projets)   |
 | `school`   | conventions des notes de modules, couleurs, cours sans module, dossier des PDF téléchargés, calcul de la note CFC (`cfc`)  |
@@ -62,6 +62,8 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 | `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda                              |
 | `jarvis`   | adresse et fichier du jeton de l'assistant Jarvis, qui donne l'état des serveurs et la conversation (désactivé par défaut) |
 | `servers`  | page Serveurs : noms des machines, services affichés, redémarrages possibles                                               |
+| `finances` | notes du plan de budget et du bilan mensuel (facultatif)                                                                   |
+| `journal`  | types d'encadrés lus comme des entrées du journal                                                                          |
 | `modules`  | modules de la plateforme : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                                   |
 
 Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT` (suffit sans fichier de configuration), `COCKPIT_EXCLUDED` (dossiers jamais lus en plus, séparés par `|`).
@@ -72,7 +74,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
   Propriétés : `catégorie`, `couleur`. Une séquence avec `examen passé: true` est considérée comme déjà évaluée.
   Examens dans la note du module : `- [ ] Test 3 — vendredi 20 novembre 2026` (cocher quand c'est passé).
 - **Notes d'examen** : une section `## 2ème année · 1er semestre` par semestre, un tableau `| Branche | Moyenne | Notes | Statut |` (`Statut` contient « définitive » quand c'est fini).
-  La vue Stats en tire une **note CFC provisoire** selon l'ordonnance (modules d'école 80 % et cours interentreprises 20 % arrondis à la demi-note, maths + anglais par semestre, culture générale dispensée ou non) et la note nécessaire au TPI : réglages dans `school.cfc`.
+  L'onglet Notes de l'app École en tire une **note CFC provisoire** selon l'ordonnance (modules d'école 80 % et cours interentreprises 20 % arrondis à la demi-note, maths + anglais par semestre, culture générale dispensée ou non) et la note nécessaire au TPI : réglages dans `school.cfc`.
 - **Projets** : une fiche par projet dans `vault.projectsFolder`, avec les propriétés `espace: projets`, `dossier: ~/code/mon-projet`, `prochaine-etape`, `statut`, `kb: "[[Note]]"`, `depot: https://…`.
 - **Favoris** : la note `vault.favoritesFile`, un titre `## Groupe` par groupe et une ligne `- [Nom](adresse)` par lien, avec ⭐ à la fin pour l'accueil. Tout le reste de la note est conservé.
 - **Finances** (section `finances`, facultative) : deux notes du vault.
@@ -109,7 +111,8 @@ server/                 serveur Node (TypeScript exécuté directement, aucune d
   config.ts             lecture, valeurs par défaut et validation de cockpit.config.json
   core/                 safe-write (écritures sûres), dates, hachages stables, Markdown, HTTP,
                         contrat des modules (module.ts) et registre (registry.ts)
-  modules/              modules de la plateforme (index.ts les liste) : agenda/ (note d'agenda, calendrier)
+  modules/              modules de la plateforme (index.ts les liste) : accueil, agenda, favoris, finances,
+                        serveurs, jarvis, widgets
   school/               horaire (.ics), modules, notes d'examen, données de l'espace École
   vault/                index du vault, recherche, perso, journal et activité
   projects/             fiches de projets et état git
@@ -134,8 +137,9 @@ Toutes les écritures passent par `server/core/safe-write.ts` :
 ### Sécurité
 
 - Le serveur n'écoute que sur `127.0.0.1`, sauf réglage contraire (`server.host`, à combiner avec `server.deviceAccess`).
+- Seuls les noms connus (`localhost`, `127.0.0.1` et `server.allowedOrigins`) reçoivent une réponse.
 - Les requêtes `POST` venant d'un autre site sont refusées (contrôle de l'en-tête `Origin`).
-- Ouvrir une note : seulement un lien `obsidian://open` vers le coffre configuré. Ouvrir un dossier : seulement les dossiers de code connus du Cockpit. La seule commande exécutable est le script de partage configuré (`-n` pour vérifier, `-y` pour envoyer).
+- Ouvrir une note : seulement un lien `obsidian://open` vers le coffre configuré. Ouvrir un dossier : seulement les dossiers de code connus du Cockpit. La seule commande exécutable est le script de partage configuré (`-n` pour vérifier, `-y` pour envoyer). Un redémarrage de service est demandé à Jarvis, et seulement s'il est listé dans la configuration.
 - `/api/config` ne donne à l'interface ni secret ni chemin absolu.
 
 ## Sur un serveur de la maison

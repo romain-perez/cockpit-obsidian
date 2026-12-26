@@ -1,7 +1,7 @@
 {
   "id": "cockpit",
   "name": "Cockpit",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "minAppVersion": "1.8.0",
   "description": "Tout le Cockpit dans un onglet Obsidian. Trouve le projet sur l'ordinateur et démarre son serveur s'il ne tourne pas.",
   "author": "Romain Perez",

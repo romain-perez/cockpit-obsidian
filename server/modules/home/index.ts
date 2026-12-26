@@ -1,4 +1,4 @@
-// Home module (v2 interface): the arrangement of the tiles, kept on the server so that it follows the user.
+// Home module: the arrangement of the tiles, kept on the server so that it follows the user.
 //   GET  /api/home/layout?screen=phone|desktop   { tiles: [{ id, size, hidden }] | null }  null: default arrangement
 //   POST /api/home/layout                        { screen, tiles }                         tiles null: back to the default
 import { HttpError, sendJson, sendText } from "../../core/http.ts";
