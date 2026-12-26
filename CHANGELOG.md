@@ -2,82 +2,49 @@
 
 Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvelle fonctionnalité, `Z` pour une correction.
 
-## [Non publié]
+## [2.0.0] - 2026-12-26
 
-- Ajouté : **widgets pour l'écran d'accueil de l'iPhone**, un par tuile de l'accueil (heure et agenda, serveurs, école, à faire, projets, finances, favoris, Jarvis), avec l'app gratuite Scriptable (`public/cockpit-widget.js`, à copier depuis **Applis > Appareils**). Ils gardent les dernières données sans réseau. Leur clé, autorisée comme un appareil, lit seulement `/api/widgets/…`.
-- Ajouté : sur téléphone, un glissement du doigt passe d'un onglet de la barre à l'autre, et d'une app à l'accueil ou à Jarvis ; la barre devient une capsule de verre, avec une bulle sur l'onglet ouvert.
-- Ajouté : le Cockpit sur un serveur de la maison, ouvert depuis le téléphone ou la tablette.
-  - `docker/` : image sans aucune dépendance installée, exemple de `compose.yaml`.
-  - `server.deviceAccess` : seuls les appareils autorisés un par un ouvrent le Cockpit. Un nouvel appareil affiche un code, confirmé dans **Applis > Appareils** ou dans un terminal (`node server/devices-cli.ts allow <code>`). Un appareil retiré est refusé aussitôt.
-  - Icône et mode plein écran pour l'écran d'accueil d'un téléphone.
-  - Quand le serveur n'est pas sur l'ordinateur utilisé (`desktop.enabled` à `false`), les liens vers les notes sont ouverts par l'appareil lui-même.
-- Ajouté : app **Finances**, qui lit le plan de budget du vault (section `finances`, facultative).
-  - Argent prévu pour vivre, année en un coup d'œil, factures à cocher, répartition du mois, remboursements, épargne.
-  - Bilan du mois : trois montants déjà remplis avec le plan, l'écart est calculé et écrit dans la note du budget.
-  - Accueil : une carte à retourner. Les montants ne sont demandés qu'à ce moment, et la carte se referme seule après 8 secondes.
-- Ajouté : app **Favoris**, dans une note du vault (`vault.favoritesFile`, créée au premier ajout) qui reste modifiable à la main.
-  - Un seul champ pour chercher ou coller une adresse à ajouter ; nom proposé d'après l'adresse ; groupes ; ordre avec les flèches ou en glissant ; suppression annulable.
-  - Les favoris marqués d'une étoile sont sur l'accueil. `Ctrl K` les trouve aussi, avant les notes.
-  - Seules les adresses `http` et `https` sont acceptées. Les initiales sont dessinées sur place : aucun site n'est contacté pour une icône.
+Refonte complète : nouvelle interface en tuiles, Cockpit utilisable depuis le téléphone, conversation avec l'assistant Jarvis.
 
-- Modifié : **la nouvelle interface remplace l'ancienne**, à l'adresse principale. `/v2` y mène, et les anciennes adresses (`#today/calendar`, `#school/stats`…) ouvrent la page équivalente. L'ancienne interface reste dans le plugin Obsidian.
-- Corrigé : même en-tête (date, menu, recherche, heure) sur l'accueil, Organiser et Applis : le menu ne se décale plus.
+### À savoir avant la mise à jour
 
-- Ajouté (refonte v2, étape 3) : **parler à Jarvis**.
-  - PC : clic sur l'anneau (un silence envoie la question) ou barre d'espace maintenue ; Échap annule ou l'interrompt. Téléphone : écran vocal complet.
-  - Une question posée à voix haute reçoit une réponse à voix haute, une question écrite une réponse silencieuse. L'anneau montre les ondes de la voix entendue.
-  - La reconnaissance et la voix tournent chez Jarvis, à la maison. Le micro est coupé dès la fin de la phrase.
+- L'interface de la 1.5 (espaces, carrousel, dock) et le style « Hologramme » du plugin n'existent plus. Les anciennes adresses (`#today/calendar`, `#school/stats`…) ouvrent la page équivalente.
+- Le calendrier passe de `/api/calendar` à `/api/agenda/calendar`. Les identifiants des événements ne changent pas : aucun doublon sur Google Agenda.
+- Le Cockpit ne répond plus qu'aux noms connus : `localhost`, `127.0.0.1` et `server.allowedOrigins`.
+- Le plugin Obsidian demande le projet cloné et Node.js 24 ou plus sur l'ordinateur.
+- Le widget Caelestia ne montre plus les cours, seulement un test proche.
 
-- Ajouté (refonte v2, étape 3) : **conversation avec Jarvis**, la même que sur ses autres interfaces.
-  - Origine et heure de chaque message, activité en direct, demandes d'accord (Autoriser, Refuser), carte des rendez-vous qu'il ajoute, demandes rapides, nouvelle conversation après confirmation.
-  - Barre de l'accueil : chercher dans les notes ou demander à Jarvis (Ctrl Entrée). La tuile Jarvis montre sa dernière réponse, ou qu'il attend un accord.
-  - Ses réponses sont mises en forme sans jamais passer par du HTML brut.
-- Sécurité : le Cockpit ne répond plus qu'aux noms connus (`localhost`, `127.0.0.1` et `server.allowedOrigins`), pour qu'un site web ne puisse pas lire ses données en détournant un nom de domaine.
+### Interface
 
-- Ajouté (refonte v2, étape 3) : app **Serveurs** et bandeau d'alerte.
-  - État de chaque machine (batterie, température, mémoire, disque), services, sauvegardes et historique des alertes, donnés par Jarvis. Sans réponse de Jarvis, le dernier état connu reste affiché, marqué comme tel.
-  - Redémarrer un service ou lancer la sauvegarde, après confirmation. Seules les actions listées dans la configuration passent, et Jarvis a sa propre liste.
-  - Accueil : tuile Serveurs remplie, et bandeau rouge seulement quand quelque chose est vraiment arrêté.
-  - Nouveaux réglages `jarvis` et `servers`, désactivés par défaut. Le jeton de Jarvis ne quitte pas le serveur.
+- **Tuiles** à organiser, une disposition pour le téléphone et une pour le PC, thème « Monarque ». Bandeau rouge seulement quand un serveur est vraiment arrêté.
+- **Agenda** : ajout en une phrase (« dentiste mardi à 14 h »), rappels affichés pour information (`agenda.reminders`).
+- **À faire, École, Projets, Notes** refaits, avec toutes leurs fonctions. « Annuler » pendant quelques secondes à la place d'une confirmation. École : évolution des branches qui continuent d'un semestre à l'autre.
+- **Favoris** : des liens dans une note du vault, par groupe, avec une étoile pour l'accueil. `Ctrl K` les trouve avant les notes. Aucun site n'est contacté pour une icône.
+- **Finances** (facultatif) : lit le plan de budget du vault, coche les factures, calcule le bilan du mois. Sur l'accueil, les montants ne sont demandés qu'en retournant la carte, qui se referme après 8 secondes.
+- **Serveurs** (avec Jarvis) : état des machines, services, sauvegardes, alertes. Redémarrages listés dans la configuration, après confirmation.
+- **Jarvis** (facultatif) : la même conversation que sur ses autres interfaces, à l'écrit ou à la voix, avec ses demandes d'accord. La reconnaissance de la voix se fait à la maison.
+- Sur téléphone, un glissement du doigt passe d'un onglet à l'autre.
 
-- Corrigé (v2) : les cases entièrement cliquables s'éclairent au survol ; dans Projets, le détail de chaque jour d'activité s'affiche de nouveau.
+### Sur un serveur de la maison
 
-- Modifié (v2) : les liens vers les notes Obsidian sont centrés sous leur case (agenda, notes d'examen).
+- `docker/` : image sans aucune dépendance installée et exemple de `compose.yaml`.
+- `server.deviceAccess` : chaque appareil est autorisé avec un code, et peut être retiré.
+- Icône et plein écran pour l'écran d'accueil d'un téléphone.
+- **Widgets iPhone** avec l'app gratuite Scriptable, un par tuile. Leur clé lit seulement les données des widgets, et les dernières restent visibles sans réseau.
 
-- Modifié (v2) : École, Notes : les branches qui continuent (maths, anglais) sont suivies sous la courbe des semestres, « À retenir » garde l'essentiel.
+### Plugin Obsidian et barre Caelestia
 
-- Modifié (v2) : dans École, Notes, un lien ouvre la note des examens dans Obsidian, sous « Ce qu'il te faut au TPI ».
+- Le plugin affiche la nouvelle interface. Il **trouve le projet** sur l'ordinateur, démarre le serveur s'il ne tourne pas, et dit ce qui manque sinon. Sans fichier de configuration, il demande les dossiers à ne jamais lire.
+- `Ctrl K` ouvre la recherche du Cockpit dans son onglet, un clic sur une note l'ouvre dans Obsidian.
+- Le widget Caelestia montre le prochain rendez-vous, les tâches et l'état des serveurs (`GET /api/widget`).
+- La surcouche Caelestia accepte des **extensions** d'autres projets dans `~/.config/caelestia-overlay.d/`. Une extension invalide est écartée seule, avec une notification. Nouvelle commande `extensions`.
 
-- Corrigé (v2) : la main apparaît aussi sur les cases à cocher, pas seulement autour.
+### Sous le capot
 
-- Modifié (v2) : dans une app, le bouton retour ramène aux Applis au lieu de l'accueil.
-
-- Corrigé (v2) : dans l'agenda, le calendrier garde la même taille quel que soit le nombre de rendez-vous du jour choisi.
-
-- Ajouté (refonte v2, étape 2) : **À faire, École, Projets et Notes** dans la nouvelle interface (`/v2`). Toutes les fonctions actuelles y sont.
-  - À faire : une liste par urgence, « Annuler » après avoir coché, tâches faites en bas avec « Remettre ».
-  - École : Semaine, Modules (séquences et refcard sur chaque carte, autres modules par année), Notes (note CFC, note nécessaire au TPI, semestres) et Drive. S'ouvre sur la semaine quand il y a des cours, sur les notes sinon.
-  - Projets : le plus actif en grand, une fiche par projet (dossiers, état Git, liens), archivés, dossiers de code, activité sur 90 jours.
-  - Notes : journal par jour, notes récentes, dossiers perso.
-- Ajouté : le journal lit aussi des **encadrés** (`> [!type] Titre`) comme des entrées : réglage `journal.calloutTypes`, vide par défaut.
-
-- Ajouté (refonte v2, étape 1) : **nouvelle interface en tuiles à l'adresse `/v2`**, thème « Monarque », pour téléphone et PC. L'interface actuelle (`/`) et le plugin Obsidian ne changent pas.
-  - Accueil : l'agenda en tuile principale (prochain rendez-vous ou examen), puis À faire, École (prochain cours, ou note CFC provisoire quand il n'y en a pas) et Projets. Les tuiles des étapes suivantes ont déjà leur place.
-  - Organiser : déplacer (flèches ou glisser), élargir, cacher ; une disposition pour le téléphone et une pour le PC, gardées par le serveur (module `home`, `GET` / `POST /api/home/layout`).
-  - Agenda : toutes les fonctions du calendrier actuel, plus l'ajout en une phrase (« dentiste mardi à 14 h »).
-  - « Annuler » pendant quelques secondes à la place d'une confirmation.
-  - Applis : tout le Cockpit au même endroit, les parties pas encore refaites s'ouvrent dans l'interface actuelle.
-  - Nouveau réglage facultatif `agenda.reminders` (texte affiché dans l'agenda).
-
-- Changé (plateforme v2, étape 2.2) : l'**agenda devient le premier module** (`server/modules/agenda/`) : rendez-vous, examens et calendrier. Les routes `POST /api/agenda`, `/api/agenda/update` et `/api/agenda/remove` ne changent pas ; le calendrier passe de `/api/calendar` à `/api/agenda/calendar`. Identifiants des événements inchangés (synchro Google). Aucun changement visible.
-
-- Ajouté (plateforme v2, étape 2.1) : **contrat des modules et registre**. Un module déclare un manifeste et ses routes sous `/api/<id>/` ; le cœur vérifie l'origine et la taille des requêtes pour tous. Nouvelle section `modules` dans `cockpit.config.json` (un module est actif sauf `"enabled": false`) et route `GET /api/modules`. Aucun changement visible : les fonctions actuelles passent dans des modules dans les versions suivantes, en commençant par l'agenda.
-
-- Ajouté : la surcouche Caelestia (`extras/caelestia/caelestia-overlay.py`) accepte des **extensions** d'autres projets, déposées dans `~/.config/caelestia-overlay.d/` (manifeste `overlay.json` + dossier `shell/`) : fichiers ajoutés, insertions, remplacements.
-  - Une extension invalide, ou dont un point d'insertion a disparu, est écartée seule avec une notification. Le widget du Cockpit continue de marcher.
-  - `check` reconstruit aussi quand une extension apparaît, change ou disparaît.
-  - Nouvelle commande `extensions`, qui les liste.
-  - Tests Python lancés par `npm run check`.
+- Chaque partie nouvelle est un **module** : un manifeste, ses routes sous `/api/<id>/`, l'origine et la taille des requêtes vérifiées pour tous. `modules` dans la configuration en coupe un, `GET /api/modules` les liste.
+- Variables d'environnement `COCKPIT_VAULT` (suffit sans fichier de configuration) et `COCKPIT_EXCLUDED`.
+- Le journal lit aussi des encadrés (`journal.calloutTypes`).
+- Tests lancés aussi sous Windows, et tests Python de la surcouche.
 
 ## [1.5.0] - 2026-11-30
 

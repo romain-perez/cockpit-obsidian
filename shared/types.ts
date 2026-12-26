@@ -7,7 +7,7 @@ import type { FinanceMonth, FinanceReview } from "./finances.ts";
 // ---------------------------------------------------------------- configuration
 
 /** Configuration exposed to the browser (no secrets, no absolute paths). */
-/** Identity of a module of the Cockpit (GET /api/modules, plan v2). */
+/** Identity of a module of the Cockpit (GET /api/modules). */
 export interface ModuleInfo {
   id: string; // lower case, digits, dashes: also the URL /api/<id> and the key in cockpit.config.json
   name: string; // shown in the interface (French)

@@ -1,4 +1,4 @@
-// Contract of a Cockpit module (plan v2, step 2).
+// Contract of a Cockpit module.
 //
 // The core knows no business logic: it loads the modules switched on in cockpit.config.json
 // ("modules": { "<id>": { "enabled": false } } switches one off) and hands them their requests.

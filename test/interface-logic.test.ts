@@ -1,4 +1,4 @@
-// Pure logic of the v2 interface: quick add of an event, arrangement of the tiles, files of the interface.
+// Pure logic of the interface: quick add of an event, arrangement of the tiles, files of the interface.
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

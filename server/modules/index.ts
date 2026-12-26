@@ -1,7 +1,7 @@
 // Every module the Cockpit knows, in the order of the interface. A new module is added here (and nowhere
 // else in the core); cockpit.config.json can switch it off with "modules": { "<id>": { "enabled": false } }.
 //
-// The other features of the Cockpit move here one by one (plan v2, steps 2.4 to 2.7).
+// The other features of the Cockpit move here one by one.
 import type { CockpitModule } from "../core/module.ts";
 import { agendaModule } from "./agenda/index.ts";
 import { favoritesModule } from "./favorites/index.ts";
