@@ -111,9 +111,6 @@ svg {
 .navigation a[aria-current] {
   color: var(--accent);
 }
-.nav-search {
-  display: none;
-}
 
 /* ---------------------------------------------------------------- buttons */
 .button {
@@ -182,9 +179,14 @@ svg {
   align-items: baseline;
   gap: 12px;
 }
-.home-head h1,
+.home-head .date,
 .home-head time {
   padding: 0 4px;
+}
+.date {
+  font-size: 27px;
+  font-weight: 500;
+  line-height: 1.2;
 }
 .home-head time {
   color: var(--accent);
@@ -1918,20 +1920,6 @@ button.more {
     background: var(--hero);
     color: var(--accent-soft);
   }
-  .nav-search {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-left: auto;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: var(--radius-control);
-    background: var(--tile);
-    color: var(--text-soft);
-  }
-  .nav-search svg {
-    color: var(--accent);
-  }
   .home,
   .simple-page {
     gap: 22px;
@@ -1939,10 +1927,12 @@ button.more {
 
   /* home: title, navigation, search and clock on one line */
   .page-home,
+  .page-apps,
   .page-organize {
     padding-top: 28px;
   }
   .page-home + .navigation,
+  .page-apps + .navigation,
   .page-organize + .navigation {
     position: absolute;
     inset: 31px auto auto max(36px, calc((100vw - 1480px) / 2 + 36px));
@@ -1956,12 +1946,15 @@ button.more {
     gap: 28px;
     min-height: 50px;
   }
-  .home-head h1,
+  .home-head .date,
   .home-head time {
     padding: 0;
   }
   .home-head time {
     font-size: 22px;
+  }
+  .date {
+    font-size: 30px;
   }
   .search-bar {
     grid-column: auto;
@@ -2484,6 +2477,7 @@ button.more {
     grid-template-columns: 1fr auto;
   }
   .page-home + .navigation,
+  .page-apps + .navigation,
   .page-organize + .navigation {
     margin-left: 220px;
   }

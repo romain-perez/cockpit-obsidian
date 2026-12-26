@@ -1,10 +1,11 @@
-// "Applis": everything the Cockpit can do, wherever it lives today.
+// "Applis": everything the Cockpit can do, and what is coming.
 import { Icon } from "../components/Icon.tsx";
 import { APPS } from "./apps.ts";
+import { TopBar } from "./TopBar.tsx";
 
-export const AppsPage = () => (
+export const AppsPage = ({ onSearch }: { onSearch: () => void }) => (
   <main className="simple-page">
-    <h1>Applis</h1>
+    <TopBar onSearch={onSearch} title="Applis" />
     <ul className="apps">
       {APPS.map((app) => {
         const content = (
@@ -30,8 +31,5 @@ export const AppsPage = () => (
         );
       })}
     </ul>
-    <p className="muted">
-      Besoin de l'ancienne interface ? <a href="/">Elle est toujours là</a>.
-    </p>
   </main>
 );

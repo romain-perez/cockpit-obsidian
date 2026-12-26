@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import type { PublicConfig } from "../../shared/types.ts";
 import { openNote, useApi } from "../api.ts";
-import { Icon } from "../components/Icon.tsx";
 import { Search } from "../components/Search.tsx";
 import { ConfigContext } from "../config.tsx";
 import { AgendaPage } from "./agenda/AgendaPage.tsx";
@@ -16,8 +15,9 @@ import { SchoolPage } from "./school/SchoolPage.tsx";
 import { ServersPage } from "./servers/ServersPage.tsx";
 import { ServersProvider } from "./servers/useServers.tsx";
 import { TasksPage } from "./tasks/TasksPage.tsx";
-import { useRoute, type Page, type Route } from "./routes.ts";
+import type { Page, Route } from "./routes.ts";
 import { UndoProvider } from "./undo.tsx";
+import { useRoute } from "./useRoute.ts";
 
 const NAVIGATION: { page: Page; label: string; href: string }[] = [
   { page: "home", label: "Accueil", href: "#" },
@@ -114,7 +114,7 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
         ) : page === "servers" ? (
           <ServersPage />
         ) : page === "apps" ? (
-          <AppsPage />
+          <AppsPage onSearch={() => setSearching(true)} />
         ) : page === "jarvis" ? (
           <JarvisPage />
         ) : (
@@ -127,11 +127,6 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
             {item.label}
           </a>
         ))}
-        {page !== "home" && page !== "organize" && (
-          <button className="nav-search" onClick={() => setSearching(true)}>
-            <Icon name="search" size={18} /> Chercher
-          </button>
-        )}
       </nav>
       {searching && <Search onClose={() => setSearching(false)} {...(jarvis.enabled ? { onAsk } : {})} />}
     </>

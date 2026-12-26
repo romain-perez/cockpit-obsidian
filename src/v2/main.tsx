@@ -1,4 +1,4 @@
-// Entry of the v2 interface (/v2): tiles, "Monarque" theme. The current interface (/) does not change.
+// Entry of the web interface: tiles, "Monarque" theme. The former one (src/App.tsx) only lives in the Obsidian plugin.
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource/kanit/400.css";
