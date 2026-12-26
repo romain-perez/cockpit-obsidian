@@ -3027,6 +3027,17 @@ button.more {
   }
 }
 
+/* ---------------------------------------------------------------- opened by a phone widget (embedded.ts) */
+/* The buttons of Scriptable end 106 px from the top of the screen, whatever the safe area says */
+@media (max-width: 719px) {
+  .embedded .shell,
+  .embedded .gate,
+  .embedded .search-backdrop,
+  .embedded .voice-screen {
+    padding-top: 122px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
