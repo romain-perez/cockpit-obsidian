@@ -1,6 +1,16 @@
 // Finances: the month (from one salary to the next), the year, what to pay, debts, savings and the monthly review.
 import { useEffect, useState, type ReactNode } from "react";
-import { chf, incomeOf, livingOf, monthAt, plannedSpending, total, type FinanceItem, type FinanceMonth } from "../../../shared/finances.ts";
+import {
+  chf,
+  incomeOf,
+  livingOf,
+  monthAt,
+  plannedSpending,
+  total,
+  type FinanceItem,
+  type FinanceMonth,
+  splitLabel,
+} from "../../../shared/finances.ts";
 import type { FinancesData } from "../../../shared/types.ts";
 import { forcedDate, post, useApi } from "../../api.ts";
 import { Icon } from "../../components/Icon.tsx";
@@ -8,7 +18,7 @@ import { daysBetween, parseDate, plural } from "../../utils.ts";
 import { AppPage, Loading } from "../AppPage.tsx";
 import { NoteLink } from "../NoteLink.tsx";
 import { Shadow } from "../Shadow.tsx";
-import { debtsOf, missingReview, PARTS, partsOf, savingsOf, splitLabel } from "./finances.ts";
+import { debtsOf, missingReview, PARTS, partsOf, savingsOf } from "./finances.ts";
 import { gapText, ReviewForm } from "./ReviewForm.tsx";
 
 const longDay = (iso: string) => parseDate(iso).toLocaleDateString("fr-CH", { day: "numeric", month: "long" });

@@ -22,6 +22,18 @@ async function act(action: string, target: string): Promise<{ message: string }>
   return { message: message ?? "C'est fait." };
 }
 
+let last: ServersData | null = null;
+/** State of the servers, or the last one known when Jarvis does not answer. */
+export async function readServers(): Promise<ServersData> {
+  if (!config().jarvis.enabled) throw new HttpError(404, "Jarvis n'est pas configuré.");
+  try {
+    return (last = buildReport(await callJarvis("/api/servers"), config().servers, Date.now() / 1000));
+  } catch (e) {
+    if (!(e instanceof HttpError)) throw e;
+    return unreachable(e.message, last);
+  }
+}
+
 export const serversModule: CockpitModule = {
   manifest: {
     id: "servers",
@@ -31,17 +43,7 @@ export const serversModule: CockpitModule = {
     description: "État des serveurs, sauvegardes, alertes et redémarrage des services.",
   },
   registerRoutes(router) {
-    let last: ServersData | null = null;
-    router.get("", async ({ res }) => {
-      if (!config().jarvis.enabled) throw new HttpError(404, "Jarvis n'est pas configuré.");
-      try {
-        last = buildReport(await callJarvis("/api/servers"), config().servers, Date.now() / 1000);
-        sendJson(res, last);
-      } catch (e) {
-        if (!(e instanceof HttpError)) throw e;
-        sendJson(res, unreachable(e.message, last));
-      }
-    });
+    router.get("", async ({ res }) => sendJson(res, await readServers()));
     router.post("/restart", async ({ res, body }) => {
       const { target } = await body();
       if (typeof target !== "string" || !config().servers.services.some((s) => s.restart === target))

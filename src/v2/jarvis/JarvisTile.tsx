@@ -1,5 +1,5 @@
 // Home tile: what Jarvis waits for, does, or said last.
-import { plainText } from "./markdown.ts";
+import { plainText } from "../../../shared/jarvis-markdown.ts";
 import { useJarvis } from "./useJarvis.tsx";
 
 export function JarvisTile() {

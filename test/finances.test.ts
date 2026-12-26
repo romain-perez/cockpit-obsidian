@@ -10,7 +10,8 @@ import { financesModule } from "../server/modules/finances/index.ts";
 import { checkReview, parsePlan, parseReviews, tickItem, writeReview } from "../server/modules/finances/plan.ts";
 import { chf, freeOf, incomeOf, livingOf, monthAt, nextItem, parseAmount, plannedSpending, spentOn } from "../shared/finances.ts";
 import type { FinancesData, FinancesSummary } from "../shared/types.ts";
-import { debtsOf, missingReview, partsOf, savingsOf, splitLabel } from "../src/v2/finances/finances.ts";
+import { splitLabel } from "../shared/finances.ts";
+import { debtsOf, missingReview, partsOf, savingsOf } from "../src/v2/finances/finances.ts";
 import { createTestVault } from "./helpers.ts";
 
 const PLAN = `# Plan

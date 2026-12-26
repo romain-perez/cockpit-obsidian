@@ -2,7 +2,8 @@
 //
 // A new device asks for access and gets a code. The code is typed or confirmed on a device already allowed, or in
 // a terminal of the server (server/devices-cli.ts). The device then keeps a secret in a cookie that its scripts can't
-// read; only the hash of this secret is stored here. Removing a device makes its secret useless at once.
+// read; only the hash of this secret is stored here. The phone widgets can't keep a cookie: they send a key that opens
+// their own data only, to read. Removing a device makes its secret useless at once.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
@@ -22,6 +23,8 @@ interface Stored {
   id: string;
   name: string;
   hash: string;
+  /** Key of the phone widgets: GET /api/widgets/… and nothing else. */
+  scope?: "widgets";
 }
 interface StoredDevice extends Stored {
   added: number;
@@ -48,8 +51,16 @@ const update = (change: (file: DevicesFile) => DevicesFile, now = Date.now()) =>
 const hashOf = (secret: string): string => createHash("sha256").update(secret).digest("hex");
 const same = (a: string, b: string): boolean => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
-/** "cockpit_device=<id>.<secret>" among the cookies of the request. */
-function credentials(req: IncomingMessage): { id: string; hash: string } | null {
+interface Credentials {
+  id: string;
+  hash: string;
+  scope?: "widgets";
+}
+
+/** "cockpit_device=<id>.<secret>" among the cookies, or "Bearer <id>.<secret>" for the widgets. */
+function credentials(req: IncomingMessage): Credentials | null {
+  const key = /^Bearer ([0-9a-f]{12})\.([\w-]{43})$/.exec(req.headers.authorization ?? "");
+  if (key) return { id: key[1], hash: hashOf(key[2]), scope: "widgets" };
   for (const part of (req.headers.cookie ?? "").split(";")) {
     const match = /^\s*cockpit_device=([0-9a-f]{12})\.([\w-]{43})\s*$/.exec(part);
     if (match) return { id: match[1], hash: hashOf(match[2]) };
@@ -58,11 +69,25 @@ function credentials(req: IncomingMessage): { id: string; hash: string } | null 
 }
 function find<T extends Stored>(list: readonly T[], req: IncomingMessage): T | null {
   const given = credentials(req);
-  return (given && list.find((d) => d.id === given.id && same(d.hash, given.hash))) || null;
+  return (given && list.find((d) => d.id === given.id && d.scope === given.scope && same(d.hash, given.hash))) || null;
 }
 
-/** Whether this request may read and write the data. */
-export const deviceAllowed = (req: IncomingMessage): boolean => !config().server.deviceAccess || find(read().devices, req) !== null;
+/** Once a day is enough, and spares the disk. */
+async function markSeen(device: StoredDevice, now: number): Promise<void> {
+  if (now - device.seen > DAY_MS)
+    await update((f) => ({ ...f, devices: f.devices.map((d) => (d.id === device.id ? { ...d, seen: now } : d)) }), now);
+}
+
+/** Whether this request may read and write the data (for the widgets: read their own). */
+export async function deviceAllowed(req: IncomingMessage, path: string, now = Date.now()): Promise<boolean> {
+  if (!config().server.deviceAccess) return true;
+  const device = find(read(now).devices, req);
+  if (!device) return false;
+  if (device.scope !== "widgets") return true;
+  if (req.method !== "GET" || !path.startsWith("/api/widgets/")) return false;
+  await markSeen(device, now);
+  return true;
+}
 
 const setCookie = (res: ServerResponse, value: string) =>
   res.setHeader("set-cookie", `${COOKIE}=${value}; Path=/; Max-Age=${COOKIE_DAYS * 86_400}; HttpOnly; Secure; SameSite=Strict`);
@@ -73,10 +98,8 @@ export async function deviceState(req: IncomingMessage, res: ServerResponse, now
   const file = read(now);
   const device = find(file.devices, req);
   if (device) {
-    setCookie(res, /cockpit_device=([^;\s]+)/.exec(req.headers.cookie!)![1]);
-    // Once a day is enough, and spares the disk
-    if (now - device.seen > DAY_MS)
-      await update((f) => ({ ...f, devices: f.devices.map((d) => (d.id === device.id ? { ...d, seen: now } : d)) }), now);
+    if (!device.scope) setCookie(res, /cockpit_device=([^;\s]+)/.exec(req.headers.cookie!)![1]);
+    await markSeen(device, now);
     return { status: "allowed" };
   }
   const request = find(file.requests, req);
@@ -92,10 +115,16 @@ const cleanName = (name: unknown): string =>
         .trim()
     : "";
 
-export async function requestAccess(req: IncomingMessage, res: ServerResponse, rawName: unknown, now = Date.now()): Promise<DeviceState> {
+export async function requestAccess(
+  req: IncomingMessage,
+  res: ServerResponse,
+  { name: rawName, scope: rawScope }: { name?: unknown; scope?: unknown },
+  now = Date.now(),
+): Promise<DeviceState> {
   if (!config().server.deviceAccess) return { status: "allowed" };
   const name = cleanName(rawName);
   if (!name) throw new HttpError(400, "Donne un nom à cet appareil.");
+  const scope = rawScope === "widgets" ? ({ scope: rawScope } as const) : {};
   const id = randomBytes(6).toString("hex");
   const secret = randomBytes(32).toString("base64url");
   let code = "";
@@ -104,8 +133,9 @@ export async function requestAccess(req: IncomingMessage, res: ServerResponse, r
     if (requests.length >= MAX_REQUESTS) throw new HttpError(429, "Trop de demandes en attente : réessaie dans quelques minutes.");
     do code = String(randomInt(1_000_000)).padStart(6, "0");
     while (requests.some((r) => r.code === code));
-    return { ...file, requests: [...requests, { id, name, hash: hashOf(secret), code, expires: now + REQUEST_MS }] };
+    return { ...file, requests: [...requests, { id, name, hash: hashOf(secret), ...scope, code, expires: now + REQUEST_MS }] };
   }, now);
+  if (scope.scope) return { status: "waiting", code, key: `${id}.${secret}` };
   setCookie(res, `${id}.${secret}`);
   return { status: "waiting", code };
 }
@@ -116,7 +146,8 @@ export async function approve(code: unknown, now = Date.now()): Promise<string> 
     const request = file.requests.find((r) => r.code === code);
     if (!request) throw new HttpError(404, "Code inconnu ou expiré : refais la demande sur l'appareil.");
     name = request.name;
-    const device = { id: request.id, name, hash: request.hash, added: now, seen: now };
+    const { id, hash, scope } = request;
+    const device = { id, name, hash, ...(scope && { scope }), added: now, seen: now };
     return { devices: [...file.devices, device], requests: file.requests.filter((r) => r !== request) };
   }, now);
   return name;
@@ -139,7 +170,14 @@ export function listDevices(req: IncomingMessage | null, now = Date.now()): { de
   const file = read(now);
   const mine = req && find(file.devices, req);
   return {
-    devices: file.devices.map(({ id, name, added, seen }) => ({ id, name, added, seen, current: id === mine?.id })),
-    requests: file.requests.map(({ id, name, code }) => ({ id, name, code })),
+    devices: file.devices.map(({ id, name, added, seen, scope }) => ({
+      id,
+      name,
+      added,
+      seen,
+      widgets: scope === "widgets",
+      current: id === mine?.id,
+    })),
+    requests: file.requests.map(({ id, name, code, scope }) => ({ id, name, code, widgets: scope === "widgets" })),
   };
 }

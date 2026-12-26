@@ -1,5 +1,5 @@
 // Home tile: the starred favorites, one click away.
-import { homeFavorites } from "./favorites.ts";
+import { homeFavorites } from "../../../shared/favorites.ts";
 import { useFavorites } from "./useFavorites.tsx";
 
 export function FavoritesTile() {

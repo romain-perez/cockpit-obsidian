@@ -14,14 +14,6 @@ export const PARTS: readonly { id: Part; name: string }[] = [
 export const partsOf = (month: FinanceMonth): { id: Part; name: string; amount: number }[] =>
   PARTS.map((p) => ({ ...p, amount: p.id === "free" ? Math.max(0, freeOf(month)) : spentOn(month, p.id) })).filter((p) => p.amount > 0);
 
-/** "Facture (en retard) (30.12)" → ["Facture", "en retard · 30.12"] */
-export function splitLabel(label: string): [string, string | null] {
-  const details: string[] = [];
-  let name = label;
-  for (let match; (match = /^(.+?)\s+\(([^()]*)\)$/.exec(name)); name = match[1]) details.unshift(match[2]);
-  return [name, details.join(" · ") || null];
-}
-
 export interface Debt {
   person: string;
   amount: number;

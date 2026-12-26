@@ -1,6 +1,6 @@
 // Red banner of the home page: something is really down.
 import { Icon } from "../../components/Icon.tsx";
-import { failures } from "./summary.ts";
+import { failures } from "../../../shared/servers-summary.ts";
 import { period } from "./time.ts";
 import { useServers } from "./useServers.tsx";
 

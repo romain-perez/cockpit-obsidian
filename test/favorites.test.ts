@@ -19,7 +19,8 @@ import {
 } from "../server/modules/favorites/note.ts";
 import { hostOf, looksLikeUrl, nameFromUrl, normalizeUrl, type Favorite } from "../shared/favorites.ts";
 import type { FavoritesData } from "../shared/types.ts";
-import { byGroup, homeFavorites, initialOf, matchFavorites, toneOf } from "../src/v2/favorites/favorites.ts";
+import { homeFavorites } from "../shared/favorites.ts";
+import { byGroup, initialOf, matchFavorites, toneOf } from "../src/v2/favorites/favorites.ts";
 import { createTestVault } from "./helpers.ts";
 
 test("favorites: addresses, only those of the web", () => {

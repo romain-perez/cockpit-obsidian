@@ -91,3 +91,11 @@ export function nextItem(month: FinanceMonth): FinanceItem | null {
   const dated = open.filter((i) => i.dueDate).sort((a, b) => a.dueDate!.localeCompare(b.dueDate!));
   return dated[0] ?? open[0] ?? null;
 }
+
+/** "Facture (en retard) (30.12)" → ["Facture", "en retard · 30.12"] */
+export function splitLabel(label: string): [string, string | null] {
+  const details: string[] = [];
+  let name = label;
+  for (let match; (match = /^(.+?)\s+\(([^()]*)\)$/.exec(name)); name = match[1]) details.unshift(match[2]);
+  return [name, details.join(" · ") || null];
+}

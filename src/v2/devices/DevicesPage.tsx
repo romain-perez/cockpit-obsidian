@@ -44,7 +44,7 @@ export function DevicesPage() {
           {data.requests.map((r) => (
             <section key={r.id} className="tile device-request" aria-label={`Demande de ${r.name}`}>
               <p>
-                <strong>{r.name}</strong> demande l'accès
+                <strong>{r.name}</strong> demande {r.widgets ? "à lire les données des widgets" : "l'accès"}
                 <small className="muted">Autorise-le seulement si son écran montre ce code.</small>
               </p>
               <p className="figure amount">
@@ -68,6 +68,7 @@ export function DevicesPage() {
                   <span>
                     {d.name}
                     <small className="muted">
+                      {d.widgets && "widgets, lecture seule, "}
                       {d.current ? "cet appareil" : `vu le ${shortDate(toIsoDate(new Date(d.seen)))}`}, ajouté le{" "}
                       {shortDate(toIsoDate(new Date(d.added)))}
                     </small>
@@ -84,6 +85,7 @@ export function DevicesPage() {
           )}
         </>
       )}
+      <WidgetScript />
       {removing && (
         <Sheet title={`Retirer ${removing.name} ?`} onClose={() => setRemoving(null)}>
           <p>{removing.current ? "C'est cet appareil : il faudra redemander l'accès." : "Il devra redemander l'accès pour revenir."}</p>
@@ -103,5 +105,37 @@ export function DevicesPage() {
         </Sheet>
       )}
     </AppPage>
+  );
+}
+
+/** Script of the phone widgets, with the address of this Cockpit written in it. */
+function WidgetScript() {
+  const [script, setScript] = useState<string | null>(null);
+  const [result, setResult] = useState<string | null>(null);
+  // Loaded beforehand: Safari only copies right after the click
+  useEffect(() => {
+    fetch("/cockpit-widget.js")
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error())))
+      .then((text) => setScript(text.replace("__COCKPIT_ADDRESS__", location.origin)))
+      .catch(() => setResult("Le script n'a pas pu être chargé."));
+  }, []);
+  const copy = () =>
+    navigator.clipboard.writeText(script!).then(
+      () => setResult("Copié : colle-le dans un nouveau script de Scriptable."),
+      () => setResult("La copie a été refusée par le navigateur."),
+    );
+  return (
+    <section className="tile">
+      <h2>Widgets iPhone</h2>
+      <p>Avec l'app gratuite Scriptable : colle ce script dedans, lance-le, puis autorise-le ici.</p>
+      <div className="buttons">
+        <button className="button" disabled={!script} onClick={copy}>
+          Copier le script
+        </button>
+      </div>
+      <p className="muted" role="status">
+        {result}
+      </p>
+    </section>
   );
 }

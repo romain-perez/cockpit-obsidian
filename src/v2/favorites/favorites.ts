@@ -23,13 +23,6 @@ export function byGroup(favorites: readonly Favorite[]): { name: string; favorit
   return names.map((name) => ({ name, favorites: favorites.filter((f) => f.group === name) }));
 }
 
-export const HOME_FAVORITES = 8;
-/** Home page: the starred ones, or the first ones as long as none is. */
-export function homeFavorites(favorites: readonly Favorite[]): Favorite[] {
-  const pinned = favorites.filter((f) => f.pinned);
-  return (pinned.length ? pinned : favorites).slice(0, HOME_FAVORITES);
-}
-
 const TONES = 7;
 /** Always the same color for a site (theme: --tone-0 to --tone-6). */
 export function toneOf(url: string): number {

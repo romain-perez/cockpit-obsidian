@@ -57,3 +57,10 @@ export function nameFromUrl(url: string): string {
   const name = parts.at(-2)!;
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
+
+export const HOME_FAVORITES = 8;
+/** Home page: the starred ones, or the first ones as long as none is. */
+export function homeFavorites(favorites: readonly Favorite[]): Favorite[] {
+  const pinned = favorites.filter((f) => f.pinned);
+  return (pinned.length ? pinned : favorites).slice(0, HOME_FAVORITES);
+}

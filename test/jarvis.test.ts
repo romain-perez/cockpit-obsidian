@@ -11,7 +11,7 @@ import { ModuleRegistry } from "../server/core/registry.ts";
 import { jarvisModule } from "../server/modules/jarvis/index.ts";
 import { buildJarvisState } from "../server/modules/jarvis/state.ts";
 import type { AgendaEvent, JarvisState } from "../shared/types.ts";
-import { parseInline, parseMarkdown, plainText } from "../src/v2/jarvis/markdown.ts";
+import { parseInline, parseMarkdown, plainText } from "../shared/jarvis-markdown.ts";
 import { spokenSentences } from "../src/v2/jarvis/speech.ts";
 import { createTestVault } from "./helpers.ts";
 

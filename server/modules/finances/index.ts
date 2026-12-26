@@ -20,7 +20,7 @@ const read = (file: string | null): string | null => {
   return path && existsSync(path) ? readFileSync(path, "utf8") : null;
 };
 
-function buildFinances(day: string): FinancesData {
+export function buildFinances(day: string): FinancesData {
   const { planFile, reviewFile } = config().finances;
   const plan = read(planFile);
   const reviews = read(reviewFile);
@@ -35,7 +35,7 @@ function buildFinances(day: string): FinancesData {
   return { today: day, months, reviews: reviews ? parseReviews(reviews) : [], canReview: reviews !== null, planFile, reviewFile, problem };
 }
 
-function buildSummary(day: string): FinancesSummary {
+export function buildSummary(day: string): FinancesSummary {
   const { months, problem } = buildFinances(day);
   const month = monthAt(months, day);
   if (!month) return { problem, month: null };
