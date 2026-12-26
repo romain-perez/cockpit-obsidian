@@ -3082,6 +3082,15 @@ button.more {
     box-sizing: border-box;
     transform: translateX(100vw); /* until it is placed */
   }
+  .neighbour .composer-row {
+    position: relative; /* shown at its end, where it belongs: sticky would count the margin of the page twice */
+    bottom: auto;
+  }
+  /* The page that leaves on the right must not widen the screen. "clip" on the body: as a scrolling box, it would
+     move the sticky field of Jarvis */
+  .swiping {
+    overflow-x: hidden;
+  }
   .swiping body {
     overflow-x: clip;
   }

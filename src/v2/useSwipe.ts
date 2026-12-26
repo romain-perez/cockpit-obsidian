@@ -44,6 +44,8 @@ export function useSwipe(page: Page): {
 
   const place = (dx: number, width: number, animated: boolean) => {
     shift.current = dx;
+    // Jarvis opens on the last message; again at each move, as its content settles while it comes
+    if (beside.current?.classList.contains("page-jarvis")) beside.current.scrollTop = beside.current.scrollHeight;
     const transition = animated ? `transform ${SETTLE_MS}ms cubic-bezier(0.22, 0.9, 0.3, 1)` : "none";
     for (const [element, from] of [
       [current.current, 0],
