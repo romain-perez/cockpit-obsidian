@@ -18,6 +18,10 @@ const RED = {
 const REFRESH_MINUTES = 15;
 const STALE_MINUTES = 60;
 const KEY_NAME = "cockpit-widget-key";
+// iOS only opens a web app of the home screen through Shortcuts: this one gets the page as its input and opens
+// webapp://<address of the Cockpit>/#<page>. Chosen in the menu of the script; otherwise, the default browser.
+const SHORTCUT = "Ouvrir Cockpit";
+const SHORTCUT_NAME = "cockpit-widget-shortcut";
 
 // ---------------------------------------------------------------- access and data
 
@@ -199,7 +203,9 @@ function base({ at }, now, { page, flames, until }) {
   widget.setPadding(14, 18, 13, 18);
   if (flames) widget.backgroundImage = flameBackground(flames);
   else widget.backgroundColor = new Color(RED.tile);
-  widget.url = `${SERVER}/#${page}`;
+  widget.url = Keychain.contains(SHORTCUT_NAME)
+    ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${page}`
+    : `${SERVER}/#${page}`;
 
   let age = "";
   if (at && now.getTime() - at > STALE_MINUTES * 60000) {
@@ -525,14 +531,20 @@ async function build(asked) {
   return loaded.data ? draw(loaded, new Date()) : messageWidget(name, loaded.problem, new Date());
 }
 
-/** In the app: which widget to look at. */
+/** In the app: which widget to look at, and what a tap on a widget opens. */
 async function choose() {
   const alert = new Alert();
   alert.title = "Voir quel widget ?";
   const names = Object.keys(NAMES);
   names.forEach((name) => alert.addAction(name));
+  const shortcut = Keychain.contains(SHORTCUT_NAME);
+  alert.addAction(shortcut ? "Ouvrir plutôt dans le navigateur" : `Ouvrir avec le raccourci « ${SHORTCUT} »`);
   alert.addCancelAction("Fermer");
-  return names[await alert.presentSheet()];
+  const choice = await alert.presentSheet();
+  if (choice !== names.length) return names[choice];
+  if (shortcut) Keychain.remove(SHORTCUT_NAME);
+  else Keychain.set(SHORTCUT_NAME, "yes");
+  return choose();
 }
 
 if (config.runsInWidget) Script.setWidget(await build(String(args.widgetParameter ?? "")));

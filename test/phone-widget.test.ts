@@ -16,11 +16,12 @@ interface Options {
   files?: Map<string, string>;
   now?: Date;
   parameter?: string;
+  shortcut?: boolean;
 }
 /** Runs the script as a widget; returns the texts drawn, the files kept and the widget. */
 async function draw(
   answer: unknown,
-  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple" }: Options = {},
+  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple", shortcut = false }: Options = {},
 ) {
   const texts: string[] = [];
   let shown: any = null;
@@ -59,7 +60,7 @@ async function draw(
     config: { runsInWidget: true },
     args: { widgetParameter: parameter },
     Script: { setWidget: (w: unknown) => (shown = w), complete() {} },
-    Keychain: { contains: () => true, get: () => "key" },
+    Keychain: { contains: (name: string) => name === "cockpit-widget-key" || shortcut, get: () => "key" },
     FileManager: {
       local: () => ({
         joinPath: (a: string, b: string) => `${a}/${b}`,
@@ -116,6 +117,8 @@ test("phone widget: next event, the two after it, nothing that is over", async (
   assert.equal(texts.length, 7);
   assert.equal(calls[0].headers.authorization, "Bearer key");
   assert.ok(widget.url.endsWith("/#agenda"));
+  const { widget: other } = await draw(EVENTS, { shortcut: true });
+  assert.equal(other.url, "shortcuts://run-shortcut?name=Ouvrir%20Cockpit&input=text&text=agenda");
   assert.equal(widget.refreshAfterDate.getTime() - NOW.getTime(), 15 * 60_000);
 });
 
