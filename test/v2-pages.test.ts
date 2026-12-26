@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseJournalNote } from "../server/vault/journal.ts";
 import type { CodeFolder, GitStatus, Project, SchoolModule } from "../shared/types.ts";
-import { folderState, needsAttention, withMostActiveFirst } from "../src/v2/projects/projects.ts";
-import { followedSubjects, grade, groupModules, schoolTab, semesterName, sequenceLabel, shortSemester } from "../src/v2/school/school.ts";
+import { folderState, needsAttention, withMostActiveFirst } from "../src/projects/projects.ts";
+import { followedSubjects, grade, groupModules, schoolTab, semesterName, sequenceLabel, shortSemester } from "../src/school/school.ts";
 import { createTestVault } from "./helpers.ts";
 
 const link = (note: string) => `obsidian://open?vault=v&file=${encodeURIComponent(note)}`;

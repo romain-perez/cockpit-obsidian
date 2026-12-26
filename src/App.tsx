@@ -1,244 +1,187 @@
-// Cockpit: dashboard of the whole vault, in spaces Aujourd'hui · École · Projets · Perso.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import type { ActivityData, PersonalData, ProjectsData, PublicConfig, SchoolData, TodayData } from "../shared/types.ts";
+// The interface: a home page made of tiles, and one page per app.
+import { useEffect, useState, type CSSProperties } from "react";
+import { hostOf } from "../shared/favorites.ts";
+import type { PublicConfig } from "../shared/types.ts";
 import { openNote, useApi } from "./api.ts";
-import { host } from "./host.ts";
-import { projectCard, schoolCards, todayCards } from "./cards.ts";
-import { ConfigContext, useConfig } from "./config.tsx";
-import { readRoute, writeRoute, type Route, type Space } from "./routes.ts";
-import { ActivityView, JournalView } from "./components/Activity.tsx";
-import { CalendarView } from "./components/Calendar.tsx";
-import { DriveView } from "./components/Drive.tsx";
-import { Carousel, DayStrip, TopBar } from "./components/Home.tsx";
-import { PersonalFoldersView, RecentNotesView } from "./components/Personal.tsx";
-import { OtherFoldersView, ProjectsView } from "./components/Projects.tsx";
 import { Search } from "./components/Search.tsx";
-import { Dock, SPACES, SpaceSelector, type DockItem } from "./components/Spaces.tsx";
-import { StatsView } from "./components/Stats.tsx";
-import { ModulesView, RefcardsView, TasksView, WeekView } from "./components/Views.tsx";
+import { host, listen } from "./host.ts";
+import { ConfigContext, useConfig } from "./config.tsx";
+import { AgendaPage } from "./agenda/AgendaPage.tsx";
+import { AppsPage } from "./AppsPage.tsx";
+import { DevicesPage } from "./devices/DevicesPage.tsx";
+import { FavoritesPage } from "./favorites/FavoritesPage.tsx";
+import { matchFavorites } from "./favorites/favorites.ts";
+import { FavoritesProvider, useFavorites } from "./favorites/useFavorites.tsx";
+import { FinancesPage } from "./finances/FinancesPage.tsx";
+import { HomePage } from "./home/HomePage.tsx";
+import { JarvisPage } from "./jarvis/JarvisPage.tsx";
+import { JarvisProvider, useJarvis } from "./jarvis/useJarvis.tsx";
+import { NotesPage } from "./notes/NotesPage.tsx";
+import { ProjectsPage } from "./projects/ProjectsPage.tsx";
+import { SchoolPage } from "./school/SchoolPage.tsx";
+import { ServersPage } from "./servers/ServersPage.tsx";
+import { ServersProvider } from "./servers/useServers.tsx";
+import { TasksPage } from "./tasks/TasksPage.tsx";
+import type { Page, Route } from "./routes.ts";
+import { placeOf } from "./swipe.ts";
+import { UndoProvider } from "./undo.tsx";
+import { useRoute } from "./useRoute.ts";
+import { useSwipe } from "./useSwipe.ts";
 
-const VIEW_TITLES: Record<string, string> = {
-  home: "Accueil",
-  week: "Semaine",
-  tasks: "À faire",
-  modules: "Modules",
-  stats: "Stats",
-  refcards: "Refcards",
-  drive: "Drive",
-  journal: "Journal",
-  activity: "Activité",
-  calendar: "Calendrier",
-  list: "Tous les projets",
-  others: "Autres dossiers",
-  folders: "Dossiers",
-  recent: "Récentes",
-};
+const NAVIGATION: { page: Page; label: string; href: string }[] = [
+  { page: "home", label: "Accueil", href: "#" },
+  { page: "apps", label: "Applis", href: "#apps" },
+  { page: "jarvis", label: "Jarvis", href: "#jarvis" },
+  { page: "organize", label: "Organiser", href: "#organize" },
+];
 
-function Loading({ error }: { error: string | null }) {
-  return (
-    <div className="loading">
-      {error ? (
-        <>
-          <b>Le Cockpit n'arrive pas à lire ces données</b>
-          <small>{error}</small>
-        </>
-      ) : (
-        <small>Lecture du vault…</small>
-      )}
-    </div>
-  );
-}
+/** Pages with a header of their own: on a wide screen it replaces the navigation. */
+const OWN_HEADER: ReadonlySet<Page> = new Set([
+  "agenda",
+  "tasks",
+  "school",
+  "projects",
+  "notes",
+  "servers",
+  "jarvis",
+  "favorites",
+  "finances",
+  "devices",
+]);
 
-export interface AppProps {
-  /** Replaces the carousel of "Aujourd'hui · Accueil" (Obsidian plugin: the "Hologramme" screen). */
-  todayHome?: (today: TodayData) => ReactNode;
-}
-
-/** Loads the public configuration once, then renders the Cockpit. */
-export default function App({ todayHome }: AppProps = {}) {
+export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
-  if (!config)
-    return (
-      <div className="app">
-        <Loading error={error} />
-      </div>
-    );
+  if (!config) return <p className="loading">{error ? `Le Cockpit ne répond pas : ${error}` : "Ouverture du Cockpit…"}</p>;
   return (
     <ConfigContext.Provider value={config}>
-      <Cockpit todayHome={todayHome} />
+      <ServersProvider enabled={config.servers}>
+        <UndoProvider>
+          <FavoritesProvider>
+            <Shell jarvisEnabled={config.jarvis} />
+          </FavoritesProvider>
+        </UndoProvider>
+      </ServersProvider>
     </ConfigContext.Provider>
   );
 }
 
-function Cockpit({ todayHome }: AppProps) {
-  const { drive } = useConfig();
-  const [route, setRoute] = useState<Route>(readRoute);
-  const { space, view } = route;
-  const go = (next: Route) => {
-    setRoute(next);
-    writeRoute(next);
-  };
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+function Shell({ jarvisEnabled }: { jarvisEnabled: boolean }) {
+  const route = useRoute();
+  return (
+    <JarvisProvider enabled={jarvisEnabled} onPage={route.page === "jarvis"}>
+      <Pages route={route} />
+    </JarvisProvider>
+  );
+}
+
+function Pages({ route: { page, tab, date, add } }: { route: Route }) {
+  const { desktop } = useConfig();
+  const jarvis = useJarvis();
+  const { favorites } = useFavorites();
+  /** Sites offered by the search, before the notes. */
+  const findLinks = (query: string) =>
+    matchFavorites(favorites ?? [], query)
+      .slice(0, 3)
+      .map((f) => ({ title: f.name, detail: hostOf(f.url), url: f.url }));
   const [searching, setSearching] = useState(false);
+  const { neighbour, current, beside, bubble } = useSwipe(page);
 
-  useEffect(() => host().onRouteChange(() => setRoute(readRoute())), []);
+  useEffect(() => {
+    // Opens on the last message (already drawn when the page came with a swipe)
+    if (page === "jarvis") host().root().querySelector(".messages-end")?.scrollIntoView({ block: "end" });
+    else host().scrollToTop();
+    // no "return" above: recent browsers return a promise, which React would take for a cleanup function
+  }, [page]);
 
-  // Shortcuts: "/" or Ctrl+K opens the search
+  // "/" or Ctrl+K: search
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest("input, textarea, [contenteditable]")) return;
-      if (e.key === "/" || (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey))) {
+      const typing = (e.target as HTMLElement).closest("input, textarea, select, dialog");
+      if (e.key.toLowerCase() === "k" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setSearching(true);
+      } else if (e.key === "/" && !typing) {
         e.preventDefault();
         setSearching(true);
       }
     };
-    const target = host().events();
-    target.addEventListener("keydown", onKey as EventListener);
-    return () => target.removeEventListener("keydown", onKey as EventListener);
+    return listen("keydown", onKey);
   }, []);
 
-  // Every obsidian:// link goes through the host (web: the server, as browsers often block these links; plugin: Obsidian)
+  // Notes open through the host: by the server when it is on this computer (browsers often block these links), or by Obsidian
   useEffect(() => {
+    if (!desktop && host().kind === "web") return;
     const onClick = (e: MouseEvent) => {
-      const anchor = (e.target as HTMLElement | null)?.closest?.("a[href^='obsidian://']") as HTMLAnchorElement | null;
-      if (!anchor || e.button !== 0) return;
-      if (host().kind === "web" && (e.ctrlKey || e.metaKey)) return; // the browser handles it
+      const anchor = (e.target as HTMLElement).closest?.("a[href^='obsidian://']");
+      if (!anchor || e.button !== 0 || (host().kind === "web" && (e.ctrlKey || e.metaKey))) return;
       e.preventDefault();
       openNote(anchor.getAttribute("href")!, e);
     };
-    const target = host().events();
-    target.addEventListener("click", onClick as EventListener);
-    return () => target.removeEventListener("click", onClick as EventListener);
-  }, []);
+    return listen("click", onClick);
+  }, [desktop]);
 
-  const today = useApi<TodayData>("/api/today", space === "today");
-  const school = useApi<SchoolData>("/api/school", space === "school");
-  const projects = useApi<ProjectsData>("/api/projects", space === "projects");
-  const personal = useApi<PersonalData>("/api/personal", space === "personal");
-  const activity = useApi<ActivityData>("/api/activity", view === "journal" || view === "activity");
-
-  // The school of the day is also used by "Aujourd'hui" (day strip + courses)
-  const schoolData = space === "today" ? (today.data?.school ?? null) : school.data;
-  const selectedDay = schoolData?.week.find((d) => d.date === selectedDate) ?? schoolData?.week[0];
-  const cards = useMemo(() => {
-    if (space === "today" && today.data && selectedDay) return todayCards(today.data, selectedDay);
-    if (space === "school" && school.data && selectedDay) return schoolCards(school.data, selectedDay);
-    if (space === "projects" && projects.data) return projects.data.projects.filter((p) => !p.archived).map((p) => projectCard(p));
-    return [];
-  }, [space, today.data, school.data, projects.data, selectedDay]);
-
-  const taskCount = space === "today" ? today.data?.tasks.length : school.data?.tasks.length;
-  const docks: Record<Space, DockItem[]> = {
-    today: [
-      { id: "home", icon: "home", title: "Accueil" },
-      { id: "calendar", icon: "week", title: "Calendrier" },
-      { id: "tasks", icon: "tasks", title: "À faire", badge: taskCount },
-      { id: "journal", icon: "journal", title: "Journal" },
-      { id: "activity", icon: "activity", title: "Activité" },
-    ],
-    school: [
-      { id: "home", icon: "home", title: "Accueil" },
-      { id: "week", icon: "week", title: "Semaine" },
-      { id: "tasks", icon: "tasks", title: "À faire", badge: taskCount },
-      { id: "modules", icon: "modules", title: "Modules" },
-      { id: "stats", icon: "stats", title: "Stats" },
-      { id: "refcards", icon: "refcards", title: "Refcards" },
-      ...(drive.enabled ? [{ id: "drive", icon: "drive", title: "Drive" } as DockItem] : []),
-    ],
-    projects: [
-      { id: "home", icon: "home", title: "Projets en cours" },
-      { id: "list", icon: "projects", title: "Tous les projets" },
-      { id: "others", icon: "folder", title: "Autres dossiers de code" },
-      { id: "activity", icon: "activity", title: "Activité git" },
-    ],
-    personal: [
-      { id: "folders", icon: "folder", title: "Dossiers" },
-      { id: "recent", icon: "clock", title: "Récentes" },
-    ],
+  /** From the search: the answer is read on the page of Jarvis. */
+  const onAsk = (question: string) => {
+    host().writeRoute("jarvis");
+    void jarvis.ask(question);
   };
 
-  const selectSpace = (next: Space) => go({ space: next, view: docks[next][0].id });
-  const spaceTitle = SPACES.find((s) => s.id === space)!.title;
-  const customToday = space === "today" && view === "home" && !!todayHome;
-  const showStrip = schoolData && selectedDay && view === "home" && (space === "today" || space === "school") && !customToday;
-  const current = { today, school, projects, personal }[space];
-
-  const content = () => {
-    if (!current.data) return <Loading error={current.error} />;
-    if (customToday && today.data) return todayHome!(today.data);
-    if (view === "home")
-      return cards.length ? (
-        <Carousel cards={cards} />
-      ) : (
-        <div className="loading">
-          <small>Rien à afficher ici pour l'instant.</small>
-        </div>
-      );
-    if (space === "today" && view === "calendar") return <CalendarView onChange={today.reload} />;
-    if (space === "today" && view === "tasks")
-      return (
-        <TasksView
-          tasks={today.data!.tasks}
-          hiddenTasks={today.data!.hiddenTasks}
-          onChange={today.reload}
-          emptyText="Rien à faire : ni test proche, ni projet en retard."
-        />
-      );
-    if (view === "journal" || view === "activity") {
-      if (!activity.data) return <Loading error={activity.error} />;
-      return view === "journal" ? (
-        <JournalView data={activity.data} />
-      ) : (
-        <ActivityView data={activity.data} commitsOnly={space === "projects"} />
-      );
-    }
-    if (space === "school" && school.data) {
-      const data = school.data;
-      if (view === "week") return <WeekView data={data} />;
-      if (view === "tasks")
-        return (
-          <TasksView
-            tasks={data.tasks}
-            hiddenTasks={data.hiddenTasks}
-            onChange={school.reload}
-            emptyText="Rien à faire pour l'instant. Les tests à venir, les PDF à rédiger et les modules sans séquence apparaissent ici."
-          />
-        );
-      if (view === "modules") return <ModulesView data={data} />;
-      if (view === "stats") return <StatsView data={data} />;
-      if (view === "refcards") return <RefcardsView data={data} />;
-      if (view === "drive") return <DriveView onUploaded={school.reload} />;
-    }
-    if (space === "projects" && projects.data)
-      return view === "list" ? <ProjectsView data={projects.data} /> : <OtherFoldersView data={projects.data} />;
-    if (space === "personal" && personal.data)
-      return view === "recent" ? <RecentNotesView data={personal.data} /> : <PersonalFoldersView data={personal.data} />;
-    return null;
-  };
+  const show = (page: Page) =>
+    page === "agenda" ? (
+      <AgendaPage date={date} add={add} />
+    ) : page === "tasks" ? (
+      <TasksPage />
+    ) : page === "school" ? (
+      <SchoolPage tab={tab} />
+    ) : page === "projects" ? (
+      <ProjectsPage tab={tab} />
+    ) : page === "notes" ? (
+      <NotesPage tab={tab} />
+    ) : page === "servers" ? (
+      <ServersPage />
+    ) : page === "favorites" ? (
+      <FavoritesPage />
+    ) : page === "finances" ? (
+      <FinancesPage tab={tab} />
+    ) : page === "devices" ? (
+      <DevicesPage />
+    ) : page === "apps" ? (
+      <AppsPage onSearch={() => setSearching(true)} />
+    ) : page === "jarvis" ? (
+      <JarvisPage />
+    ) : (
+      <HomePage organizing={page === "organize"} onSearch={() => setSearching(true)} />
+    );
 
   return (
-    <div className="app">
-      <TopBar breadcrumb={`${spaceTitle} · ${VIEW_TITLES[view] ?? view}`} onSearch={() => setSearching(true)} />
-      <SpaceSelector active={space} onSelect={selectSpace} />
-      {showStrip && (
-        <DayStrip
-          data={schoolData!}
-          selectedDay={selectedDay!.date}
-          onSelectDay={setSelectedDate}
-          onOpenTasks={() => go({ space, view: "tasks" })}
-          onOpenDrive={() => go({ space: "school", view: "drive" })}
-        />
-      )}
-      <main className="scene" key={`${space}/${view}`}>
-        {content()}
-      </main>
-      <Dock
-        items={docks[space]}
-        active={view}
-        onOpen={(id) => go({ space, view: id })}
-        actions={[{ id: "search", icon: "search", title: "Rechercher", hint: "/", onClick: () => setSearching(true) }]}
-      />
-      {searching && <Search onClose={() => setSearching(false)} />}
-    </div>
+    <>
+      <a
+        className="skip"
+        href="#content"
+        onClick={(e) => (e.preventDefault(), host().root().querySelector<HTMLElement>("#content")?.focus())}
+      >
+        Aller au contenu
+      </a>
+      {(neighbour ? [page, neighbour] : [page]).map((shown) => (
+        // "home" for both: the same page, arranged or not. The neighbour keeps its element once it becomes the page.
+        <div
+          key={shown === "organize" ? "home" : shown}
+          ref={shown === page ? current : beside}
+          className={`shell page-${shown}${OWN_HEADER.has(shown) ? " own-header" : ""}${shown === page ? "" : " neighbour"}`}
+          {...(shown === page ? { id: "content", tabIndex: -1 } : { inert: true })}
+        >
+          {show(shown)}
+        </div>
+      ))}
+      <nav className="navigation" aria-label="Navigation">
+        <span ref={bubble} className="bubble" style={{ "--at": placeOf(page) } as CSSProperties} />
+        {NAVIGATION.map((item) => (
+          <a key={item.page} href={item.href} aria-current={item.page === page ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+      {searching && <Search onClose={() => setSearching(false)} findLinks={findLinks} {...(jarvis.enabled ? { onAsk } : {})} />}
+    </>
   );
 }

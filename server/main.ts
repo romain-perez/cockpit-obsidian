@@ -245,4 +245,6 @@ const { schedule, google, server: settings } = config();
 refreshSchedule().then(syncGoogle);
 setInterval(() => refreshSchedule().then(syncGoogle), schedule.refreshHours * 3_600_000);
 if (google.enabled) setInterval(syncGoogle, google.pollMinutes * 60_000);
+// Started by the Obsidian plugin: stops with it (its end of the pipe closes, even after a crash)
+if (process.env.COCKPIT_EXIT_WITH_PARENT) process.stdin.on("close", () => process.exit(0)).resume();
 server.listen(settings.port, settings.host, () => console.log(`Cockpit : http://localhost:${settings.port}`));

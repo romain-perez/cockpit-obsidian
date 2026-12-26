@@ -86,7 +86,7 @@ test("no write when the content does not change", async () => {
 test("JSON files are private (0600) and can be updated in place", async () => {
   const file = join(dir, "state.json");
   await writeJsonAtomic(file, { a: 1 });
-  assert.equal(statSync(file).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(file).mode & 0o777, 0o600); // Windows has no such rights
   const result = await updateJson<{ a: number; b?: number }>(file, (current) => ({ ...current!, b: 2 }));
   assert.deepEqual(result, { a: 1, b: 2 });
   assert.deepEqual(JSON.parse(readFileSync(file, "utf8")), { a: 1, b: 2 });

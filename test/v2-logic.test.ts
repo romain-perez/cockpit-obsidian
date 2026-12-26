@@ -9,10 +9,10 @@ import { readLayout, saveLayout } from "../server/modules/home/store.ts";
 import { changeTile, completeLayout, moveTile, parseLayout, placeTile, type HomeLayout } from "../shared/home-layout.ts";
 import { parseQuickAdd } from "../shared/quick-add.ts";
 import type { AgendaEvent, CalendarDay } from "../shared/types.ts";
-import { monthDays, upcomingEvents } from "../src/v2/agenda/upcoming.ts";
-import { isEmbedded } from "../src/v2/embedded.ts";
-import { parseRoute } from "../src/v2/routes.ts";
-import { goesThrough, intentOf, neighbourOf, pagePosition, stretchAt } from "../src/v2/swipe.ts";
+import { monthDays, upcomingEvents } from "../src/agenda/upcoming.ts";
+import { isEmbedded } from "../src/embedded.ts";
+import { parseRoute } from "../src/routes.ts";
+import { goesThrough, intentOf, neighbourOf, pagePosition, stretchAt } from "../src/swipe.ts";
 import { createTestVault } from "./helpers.ts";
 
 const FRIDAY = "2026-12-25";
@@ -121,7 +121,10 @@ test("interface files: pages of a folder, main page by default, nothing outside"
   mkdirSync(join(dist, "help"), { recursive: true });
   writeFileSync(join(root, "secret.txt"), "secret");
   for (const file of ["index.html", "help/index.html", "app.js"]) writeFileSync(join(dist, file), file);
-  const resolved = (path: string) => resolveStaticFile(dist, path).slice(dist.length + 1);
+  const resolved = (path: string) =>
+    resolveStaticFile(dist, path)
+      .slice(dist.length + 1)
+      .replaceAll("\\", "/");
   assert.equal(resolved("/"), "index.html");
   assert.equal(resolved("/app.js"), "app.js");
   assert.equal(resolved("/help"), "help/index.html");

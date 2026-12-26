@@ -1,0 +1,2 @@
+# Same line ends everywhere: the notes, the tests and Prettier expect them (Windows)
+* text=auto eol=lf

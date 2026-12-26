@@ -1,0 +1,48 @@
+/* The tab itself, inside its shadow root (view.tsx). The interface (.cockpit-app) scrolls in a fixed frame: its fixed
+   elements stay in the frame, and the sizes of the screen are the sizes of the tab (scope-css.ts). */
+.cockpit-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  transform: translateZ(0);
+}
+.cockpit-app {
+  height: 100%;
+  overflow: hidden auto;
+  outline: none;
+}
+.cockpit-app .gate .path,
+.cockpit-app .gate pre {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background: var(--tile-raised);
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.cockpit-app .gate .folders {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cockpit-app .gate .folders legend {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+.cockpit-app .gate .folders label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: var(--text);
+}
+.cockpit-app .gate .folders input {
+  width: 18px;
+  min-height: 18px;
+  accent-color: var(--accent);
+}

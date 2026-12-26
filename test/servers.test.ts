@@ -13,7 +13,7 @@ import { serversModule } from "../server/modules/servers/index.ts";
 import { buildReport, unreachable } from "../server/modules/servers/report.ts";
 import type { ServersData } from "../shared/types.ts";
 import { failures, summary } from "../shared/servers-summary.ts";
-import { duration, moment, period } from "../src/v2/servers/time.ts";
+import { duration, moment, period } from "../src/servers/time.ts";
 import { createTestVault } from "./helpers.ts";
 
 const NOW = 1_800_000_000;
@@ -26,7 +26,7 @@ const settings = {
     { machine: "laptop", container: "^game$", name: "Jeu", link: "http://192.0.2.1:8090" },
   ],
 };
-const servers = buildConfig({ vault: { path: "/tmp" }, servers: settings }).config.servers;
+const servers = buildConfig({ vault: { path: tmpdir() }, servers: settings }).config.servers;
 const status = {
   checked: NOW - 60,
   network: true,
@@ -140,7 +140,7 @@ test("servers: moments and durations in French", () => {
 test("servers: configuration mistakes are explained", () => {
   const problems = (raw: object) => {
     try {
-      buildConfig({ vault: { path: "/tmp" }, ...raw });
+      buildConfig({ vault: { path: tmpdir() }, ...raw });
       return "";
     } catch (e) {
       return (e as ConfigError).message;

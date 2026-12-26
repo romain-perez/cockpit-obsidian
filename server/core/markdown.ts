@@ -42,7 +42,7 @@ export function headingTitle(text: string): string | null {
 
 /** Link that opens a note in Obsidian (path relative to the vault). */
 export function obsidianLink(relativePath: string, vaultName = config().vault.name): string {
-  return `obsidian://open?vault=${encodeURIComponent(vaultName)}&file=${encodeURIComponent(relativePath.replace(/\.md$/, ""))}`;
+  return `obsidian://open?vault=${encodeURIComponent(vaultName)}&file=${encodeURIComponent(relativePath.replaceAll("\\", "/").replace(/\.md$/, ""))}`;
 }
 
 /** Only links that open a note of the configured vault are accepted (POST /api/open-note). */

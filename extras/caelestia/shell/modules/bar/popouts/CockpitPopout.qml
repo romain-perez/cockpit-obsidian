@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
-// Popout of the Cockpit bar entry: course in progress (with progress) or next course, the following courses,
-// exam within 7 days, number of tasks.
+// Popout of the Cockpit bar entry: next appointments, first tasks, state of the servers.
 import QtQuick
 import QtQuick.Layouts
 import Caelestia.Config
@@ -12,16 +11,72 @@ ColumnLayout {
     id: root
 
     readonly property var info: CockpitData.info
-    readonly property var course: CockpitData.shown
+    readonly property var events: CockpitData.online ? (info?.events ?? []) : []
+    readonly property var tasks: CockpitData.online ? (info?.tasks?.first ?? []) : []
+    readonly property var servers: CockpitData.online ? (info?.servers ?? null) : null
+    readonly property var textFont: Tokens.font.body.builders.small.build()
 
-    function remaining(minutes: int): string {
-        const h = Math.floor(minutes / 60);
-        const m = minutes % 60;
-        return h > 0 ? `encore ${h} h ${String(m).padStart(2, "0")}` : `encore ${m} min`;
+    function capital(text: string): string {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function when(event: var): string {
+        const time = event.start && event.end ? `${event.start} – ${event.end}` : event.start || "toute la journée";
+        return `${root.capital(event.day)} · ${time}`;
     }
 
     spacing: Tokens.spacing.small
-    width: 270
+    width: 290
+
+    component Heading: StyledText {
+        font: Tokens.font.body.builders.small.scale(0.85).build()
+        color: Colours.palette.m3primary
+    }
+
+    component Detail: StyledText {
+        Layout.fillWidth: true
+        elide: Text.ElideRight
+        font: Tokens.font.body.builders.small.scale(0.9).build()
+        color: Colours.palette.m3onSurfaceVariant
+    }
+
+    component Line: RowLayout {
+        id: line
+
+        required property string title
+        property string detail: ""
+        property color dot: Colours.palette.m3primary
+
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.medium
+
+        StyledRect {
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 6
+            implicitWidth: 8
+            implicitHeight: 8
+            radius: 4
+            color: line.dot
+        }
+
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+
+            StyledText {
+                Layout.fillWidth: true
+                elide: Text.ElideRight
+                text: line.title
+                font: root.textFont
+                color: Colours.palette.m3onSurface
+            }
+
+            Detail {
+                visible: text !== ""
+                text: line.detail
+            }
+        }
+    }
 
     StyledText {
         visible: !CockpitData.online
@@ -29,143 +84,61 @@ ColumnLayout {
         color: Colours.palette.m3onSurfaceVariant
     }
 
-    StyledText {
+    Heading {
         visible: CockpitData.online
-        text: CockpitData.inProgress ? "MAINTENANT" : root.course ? "PROCHAIN COURS" : "AUCUN COURS DANS LES 14 JOURS"
-        font: Tokens.font.body.builders.small.scale(0.85).build()
-        color: Colours.palette.m3onSurfaceVariant
+        text: "Rendez-vous"
     }
 
-    StyledRect {
-        visible: CockpitData.online && !!root.course
-        Layout.fillWidth: true
-        implicitHeight: card.implicitHeight + Tokens.padding.medium * 2
-        radius: Tokens.rounding.medium
-        color: Qt.alpha(root.course?.color ?? "transparent", 0.15)
-        border.width: 1
-        border.color: Qt.alpha(root.course?.color ?? "transparent", 0.4)
+    Detail {
+        visible: CockpitData.online && root.events.length === 0
+        text: "Rien de prévu"
+    }
 
-        ColumnLayout {
-            id: card
+    Repeater {
+        model: root.events
 
-            anchors.fill: parent
-            anchors.margins: Tokens.padding.medium
-            spacing: Tokens.spacing.extraSmall
+        Line {
+            required property var modelData
 
-            StyledText {
-                text: root.course ? root.course.label : ""
-                font: Tokens.font.body.builders.medium.build()
-                color: Colours.palette.m3onSurface
-            }
-
-            StyledText {
-                Layout.fillWidth: true
-                wrapMode: Text.Wrap
-                text: root.course ? [`${CockpitData.inProgress ? "" : root.course.day + " · "}${root.course.start} – ${root.course.end}`, root.course.room, root.course.teacher].filter(s => s).join(" · ") : ""
-                font: Tokens.font.body.builders.small.build()
-                color: Colours.palette.m3onSurfaceVariant
-            }
-
-            StyledRect {
-                visible: CockpitData.inProgress
-                Layout.fillWidth: true
-                Layout.topMargin: Tokens.spacing.extraSmall
-                implicitHeight: 5
-                radius: 3
-                color: Qt.alpha(Colours.palette.m3onSurface, 0.1)
-
-                StyledRect {
-                    width: parent.width * (root.info?.now?.progress ?? 0)
-                    height: parent.height
-                    radius: 3
-                    color: root.course?.color ?? "transparent"
-                }
-            }
-
-            StyledText {
-                visible: CockpitData.inProgress
-                text: CockpitData.inProgress ? root.remaining(root.info.now.remainingMinutes) : ""
-                font: Tokens.font.body.builders.small.build()
-                color: Colours.palette.m3onSurfaceVariant
-            }
+            title: modelData.title
+            detail: [root.when(modelData), modelData.place].filter(s => s).join(" · ")
+            dot: modelData.exam ? Colours.palette.m3error : modelData.now ? Colours.palette.m3tertiary : Colours.palette.m3primary
         }
     }
 
-    StyledText {
-        visible: CockpitData.online && (root.info?.following?.length ?? 0) > 0
-        Layout.topMargin: Tokens.spacing.small
-        text: "ENSUITE"
-        font: Tokens.font.body.builders.small.scale(0.85).build()
-        color: Colours.palette.m3onSurfaceVariant
-    }
-
-    // Three columns (day and time, colour dot, course): the first one takes the width of its longest text
-    GridLayout {
-        visible: CockpitData.online && (root.info?.following?.length ?? 0) > 0
-        columns: 3
-        columnSpacing: Tokens.spacing.medium
-        rowSpacing: Tokens.spacing.extraSmall
-
-        Repeater {
-            model: CockpitData.online ? (root.info?.following ?? []) : []
-
-            StyledText {
-                required property var modelData
-
-                Layout.row: index
-                Layout.column: 0
-                required property int index
-                text: `${modelData.day === "aujourd'hui" ? "" : modelData.day.split(" ")[0] + " "}${modelData.start}`
-                font: Tokens.font.body.builders.small.build()
-                color: Colours.palette.m3onSurfaceVariant
-            }
-        }
-
-        Repeater {
-            model: CockpitData.online ? (root.info?.following ?? []) : []
-
-            StyledRect {
-                required property var modelData
-                required property int index
-
-                Layout.row: index
-                Layout.column: 1
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 8
-                implicitHeight: 8
-                radius: 4
-                color: modelData.color
-            }
-        }
-
-        Repeater {
-            model: CockpitData.online ? (root.info?.following ?? []) : []
-
-            StyledText {
-                required property var modelData
-                required property int index
-
-                Layout.row: index
-                Layout.column: 2
-                text: `${modelData.label} · ${modelData.roomShort}`
-                font: Tokens.font.body.builders.small.build()
-                color: Colours.palette.m3onSurface
-            }
-        }
-    }
-
-    StyledText {
-        visible: CockpitData.online && !!root.info?.exam
-        Layout.topMargin: Tokens.spacing.small
-        text: root.info?.exam ? `📝 ${root.info.exam.title} · ${root.info.exam.day}${root.info.exam.inDays > 0 ? ` (dans ${root.info.exam.inDays} j)` : " (aujourd'hui)"}` : ""
-        color: Colours.palette.m3error
-    }
-
-    StyledText {
+    Heading {
         visible: CockpitData.online
         Layout.topMargin: Tokens.spacing.small
-        text: `${root.info?.tasks ?? 0} tâche${(root.info?.tasks ?? 0) > 1 ? "s" : ""}`
-        font: Tokens.font.body.builders.small.scale(0.9).build()
-        color: Colours.palette.m3onSurfaceVariant
+        text: CockpitData.tasks > 0 ? `À faire · ${CockpitData.tasks}` : "À faire"
+    }
+
+    Detail {
+        visible: CockpitData.online && root.tasks.length === 0
+        text: "Rien à faire"
+    }
+
+    Repeater {
+        model: root.tasks
+
+        Line {
+            required property var modelData
+
+            title: modelData.title
+            detail: modelData.when
+            dot: modelData.urgent ? Colours.palette.m3error : Colours.palette.m3primary
+        }
+    }
+
+    Heading {
+        visible: !!root.servers
+        Layout.topMargin: Tokens.spacing.small
+        text: "Serveurs"
+    }
+
+    Line {
+        visible: !!root.servers
+        title: root.servers?.title ?? ""
+        detail: root.servers?.detail ?? ""
+        dot: root.servers?.state === "failure" ? Colours.palette.m3error : root.servers?.state === "warning" ? Colours.palette.m3tertiary : root.servers?.state === "ok" ? Colours.palette.m3primary : Colours.palette.m3outline
     }
 }

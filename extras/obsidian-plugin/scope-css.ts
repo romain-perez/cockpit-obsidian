@@ -64,7 +64,7 @@ function blocks(css: string): { prelude: string; body: string }[] {
   return result;
 }
 
-const screenUnits = (text: string) => text.replace(/(\d*\.?\d+)v([wh])\b/g, "$1cq$2");
+const screenUnits = (text: string) => text.replace(/(\d*\.?\d+)[dls]?v([wh])\b/g, "$1cq$2");
 
 /** Scopes a whole stylesheet. */
 export function scopeCss(css: string, scope: string): string {
@@ -87,27 +87,4 @@ export function scopeCss(css: string, scope: string): string {
     }
   }
   return out.join("\n");
-}
-
-/** Colors written as literals in the web stylesheet, and their "Hologramme" counterparts (warm and teal → night blue and cyan). */
-export const HOLOGRAM_COLORS: Record<string, string> = {
-  "rgba(242, 181, 140": "rgba(95, 212, 255", // peach accent
-  "rgba(196, 120, 70": "rgba(40, 90, 150", // warm glow
-  "rgba(64, 160, 150": "rgba(40, 140, 200", // teal glow
-  "rgba(18, 41, 44": "rgba(10, 22, 36", // glass
-  "rgba(14, 30, 33": "rgba(8, 18, 30",
-  "rgba(8, 18, 20": "rgba(5, 12, 22",
-  "rgba(5, 12, 14": "rgba(2, 6, 12",
-  "#f2b58c": "#5fd4ff",
-  "#2a1a10": "#031018",
-  "#12292c": "#0b1a2b",
-  "#0b1a1d": "#05080e",
-  "#2b2018": "#06101b",
-};
-
-/** Replaces literal colors (case-insensitive for hex). */
-export function recolor(css: string, colors: Record<string, string>): string {
-  let result = css;
-  for (const [from, to] of Object.entries(colors)) result = result.replace(new RegExp(from.replace(/[()]/g, "\\$&"), "gi"), to);
-  return result;
 }

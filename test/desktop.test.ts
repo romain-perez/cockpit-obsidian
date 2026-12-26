@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { pickHyprlandInstance, type HyprlandInstance } from "../server/desktop.ts";
+import { opener, pickHyprlandInstance, type HyprlandInstance } from "../server/desktop.ts";
 
 const instance = (signature: string, started: number, alive = true): HyprlandInstance => ({ signature, alive, started });
 
@@ -19,4 +19,10 @@ test("Hyprland : instance héritée arrêtée → la plus récente encore en vie
 test("Hyprland : aucune instance en vie → rien", () => {
   assert.equal(pickHyprlandInstance("a", [instance("a", 1, false)]), null);
   assert.equal(pickHyprlandInstance(undefined, []), null);
+});
+
+test("the program that opens an address depends on the system", () => {
+  assert.equal(opener("win32"), "explorer.exe");
+  assert.equal(opener("darwin"), "open");
+  assert.equal(opener("linux"), "xdg-open");
 });

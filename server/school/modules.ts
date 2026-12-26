@@ -1,6 +1,6 @@
 // School modules of the vault: module note (-Mxxx.md), sequences, exams, refcard. Read only.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
 import { config } from "../config.ts";
 import { updateFile } from "../core/safe-write.ts";
 import { parseFrenchDate } from "../core/dates.ts";
@@ -39,7 +39,7 @@ export function readModules(): ModuleRecord[] {
   const link = (absolute: string) => obsidianLink(relative(vault.path, absolute));
   const modules: ModuleRecord[] = [];
   for (const yearFolder of subfolders(join(vault.path, vault.schoolFolder)).filter((p) => school.yearFolderPattern.test(p))) {
-    const year = yearFolder.split("/").at(-1)!;
+    const year = basename(yearFolder);
     const candidates = subfolders(yearFolder).flatMap((p) =>
       p.endsWith(school.finishedFolderName) ? subfolders(p).map((q) => ({ folder: q, finished: true })) : [{ folder: p, finished: false }],
     );

@@ -16,9 +16,9 @@ Singleton {
     property var info: null
     property bool online: false
 
-    // Course shown in the bar: the one in progress, else the next one
-    readonly property var shown: info ? (info.now ?? info.next) : null
-    readonly property bool inProgress: !!info?.now
+    readonly property var event: online ? (info?.events?.[0] ?? null) : null // next one, or the one going on
+    readonly property int tasks: online ? (info?.tasks?.total ?? 0) : 0
+    readonly property string servers: online ? (info?.servers?.state ?? "") : "" // "": not followed
 
     function refresh(): void {
         const request = new XMLHttpRequest();

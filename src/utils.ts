@@ -1,7 +1,6 @@
 // Interface helpers: French dates.
 
 const WEEKDAYS = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
-const SHORT_WEEKDAYS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
 export const MONTHS = [
   "janvier",
   "février",
@@ -29,7 +28,6 @@ export const toIsoDate = (date: Date) =>
 
 export const daysBetween = (from: string, to: string): number =>
   Math.round((parseDate(to).getTime() - parseDate(from).getTime()) / 86_400_000);
-export const shortWeekday = (isoDate: string) => SHORT_WEEKDAYS[parseDate(isoDate).getDay()];
 export const weekdayName = (date: Date) => WEEKDAYS[date.getDay()];
 export const dayOfMonth = (isoDate: string) => parseDate(isoDate).getDate();
 

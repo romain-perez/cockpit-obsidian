@@ -1,31 +1,52 @@
 # Plugin Obsidian « Cockpit »
 
-**Tout le Cockpit dans un onglet Obsidian**, en style « Hologramme » (cyan sur bleu nuit, lignes fines, coins carrés) : les mêmes espaces (Aujourd'hui, École, Projets, Perso), les mêmes vues (calendrier avec ajout et modification, À faire avec « Fait » et « Cocher », journal, activité, semaine, modules, stats, refcards, Drive, projets, dossiers, notes récentes) et la recherche (`/` ou Ctrl+K quand l'onglet est actif).
+**Tout le Cockpit dans un onglet Obsidian** : la même interface que la version web, avec ses tuiles et ses applis. Un clic sur une note l'ouvre dans un nouvel onglet (avec Ctrl, à côté), et Ctrl + survol en montre l'aperçu. `Ctrl+K` ouvre la recherche du Cockpit quand son onglet est actif. Les liens web s'ouvrent dans le navigateur.
 
-L'accueil d'« Aujourd'hui » est un écran propre au plugin : cours en cours avec l'anneau de progression, cours suivant, semaine et examens, À faire, note CFC provisoire.
+Sur ordinateur uniquement.
 
-Dans Obsidian, un clic sur une note l'ouvre dans un nouvel onglet (avec Ctrl, à côté) et Ctrl + survol en montre l'aperçu. Les liens web (Drive, connexion Google) s'ouvrent dans le navigateur.
+## Ce qu'il faut sur l'ordinateur
 
-Le plugin **affiche** l'interface : les données et les actions passent par le serveur du Cockpit (`npm start` ou le service `cockpit`), qui garde la synchro Google, l'état git des projets, le Drive et les écritures sûres dans le vault. Il fonctionne sur ordinateur uniquement.
+Le plugin **affiche** le Cockpit ; c'est le **serveur du projet** qui lit les notes. Il faut donc, sur chaque ordinateur :
+
+1. le projet, cloné n'importe où dans le dossier personnel (`npm install` et `npm run build` ne sont pas nécessaires pour le serveur) ;
+2. Node.js 24 ou plus récent.
+
+À l'ouverture de l'onglet, le plugin :
+
+1. utilise le serveur s'il tourne déjà (service `cockpit`, `npm start`) ;
+2. sinon, cherche le projet sur l'ordinateur : le lien d'installation du plugin, puis le dossier personnel, et sous Windows les disques C, D et E ;
+3. propose de le démarrer la première fois, puis le fait tout seul. Le serveur s'arrête avec Obsidian ;
+4. s'il manque quelque chose (projet, Node.js, mise à jour), dit quoi et comment faire.
+
+Sans `cockpit.config.json`, le serveur utilise le coffre ouvert et les valeurs par défaut, et l'écran de premier démarrage demande quels **dossiers ne jamais lire**. Le dossier du projet, ces exclusions et l'accord de démarrage restent sur l'ordinateur : ils ne sont pas synchronisés avec le coffre.
+
+Le plugin ne démarre rien si l'adresse du serveur est celle d'un autre ordinateur.
 
 ## Installation
 
 ```bash
-npm run build                       # compile l'interface web et le plugin (extras/obsidian-plugin/dist/)
-ln -s "$PWD/extras/obsidian-plugin/dist" ~/vault/.obsidian/plugins/cockpit   # adapter le chemin du coffre
+npm install
+npm run build:plugin    # crée extras/obsidian-plugin/dist/
 ```
 
-Puis dans Obsidian : **Réglages → Plugins communautaires → recharger la liste → activer « Cockpit »**. Avec un lien, chaque `npm run build` met le plugin à jour : désactiver puis réactiver le plugin (ou redémarrer Obsidian) pour charger la nouvelle version.
+Puis, au choix :
 
-## Utilisation
+- un **lien** : `ln -s "$PWD/extras/obsidian-plugin/dist" ~/vault/.obsidian/plugins/cockpit` (adapter le chemin du coffre) ; chaque compilation met le plugin à jour ;
+- une **copie** de `main.js`, `styles.css` et `manifest.json` dans `<coffre>/.obsidian/plugins/cockpit/`.
 
-- Icône de jauge dans la barre de gauche, ou commande **« Cockpit : Ouvrir le Cockpit »** (un raccourci peut lui être donné dans Réglages → Raccourcis).
-- L'onglet retient la vue ouverte (même vue après un redémarrage d'Obsidian).
-- Réglages du plugin : **adresse du serveur** (par défaut `http://127.0.0.1:4321`) et **ouverture au démarrage**.
+Dans Obsidian : **Réglages → Plugins communautaires → recharger la liste → activer « Cockpit »**. Après une mise à jour, désactiver puis réactiver le plugin, ou redémarrer Obsidian.
+
+## Réglages
+
+- **Adresse du serveur** : `http://127.0.0.1:4321` par défaut.
+- **Dossier du projet** et **Démarrer le serveur tout seul** : propres à cet ordinateur.
+- **Ouvrir au démarrage** d'Obsidian.
+
+Commandes : « Ouvrir le Cockpit » et « Se reconnecter au serveur ».
 
 ## Comment c'est fait
 
-- L'interface est **celle de la version web** (`src/App.tsx` et ses composants) : toute amélioration du Cockpit arrive dans les deux.
-- Ce qui dépend de l'endroit passe par un **hôte** (`src/host.ts`) : appels au serveur, ouverture des notes, navigation, raccourcis. Le navigateur garde son comportement ; le plugin fournit le sien (`src/view.tsx` : `requestUrl` d'Obsidian, `openLinkText`, vue mémorisée par l'onglet, raccourcis seulement dans l'onglet).
-- **Styles** : à la compilation, `scope-css.ts` limite la feuille de style web à l'onglet (`.cockpit-app`), transforme les tailles d'écran en tailles d'onglet (`vw`/`vh` → `cqw`/`cqh`, `@media` de largeur → `@container`) et remplace ses couleurs fixes ; `src/hologram.css` redéfinit ses couleurs et polices et retouche les composants ; `src/styles.css` est le style de l'accueil (`src/TodayHud.tsx`). Polices incluses (fonctionne hors ligne).
-- `src/logic.ts` et `scope-css.ts` sont testés par `test/obsidian-plugin.test.ts`. `npm run build:plugin` compile seulement le plugin ; `npm run check` vérifie aussi ses types.
+- L'interface est celle de `src/`. Ce qui dépend de l'endroit passe par un **hôte** (`src/host.ts`) ; le plugin fournit le sien (`src/view.tsx`).
+- Elle vit dans un **shadow root** : les styles d'Obsidian et de son thème ne l'atteignent pas. À la compilation, `scope-css.ts` transforme les tailles d'écran en tailles d'onglet.
+- `src/project.ts` cherche le projet et Node, `src/server.ts` se connecte et démarre le serveur, `src/Connection.tsx` affiche l'état.
+- Tests : `test/obsidian-plugin.test.ts`, `test/plugin-server.test.ts` (vrai démarrage, aussi exécuté sous Windows).
