@@ -7,8 +7,15 @@ import { host } from "../host.ts";
 
 const AREA_NAMES: Record<VaultArea, string> = { school: "École", assistant: "Assistant", personal: "Perso", other: "Vault" };
 
-/** `onAsk` (v2): what is typed can also be sent to Jarvis, the last line of the list. */
-export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (question: string) => void }) {
+interface Props {
+  onClose: () => void;
+  /** New interface: what is typed can also be sent to Jarvis, the last line of the list. */
+  onAsk?: (question: string) => void;
+  /** New interface: web links matching what is typed, before the notes. */
+  findLinks?: (query: string) => { title: string; detail: string; url: string }[];
+}
+
+export function Search({ onClose, onAsk, findLinks }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResult[]>([]);
   const [selected, setSelected] = useState(0);
@@ -36,6 +43,12 @@ export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (quest
     return () => clearTimeout(timer);
   }, [query]);
 
+  const links = query.trim().length >= 2 ? (findLinks?.(query) ?? []) : [];
+  const lines = links.length + results.length;
+  const openLink = (url: string) => {
+    window.open(url, "_blank", "noopener,noreferrer");
+    onClose();
+  };
   const askable = !!onAsk && query.trim().length >= 2;
   const ask = () => {
     onAsk?.(query.trim());
@@ -49,13 +62,14 @@ export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (quest
     if (e.key === "Escape") onClose();
     else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setSelected((i) => Math.min(i + 1, results.length - (askable ? 0 : 1)));
+      setSelected((i) => Math.min(i + 1, lines - (askable ? 0 : 1)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setSelected((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
-      if (askable && (e.ctrlKey || e.metaKey || !results[selected])) ask();
-      else if (results[selected]) open(results[selected]);
+      if (askable && (e.ctrlKey || e.metaKey || selected >= lines)) ask();
+      else if (selected < links.length) openLink(links[selected].url);
+      else if (results[selected - links.length]) open(results[selected - links.length]);
     }
   };
 
@@ -75,10 +89,29 @@ export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (quest
           />
           <kbd>Échap</kbd>
         </label>
-        {query.trim().length >= 2 && results.length === 0 && <p className="muted empty">Aucun résultat pour « {query} ».</p>}
+        {query.trim().length >= 2 && lines === 0 && <p className="muted empty">Aucun résultat pour « {query} ».</p>}
         <ul className="results" ref={list}>
+          {links.map((link, i) => (
+            <li
+              key={link.url}
+              className={i === selected ? "on" : ""}
+              onMouseEnter={() => setSelected(i)}
+              onClick={() => openLink(link.url)}
+            >
+              <div className="title">
+                <b>{link.title}</b>
+                <span className="pill">Favori</span>
+              </div>
+              <small className="mono path">{link.detail}</small>
+            </li>
+          ))}
           {results.map((r, i) => (
-            <li key={r.path} className={i === selected ? "on" : ""} onMouseEnter={() => setSelected(i)} onClick={() => open(r)}>
+            <li
+              key={r.path}
+              className={i + links.length === selected ? "on" : ""}
+              onMouseEnter={() => setSelected(i + links.length)}
+              onClick={() => open(r)}
+            >
               <div className="title">
                 <b>{r.title}</b>
                 <span className="pill">{AREA_NAMES[r.area]}</span>
@@ -94,7 +127,7 @@ export function Search({ onClose, onAsk }: { onClose: () => void; onAsk?: (quest
             </li>
           ))}
           {askable && (
-            <li className={`ask${selected >= results.length ? " on" : ""}`} onMouseEnter={() => setSelected(results.length)} onClick={ask}>
+            <li className={`ask${selected >= lines ? " on" : ""}`} onMouseEnter={() => setSelected(lines)} onClick={ask}>
               <div className="title">
                 <b>Demander à Jarvis : « {query.trim()} »</b>
                 <span className="pill">Ctrl Entrée</span>

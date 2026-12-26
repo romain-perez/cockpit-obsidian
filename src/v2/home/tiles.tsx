@@ -4,6 +4,7 @@ import type { HomeLayout } from "../../../shared/home-layout.ts";
 import type { SchoolData, TodayData } from "../../../shared/types.ts";
 import { dayName, hour } from "../format.ts";
 import { parseDate } from "../../utils.ts";
+import { FavoritesTile } from "../favorites/FavoritesTile.tsx";
 import { JarvisTile } from "../jarvis/JarvisTile.tsx";
 import { ServersTile } from "../servers/ServersTile.tsx";
 import { useTaskCheck } from "../tasks/useTaskCheck.ts";
@@ -135,7 +136,7 @@ export const TILES: readonly TileDefinition[] = [
   { id: "tasks", name: "À faire", color: "text", href: "#tasks", size: "wide", content: TasksTile },
   { id: "projects", name: "Projets", color: "pink", href: "#projects", size: "small", content: ProjectsTile },
   { id: "finances", name: "Finances", color: "accent", size: "small", content: soon("Reste du mois, quand le module existera") },
-  { id: "favorites", name: "Favoris", color: "blue", size: "wide", content: soon("Tes liens internet, à une prochaine étape") },
+  { id: "favorites", name: "Favoris", color: "blue", href: "#favorites", size: "wide", content: FavoritesTile },
   {
     id: "jarvis",
     name: "Jarvis",

@@ -18,6 +18,6 @@ export const APPS: readonly AppEntry[] = [
   { id: "notes", name: "Notes", icon: "journal", description: "Journal, notes récentes, dossiers perso", href: "#notes" },
   { id: "servers", name: "Serveurs", icon: "activity", description: "État, sauvegardes, alertes, redémarrages", href: "#servers" },
   { id: "jarvis", name: "Jarvis", icon: "personal", description: "Conversation et voix", href: "#jarvis" },
-  { id: "favorites", name: "Favoris", icon: "external", description: "Liens internet", href: null },
+  { id: "favorites", name: "Favoris", icon: "star", description: "Tes sites, par groupe", href: "#favorites" },
   { id: "finances", name: "Finances", icon: "stats", description: "Budget et reste du mois", href: null },
 ];

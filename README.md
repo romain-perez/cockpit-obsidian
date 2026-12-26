@@ -4,9 +4,9 @@ Tableau de bord local pour un coffre **Obsidian** : cours et examens, projets de
 Le vault reste la source de vérité (fichiers Markdown). Le Cockpit les lit et les affiche dans une page web locale.
 
 - **Accueil en tuiles** à organiser (une disposition pour le téléphone, une pour le PC), thème « Monarque ».
-- **Applis** : Agenda, À faire, École, Projets, Notes, et avec l'assistant Jarvis (facultatif) Serveurs et conversation.
+- **Applis** : Agenda, À faire, École, Projets, Notes, Favoris, et avec l'assistant Jarvis (facultatif) Serveurs et conversation.
 - Recherche dans tout le vault : `/` ou `Ctrl+K` (sans accents, plusieurs mots).
-- **Lecture seule** du vault, sauf la note d'agenda (rendez-vous et examens ajoutés depuis le calendrier) et la case d'un test coché depuis « À faire ».
+- **Lecture seule** du vault, sauf la note d'agenda (rendez-vous et examens ajoutés depuis le calendrier), la note des favoris et la case d'un test coché depuis « À faire ».
 - Dossiers exclus (travail, privé…) jamais lus, jamais affichés, jamais trouvés par la recherche.
 - Fonctions facultatives : synchro Google Agenda (et donc le calendrier du téléphone), partage d'un dossier par un script, intégration Hyprland.
 
@@ -74,6 +74,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 - **Notes d'examen** : une section `## 2ème année · 1er semestre` par semestre, un tableau `| Branche | Moyenne | Notes | Statut |` (`Statut` contient « définitive » quand c'est fini).
   La vue Stats en tire une **note CFC provisoire** selon l'ordonnance (modules d'école 80 % et cours interentreprises 20 % arrondis à la demi-note, maths + anglais par semestre, culture générale dispensée ou non) et la note nécessaire au TPI : réglages dans `school.cfc`.
 - **Projets** : une fiche par projet dans `vault.projectsFolder`, avec les propriétés `espace: projets`, `dossier: ~/code/mon-projet`, `prochaine-etape`, `statut`, `kb: "[[Note]]"`, `depot: https://…`.
+- **Favoris** : la note `vault.favoritesFile`, un titre `## Groupe` par groupe et une ligne `- [Nom](adresse)` par lien, avec ⭐ à la fin pour l'accueil. Tout le reste de la note est conservé.
 - **Journal** : une note `AAAA-MM-JJ.md` par jour dans `vault.journalFolder`, sections `## Sujet` avec puces `- **Demande** : …` et `- **Prochaine étape** : …`. Les encadrés `> [!type] Titre` des types listés dans `journal.calloutTypes` comptent aussi.
 - **Agenda** : créé au premier ajout (`vault.agendaFile`), un tableau éditable à la main. Un rendez-vous sur plusieurs jours a son dernier jour dans la colonne « Fin » (`AAAA-MM-JJ`, ou `AAAA-MM-JJ HH:MM` avec une heure de fin).
 
