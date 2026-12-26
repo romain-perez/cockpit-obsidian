@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { widgetEvents, widgetFinances, widgetJarvis, widgetSchool, widgetServers } from "../server/modules/widgets/index.ts";
+import { widgetEvents, widgetFinances, widgetJarvis, widgetSchool, widgetServers, widgetsModule } from "../server/modules/widgets/index.ts";
 import type { JarvisState, SchoolData, ServersData } from "../shared/types.ts";
 import { createTestVault } from "./helpers.ts";
 
@@ -17,14 +17,16 @@ interface Options {
   now?: Date;
   parameter?: string;
   shortcut?: boolean;
+  tapped?: string;
 }
 /** Runs the script as a widget; returns the texts drawn, the files kept and the widget. */
 async function draw(
   answer: unknown,
-  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple", shortcut = false }: Options = {},
+  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple", shortcut = false, tapped }: Options = {},
 ) {
   const texts: string[] = [];
   let shown: any = null;
+  let opened = "";
   const calls: any[] = [];
   const stack = (): any => ({
     addText: (text: string) => (texts.push(text), {}),
@@ -57,8 +59,10 @@ async function draw(
   const nothing = class {};
   await runInNewContext(`(async () => {${SCRIPT}\n})()`, {
     Date: FakeDate,
-    config: { runsInWidget: true },
-    args: { widgetParameter: parameter },
+    config: { runsInWidget: !tapped },
+    URLScheme: { forRunningScript: () => "scriptable:///run/Cockpit" },
+    Safari: { open: (url: string) => (opened = url) },
+    args: { widgetParameter: parameter, queryParameters: { page: tapped } },
     Script: { setWidget: (w: unknown) => (shown = w), complete() {} },
     Keychain: { contains: (name: string) => name === "cockpit-widget-key" || shortcut, get: () => "key" },
     FileManager: {
@@ -99,7 +103,7 @@ async function draw(
     Rect: nothing,
     Point: nothing,
   });
-  return { texts, files, widget: shown, calls };
+  return { texts, files, widget: shown, calls, opened };
 }
 const event = (date: string, start: string, title: string, until: string) => ({ date, start, title, until });
 const EVENTS = [
@@ -118,7 +122,7 @@ test("phone widget: next event, the two after it, nothing that is over", async (
   assert.equal(calls[0].headers.authorization, "Bearer key");
   assert.ok(widget.url.endsWith("/#agenda"));
   const { widget: other } = await draw(EVENTS, { shortcut: true });
-  assert.equal(other.url, "shortcuts://run-shortcut?name=Ouvrir%20Cockpit&input=text&text=agenda");
+  assert.equal(other.url, "scriptable:///run/Cockpit?page=agenda");
   assert.equal(widget.refreshAfterDate.getTime() - NOW.getTime(), 15 * 60_000);
 });
 
@@ -254,4 +258,26 @@ test("phone widget: what the server keeps of each page", () => {
   assert.equal(widgetSchool(school, "09:00").courses.length, 1);
   assert.equal(widgetSchool(school, "09:20").courses.length, 0); // over
   assert.deepEqual(widgetSchool(school, "09:20").exam, { title: "Test 1 · M165", date: "2031-03-20" });
+});
+
+test("phone widget: a tap tells the page to the Cockpit, then opens the app through the shortcut", async () => {
+  const { calls, opened } = await draw({ ok: true }, { tapped: "finances" });
+  assert.ok(calls[0].url.endsWith("/api/widgets/open"));
+  assert.deepEqual(JSON.parse(calls[0].body), { page: "finances" });
+  assert.equal(opened, "shortcuts://run-shortcut?name=Ouvrir%20Cockpit");
+  assert.ok((await draw({}, { tapped: "finances", offline: true })).opened); // the app opens anyway
+
+  const routes = new Map<string, (request: any) => unknown>();
+  widgetsModule.registerRoutes({ get() {}, post: (path, handler) => routes.set(path, handler) });
+  const send = async (path: string, body = {}) => {
+    let text = "";
+    const res = { writeHead() {}, setHeader() {}, end: (answer: unknown) => (text = String(answer)) };
+    await routes.get(path)!({ res, body: async () => body });
+    return JSON.parse(text);
+  };
+  assert.deepEqual(await send("/opened"), { page: null });
+  await send("/open", { page: "finances" });
+  assert.deepEqual(await send("/opened"), { page: "finances" });
+  assert.deepEqual(await send("/opened"), { page: null }); // once
+  await assert.rejects(send("/open", { page: "https://example.com" }), /Page inconnue/);
 });

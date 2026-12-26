@@ -18,8 +18,9 @@ const RED = {
 const REFRESH_MINUTES = 15;
 const STALE_MINUTES = 60;
 const KEY_NAME = "cockpit-widget-key";
-// iOS only opens a web app of the home screen through Shortcuts: this one gets the page as its input and opens
-// webapp://<address of the Cockpit>/#<page>. Chosen in the menu of the script; otherwise, the default browser.
+// iOS only opens a web app of the home screen through Shortcuts: this one opens webapp://<address of the Cockpit>.
+// It always lands on the home page, so the script first tells the Cockpit which page to go to.
+// Chosen in the menu of the script; otherwise, a tap opens the page in the default browser.
 const SHORTCUT = "Ouvrir Cockpit";
 const SHORTCUT_NAME = "cockpit-widget-shortcut";
 
@@ -204,7 +205,7 @@ function base({ at }, now, { page, flames, until }) {
   if (flames) widget.backgroundImage = flameBackground(flames);
   else widget.backgroundColor = new Color(RED.tile);
   widget.url = Keychain.contains(SHORTCUT_NAME)
-    ? `shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}&input=text&text=${page}`
+    ? `${URLScheme.forRunningScript()}?page=${page}` // see openPage()
     : `${SERVER}/#${page}`;
 
   let age = "";
@@ -547,7 +548,16 @@ async function choose() {
   return choose();
 }
 
+/** After a tap on a widget, when the shortcut is chosen. Without network the app still opens, on its home page. */
+async function openPage(page) {
+  try {
+    await call("/api/widgets/open", { page });
+  } catch {}
+  Safari.open(`shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}`);
+}
+
 if (config.runsInWidget) Script.setWidget(await build(String(args.widgetParameter ?? "")));
+else if (args.queryParameters.page) await openPage(args.queryParameters.page);
 else if (await askAccess()) {
   for (let name; (name = await choose());) await (await build(name)).presentMedium();
 }
