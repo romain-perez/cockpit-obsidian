@@ -3027,6 +3027,71 @@ button.more {
   }
 }
 
+/* ---------------------------------------------------------------- phone: glass bar, swipe between its pages (useSwipe.ts) */
+.bubble {
+  display: none;
+}
+@media (max-width: 719px) {
+  .navigation {
+    --margin: 6px;
+    inset: auto 14px max(14px, calc(env(safe-area-inset-bottom) - 10px));
+    padding: var(--margin);
+    border-radius: 999px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.7);
+    backdrop-filter: blur(18px) saturate(1.7);
+    box-shadow:
+      inset 0 0 0 1px var(--glass-edge),
+      inset 0 1px 0 var(--glass-edge),
+      0 10px 30px rgb(0 0 0 / 0.45);
+  }
+  .navigation a {
+    position: relative; /* over the bubble */
+    color: var(--text-soft);
+  }
+  .navigation a[aria-current] {
+    color: var(--text);
+  }
+  .bubble:not([hidden]) {
+    display: block;
+    position: absolute;
+    inset: var(--margin) auto var(--margin) var(--margin);
+    width: calc((100% - 2 * var(--margin)) / 4);
+    border-radius: 999px;
+    background: radial-gradient(120% 90% at 50% 0, var(--glass-shine), transparent 45%) var(--glass-drop);
+    background-blend-mode: soft-light, normal;
+    box-shadow:
+      inset 0 1px 1px var(--glass-shine),
+      inset 0 -1px 1px var(--glass-edge),
+      0 2px 10px rgb(0 0 0 / 0.25);
+    transform: translateX(calc(var(--at) * 100%)) scaleX(var(--stretch, 1));
+    transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1);
+    will-change: transform;
+  }
+  .bubble.followed {
+    transition: none;
+  }
+  .tab-page {
+    touch-action: pan-y pinch-zoom; /* sideways is ours */
+  }
+  .neighbour {
+    position: fixed;
+    z-index: 1;
+    inset: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+    transform: translateX(100vw); /* until it is placed */
+  }
+  .swiping body {
+    overflow-x: clip;
+  }
+  .swiping .shell {
+    will-change: transform;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
 /* ---------------------------------------------------------------- opened by a phone widget (embedded.ts) */
 /* The buttons of Scriptable end 106 px from the top of the screen, whatever the safe area says */
 @media (max-width: 719px) {
