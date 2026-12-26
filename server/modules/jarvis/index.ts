@@ -21,6 +21,19 @@ const AUDIO_TYPE = /^audio\/(ogg|webm|mp4|mpeg|wav)$/;
 /** Understanding a sentence takes several seconds on a small server. */
 const VOICE_TIMEOUT_MS = 90_000;
 
+let last: JarvisState | null = null;
+const show = (answer: unknown) => (last = buildJarvisState(answer, readAgenda()));
+/** State of the conversation, or the last one known when Jarvis does not answer. */
+export async function readJarvis(): Promise<JarvisState> {
+  if (!config().jarvis.enabled) throw new HttpError(404, "Jarvis n'est pas configuré.");
+  try {
+    return show(await callJarvis("/api/state"));
+  } catch (e) {
+    if (!(e instanceof HttpError)) throw e;
+    return silentJarvis(e.message, last);
+  }
+}
+
 export const jarvisModule: CockpitModule = {
   manifest: {
     id: "jarvis",
@@ -30,17 +43,7 @@ export const jarvisModule: CockpitModule = {
     description: "Conversation avec Jarvis, la même que sur ses autres interfaces.",
   },
   registerRoutes(router) {
-    let last: JarvisState | null = null;
-    const show = (answer: unknown) => (last = buildJarvisState(answer, readAgenda()));
-    router.get("", async ({ res }) => {
-      if (!config().jarvis.enabled) throw new HttpError(404, "Jarvis n'est pas configuré.");
-      try {
-        sendJson(res, show(await callJarvis("/api/state")));
-      } catch (e) {
-        if (!(e instanceof HttpError)) throw e;
-        sendJson(res, silentJarvis(e.message, last));
-      }
-    });
+    router.get("", async ({ res }) => sendJson(res, await readJarvis()));
     router.post("/ask", async ({ res, body }) => {
       const { question, spoken } = await body();
       if (typeof question !== "string" || !question.trim()) throw new HttpError(400, "Question vide.");

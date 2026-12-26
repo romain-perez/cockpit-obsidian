@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { widgetEvents } from "../server/modules/widgets/index.ts";
+import { widgetEvents, widgetFinances, widgetJarvis, widgetSchool, widgetServers } from "../server/modules/widgets/index.ts";
+import type { JarvisState, SchoolData, ServersData } from "../shared/types.ts";
 import { createTestVault } from "./helpers.ts";
 
 const SCRIPT = readFileSync(new URL("../public/cockpit-widget.js", import.meta.url), "utf8");
@@ -18,7 +19,7 @@ interface Options {
 }
 /** Runs the script as a widget; returns the texts drawn, the files kept and the widget. */
 async function draw(
-  events: unknown[],
+  answer: unknown,
   { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple" }: Options = {},
 ) {
   const texts: string[] = [];
@@ -34,6 +35,7 @@ async function draw(
     layoutVertically() {},
     addSpacer() {},
     centerAlignContent() {},
+    bottomAlignContent() {},
     setPadding() {},
   });
   class FakeDate extends Date {
@@ -77,7 +79,7 @@ async function draw(
       }
       async loadString() {
         if (offline) throw new Error("offline");
-        return JSON.stringify({ events });
+        return JSON.stringify(Array.isArray(answer) ? { events: answer } : answer);
       }
     },
     ListWidget: function () {
@@ -154,11 +156,99 @@ test("phone widget: events of the note, with the moment they are over", () => {
 });
 
 test("phone widget: with the time, the date, the next event and the one after it", async () => {
-  for (const parameter of ["", " Agenda ", "inconnu"]) {
+  for (const parameter of ["", " Agenda "]) {
     const { texts } = await draw(EVENTS, { parameter });
     const first = ["clock from 0:0", "lundi 10 mars", "10", "mars", "Dentiste", "aujourd'hui, 14 h", "puis 11 mars : Congé"];
     assert.deepEqual(texts, first);
   }
   const late = await draw(EVENTS, { parameter: "agenda", now: new Date(2031, 2, 10, 23, 55) });
   assert.equal(late.widget.refreshAfterDate.getTime(), new Date(2031, 2, 11).getTime()); // the date changes at midnight
+});
+
+test("phone widget: every tile of the home page, whatever the case and the accents of its name", async () => {
+  const show = async (parameter: string, data: unknown) => (await draw(data, { parameter })).texts;
+  const machines = [
+    { name: "Pi", value: "41 °C", percent: 48 },
+    { name: "Mac", value: "ne répond plus", percent: null },
+  ];
+  assert.deepEqual(await show("serveurs", { title: "Le Mac ne répond plus", detail: "", machines }), [
+    ...["Serveurs", "Le Mac ne répond plus", "", "Pi", "41 °C", "Mac", "ne répond plus"],
+  ]);
+  const course = (label: string, date: string, start: string, end: string) => ({
+    ...{ label, title: "Conteneurs", room: "B12", date, start, until: `${date}T${end}` },
+  });
+  const courses = [
+    course("M000", "2031-03-10", "07:55", "09:20"),
+    course("M347", "2031-03-10", "09:40", "12:00"),
+    course("Maths", "2031-03-11", "07:55", "09:20"),
+  ];
+  const off = { grade: 5.1, back: { code: "M347", date: "2031-05-12" }, exam: { title: "Test 1 · M165", date: "2031-03-20" } };
+  assert.deepEqual(await show("ECOLE", { ...off, courses }), [
+    ...["École", "aujourd'hui, 9 h 40", "M347", "B12, Conteneurs", "demain, 7 h 55 : Maths"],
+  ]);
+  assert.deepEqual(await show("École", { ...off, courses: [] }), [
+    ...["École", "pas de cours", "5,1", "note CFC provisoire", "Test 1 · M165, jeu. 20 mars", "M347 reprend lun. 12 mai"],
+  ]);
+  assert.deepEqual(await show("a faire", { total: 5, tasks: [{ title: "Réviser", when: "demain" }] }), [
+    ...["À faire", "5 en tout", "Réviser", "demain"],
+  ]);
+  assert.deepEqual(await show("projets", { total: 0, projects: [] }), ["Projets", "Aucun projet actif"]);
+  const month = { problem: null, end: "2031-03-24", living: "300.00", next: { label: "Impôt", amount: "120.00" }, paid: 1, toPay: 4 };
+  assert.deepEqual(await show("finances", month), [
+    ...["Finances", "jusqu'au 24 mars", "300.00", "CHF pour vivre", "Impôt", "1 sur 4 payés", "120.00 CHF"],
+  ]);
+  assert.deepEqual(await show("favoris", { favorites: [{ name: "Moodle", url: "https://moodle.example" }] }), ["Favoris", "Moodle"]);
+  assert.deepEqual(await show("Jarvis", { text: "C'est noté.", askedAt: new Date(2031, 2, 9, 9, 52).toISOString() }), [
+    ...["Jarvis", "9 mars, 9 h 52", "C'est noté.", "Demander à Jarvis"],
+  ]);
+  assert.match((await show("finance", month)).join(" "), /Nom inconnu .*finance/);
+});
+
+test("phone widget: what the server keeps of each page", () => {
+  const vault = createTestVault({ finances: { planFile: "Plan.md" } });
+  assert.match(widgetFinances("2031-01-26").problem!, /introuvable/);
+  vault.write(
+    "Plan.md",
+    [
+      ...["## Janvier 2031", "", "### Janvier 2031 · 25.01 → 24.02.2031", "", "| Poste | CHF |", "| --- | ---: |"],
+      ...[
+        "| ➕ Salaire | 1'000.00 |",
+        "| ➖ Vie courante | −300.00 |",
+        "",
+        "- [x] Loyer : 100.00",
+        "- [ ] Impôt (acompte) : 120.00 (30.01)",
+        "",
+      ],
+    ].join("\n"),
+  );
+  const finances = widgetFinances("2031-01-26");
+  assert.deepEqual(finances, {
+    problem: null,
+    end: "2031-02-24",
+    living: "300.00",
+    next: { label: "Impôt", amount: "120.00" },
+    paid: 1,
+    toPay: 2,
+  });
+  vault.cleanup();
+
+  const machine = (name: string, online: boolean) => ({ name, online, gauges: [{ value: "41 °C", percent: 48 }] });
+  const servers = { reachable: true, stale: false, site: null, alerts: [], machines: [machine("Pi", true), machine("Mac", false)] };
+  assert.deepEqual(widgetServers(servers as unknown as ServersData).machines, [
+    { name: "Pi", value: "41 °C", percent: 48 },
+    { name: "Mac", value: "ne répond plus", percent: null },
+  ]);
+  const jarvis = { reachable: true, busy: false, pending: null, exchanges: [{ answer: "**Oui**, Monsieur.", askedAt: null }] };
+  assert.equal(widgetJarvis(jarvis as unknown as JarvisState).text, "Oui, Monsieur.");
+  assert.equal(widgetJarvis({ ...jarvis, pending: {} } as unknown as JarvisState).text, "Il attend ton accord");
+
+  const school = {
+    today: "2031-03-10",
+    week: [{ date: "2031-03-10", courses: [{ code: "M347", label: "M347", start: "07:55", end: "09:20", room: "B12" }], exams: [] }],
+    modules: [{ code: "M165", title: "NoSQL", nextCourse: null, exams: [{ name: "Test 1", date: "2031-03-20", done: false }] }],
+    cfc: null,
+  } as unknown as SchoolData;
+  assert.equal(widgetSchool(school, "09:00").courses.length, 1);
+  assert.equal(widgetSchool(school, "09:20").courses.length, 0); // over
+  assert.deepEqual(widgetSchool(school, "09:20").exam, { title: "Test 1 · M165", date: "2031-03-20" });
 });

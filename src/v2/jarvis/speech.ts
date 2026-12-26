@@ -1,5 +1,5 @@
 // What Jarvis says out loud, from the text of his answer. Pure: tested.
-import { parseMarkdown, type Inline } from "./markdown.ts";
+import { parseMarkdown, type Inline } from "../../../shared/jarvis-markdown.ts";
 
 /** Short sentences: the first one is heard sooner, and he can be interrupted quickly. */
 const MAX_CHARS = 220;

@@ -510,10 +510,49 @@ export interface WidgetData {
   url: string; // address of the Cockpit
 }
 
-/** Event of the agenda widget. */
+// ---------------------------------------------------------------- phone widgets (GET /api/widgets/<name>)
+// Drawn by public/cockpit-widget.js. "until": local time after which the phone drops the line by itself.
+
 export interface WidgetEvent {
   date: string;
   start: string; // "" = whole day
   title: string;
-  until: string; // "2026-12-27T14:00", local time: over after that
+  until: string; // "2026-12-27T14:00"
+}
+export interface WidgetsAgenda {
+  events: WidgetEvent[];
+}
+export interface WidgetsServers {
+  title: string; // "Tout est en ordre"
+  detail: string;
+  machines: { name: string; value: string; percent: number | null }[]; // null: no gauge to show
+}
+export interface WidgetsSchool {
+  courses: { label: string; title: string; room: string; date: string; start: string; until: string }[];
+  grade: number | null; // provisional CFC grade
+  back: { code: string; date: string } | null; // next course, further than the days above
+  exam: { title: string; date: string } | null;
+}
+export interface WidgetsTasks {
+  total: number;
+  tasks: { title: string; when: string }[];
+}
+export interface WidgetsProjects {
+  total: number;
+  projects: { name: string; next: string }[];
+}
+export interface WidgetsFinances {
+  problem: string | null;
+  end: string;
+  living: string | null; // "250.00"
+  next: { label: string; amount: string } | null;
+  paid: number;
+  toPay: number;
+}
+export interface WidgetsFavorites {
+  favorites: { name: string; url: string }[];
+}
+export interface WidgetsJarvis {
+  text: string;
+  askedAt: string | null;
 }

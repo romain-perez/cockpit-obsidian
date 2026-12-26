@@ -12,7 +12,7 @@ import { ModuleRegistry } from "../server/core/registry.ts";
 import { serversModule } from "../server/modules/servers/index.ts";
 import { buildReport, unreachable } from "../server/modules/servers/report.ts";
 import type { ServersData } from "../shared/types.ts";
-import { failures, summary } from "../src/v2/servers/summary.ts";
+import { failures, summary } from "../shared/servers-summary.ts";
 import { duration, moment, period } from "../src/v2/servers/time.ts";
 import { createTestVault } from "./helpers.ts";
 

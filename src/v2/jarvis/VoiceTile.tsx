@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import type { JarvisState } from "../../../shared/types.ts";
 import { Icon } from "../../components/Icon.tsx";
 import { capital } from "../format.ts";
-import { plainText } from "./markdown.ts";
+import { plainText } from "../../../shared/jarvis-markdown.ts";
 import { Ring } from "./Ring.tsx";
 import type { Voice } from "./useVoice.ts";
 

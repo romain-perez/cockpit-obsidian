@@ -1,12 +1,11 @@
 // Home tile: a card to turn over. The amounts are asked for when it turns, and forgotten when it turns back.
 import { useEffect, useRef, useState } from "react";
-import { chf } from "../../../shared/finances.ts";
+import { chf, splitLabel } from "../../../shared/finances.ts";
 import type { FinancesSummary } from "../../../shared/types.ts";
 import { forcedDate } from "../../api.ts";
 import { host } from "../../host.ts";
 import { dayOfMonth, parseDate } from "../../utils.ts";
 import { Shadow } from "../Shadow.tsx";
-import { splitLabel } from "./finances.ts";
 
 const OPEN_MS = 8000;
 const TURN_MS = 450; // as in styles.css

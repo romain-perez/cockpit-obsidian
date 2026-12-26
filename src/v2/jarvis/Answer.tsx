@@ -1,7 +1,7 @@
 // An answer of Jarvis, formatted.
 import { Fragment } from "react";
 import { useConfig } from "../../config.tsx";
-import { parseMarkdown, type Inline } from "./markdown.ts";
+import { parseMarkdown, type Inline } from "../../../shared/jarvis-markdown.ts";
 
 function Parts({ parts }: { parts: Inline[] }) {
   const { vaultName } = useConfig();

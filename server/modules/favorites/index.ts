@@ -18,7 +18,7 @@ import { addFavorite, checkFields, parseFavorites, placeFavorite, removeFavorite
 
 const notePath = () => join(config().vault.path, config().vault.favoritesFile);
 
-function readFavorites(): FavoritesData {
+export function readFavorites(): FavoritesData {
   const path = notePath();
   return {
     favorites: existsSync(path) ? parseFavorites(readFileSync(path, "utf8")) : [],
