@@ -12,6 +12,7 @@ import { jarvisModule } from "../server/modules/jarvis/index.ts";
 import { buildJarvisState } from "../server/modules/jarvis/state.ts";
 import type { AgendaEvent, JarvisState } from "../shared/types.ts";
 import { parseInline, parseMarkdown, plainText } from "../src/v2/jarvis/markdown.ts";
+import { spokenSentences } from "../src/v2/jarvis/speech.ts";
 import { createTestVault } from "./helpers.ts";
 
 const event = { date: "2026-12-29", start: "14:00", title: "Dentiste" } as AgendaEvent;
@@ -73,6 +74,19 @@ test("jarvis: Markdown of the answers, as data", () => {
   assert.deepEqual(parseMarkdown("```\nouvert"), [{ kind: "code", text: "ouvert" }]);
 });
 
+test("jarvis: what is read aloud", () => {
+  assert.deepEqual(
+    spokenSentences("Oui, **Monsieur**. Le Pi est à 41.5 °C ! 🎉\n\n- [[Notes/Agenda|l'agenda]]\n- `pihole`\n\n```\nls\n```"),
+    ["Oui, Monsieur.", "Le Pi est à 41.5 °C !", "l'agenda", "pihole", "Le détail est à l'écran."],
+  );
+  assert.deepEqual(spokenSentences("Voir https://example.org/a et [le site](https://example.org)."), [
+    "Voir le lien à l'écran et le site.",
+  ]);
+  assert.deepEqual(spokenSentences("🎉\n\n---"), []);
+  const long = spokenSentences("mot ".repeat(200));
+  assert.ok(long.length > 3 && long.every((x) => x.length <= 220));
+});
+
 async function listen(server: Server): Promise<number> {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return (server.address() as AddressInfo).port;
@@ -86,6 +100,8 @@ test("jarvis: routes, and a silent Jarvis keeps the last exchanges", async () =>
     let body = "";
     for await (const chunk of req) body += chunk;
     if (req.method === "POST") received.push(`${req.url} ${body}`);
+    if (req.url === "/api/voice/stt") return res.end('{"text":" compris "}');
+    if (req.url === "/api/voice/tts") return res.end("RIFF");
     if (body.includes("occupé")) return res.writeHead(409).end('{"error":"Jarvis répond déjà à une question."}');
     res.end(JSON.stringify({ busy: false, history: [{ question: "q", answer: "r", source: "telegram" }] }));
   });
@@ -110,7 +126,19 @@ test("jarvis: routes, and a silent Jarvis keeps the last exchanges", async () =>
   assert.equal((await send("reset", {})).status, 200);
   const busy = await send("ask", { question: "occupé ?" });
   assert.deepEqual([busy.status, await busy.text()], [409, "Jarvis répond déjà à une question."]);
+  assert.equal((await send("ask", { question: "à voix haute", spoken: true })).status, 200);
+  assert.equal(received.at(-1), '/api/ask {"question":"à voix haute","source":"voice"}');
+  const speech = (route: string, body: string | Uint8Array<ArrayBuffer>, type: string) =>
+    fetch(`${base}/${route}`, { method: "POST", headers: { origin: "http://localhost:4321", "content-type": type }, body });
+  assert.deepEqual(await (await speech("listen", "son", "audio/webm;codecs=opus")).json(), { text: "compris" });
+  assert.equal(received.at(-1), "/api/voice/stt son");
+  const wav = await speech("speak", JSON.stringify({ text: "Bonjour" }), "application/json");
+  assert.deepEqual([wav.headers.get("content-type"), await wav.text()], ["audio/wav", "RIFF"]);
   const sent = received.length;
+  assert.equal((await speech("listen", "x", "text/html")).status, 415);
+  assert.equal((await speech("listen", "", "audio/ogg")).status, 400);
+  assert.equal((await speech("listen", new Uint8Array(4 * 1024 * 1024 + 1), "audio/ogg")).status, 413);
+  assert.equal((await speech("speak", JSON.stringify({ text: "x".repeat(601) }), "application/json")).status, 400);
   for (const [route, body] of [
     ["ask", { question: " " }],
     ["ask", { question: "x".repeat(4001) }],
