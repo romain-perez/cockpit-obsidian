@@ -112,12 +112,21 @@ export function DevicesPage() {
 function WidgetScript() {
   const [script, setScript] = useState<string | null>(null);
   const [result, setResult] = useState<string | null>(null);
-  // Loaded beforehand: Safari only copies right after the click
+  // Loaded beforehand: Safari only copies right after the click. Again each time the app comes back: left open on
+  // this page, it would copy the script of a former version.
   useEffect(() => {
-    fetch("/cockpit-widget.js")
-      .then((r) => (r.ok ? r.text() : Promise.reject(new Error())))
-      .then((text) => setScript(text.replace("__COCKPIT_ADDRESS__", location.origin)))
-      .catch(() => setResult("Le script n'a pas pu être chargé."));
+    const load = () => {
+      if (document.visibilityState !== "visible") return;
+      setScript(null);
+      setResult(null);
+      fetch("/cockpit-widget.js", { cache: "no-store" })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error())))
+        .then((text) => setScript(text.replace("__COCKPIT_ADDRESS__", location.origin)))
+        .catch(() => setResult("Le script n'a pas pu être chargé."));
+    };
+    load();
+    document.addEventListener("visibilitychange", load);
+    return () => document.removeEventListener("visibilitychange", load);
   }, []);
   const copy = () =>
     navigator.clipboard.writeText(script!).then(
