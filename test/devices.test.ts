@@ -106,8 +106,6 @@ test("devices: the key of the widgets reads their data and nothing else", async 
   assert.equal(b.cookie(), "");
   assert.equal(await deviceAllowed(request("GET"), "/api/widgets/agenda", T0), true);
   assert.equal(await deviceAllowed(request("POST"), "/api/widgets/agenda", T0), false);
-  assert.equal(await deviceAllowed(request("POST"), "/api/widgets/open", T0), true);
-  assert.equal(await deviceAllowed(request("POST"), "/api/widgets/opened", T0), false);
   for (const path of ["/api/today", "/api/finances", "/api/devices", "/api/widget", "/api/widgets"])
     assert.equal(await deviceAllowed(request("GET"), path, T0), false, path);
   // The same key as a cookie does not open the Cockpit either

@@ -23,7 +23,7 @@ interface Stored {
   id: string;
   name: string;
   hash: string;
-  /** Key of the phone widgets: GET /api/widgets/… and POST /api/widgets/open, nothing else. */
+  /** Key of the phone widgets: GET /api/widgets/… and nothing else. */
   scope?: "widgets";
 }
 interface StoredDevice extends Stored {
@@ -84,8 +84,7 @@ export async function deviceAllowed(req: IncomingMessage, path: string, now = Da
   const device = find(read(now).devices, req);
   if (!device) return false;
   if (device.scope !== "widgets") return true;
-  const opens = req.method === "POST" && path === "/api/widgets/open"; // only says which page the app goes to
-  if (!opens && (req.method !== "GET" || !path.startsWith("/api/widgets/"))) return false;
+  if (req.method !== "GET" || !path.startsWith("/api/widgets/")) return false;
   await markSeen(device, now);
   return true;
 }

@@ -1,9 +1,7 @@
 // Data of the phone widgets (public/cockpit-widget.js, run by the app Scriptable): one route per tile of the home
-// page, with the same rules. As little as possible: these are the only routes that the key of the
-// widgets opens ("opened" excepted) (server/core/devices.ts).
-//   GET  /api/widgets/<agenda|servers|school|tasks|projects|finances|favorites|jarvis>
-//   POST /api/widgets/open      { page }   a widget was tapped: page the app goes to when it opens
-//   POST /api/widgets/opened    → { page }   asked by the app; answered once (null: nothing asked lately)
+// page, with the same rules. Read only, and as little as possible: these are the only routes that the key of the
+// widgets opens (server/core/devices.ts).
+//   GET /api/widgets/<agenda|servers|school|tasks|projects|finances|favorites|jarvis>
 //
 // A widget may show the same answer for hours: "until" lets the phone drop by itself what is over.
 import { homeFavorites } from "../../../shared/favorites.ts";
@@ -26,7 +24,7 @@ import type {
 import { upcomingEvents } from "../../../shared/upcoming.ts";
 import { config } from "../../config.ts";
 import { addDays, oneHourLater, today } from "../../core/dates.ts";
-import { HttpError, sendJson } from "../../core/http.ts";
+import { sendJson } from "../../core/http.ts";
 import type { CockpitModule } from "../../core/module.ts";
 import { buildProjects } from "../../projects/projects.ts";
 import { buildSchoolData } from "../../school/school-data.ts";
@@ -42,8 +40,6 @@ const DAYS_AHEAD = 90; // like the main tile of the home page
 const MAX_EVENTS = 8;
 const MAX_ROWS = 3;
 const MAX_ANSWER = 240;
-/** Time to go through Scriptable and Shortcuts, the first permissions included. */
-const OPEN_MS = 60_000;
 
 /** Pure for a given vault: used by tests. */
 export function widgetEvents(day: string, time: string): WidgetEvent[] {
@@ -150,18 +146,6 @@ export const widgetsModule: CockpitModule = {
       favorites: widgetFavorites,
       jarvis: async () => widgetJarvis(await readJarvis()),
     };
-    let asked: { page: string; at: number } | null = null;
-    router.post("/open", async ({ res, body }) => {
-      const { page } = await body();
-      if (typeof page !== "string" || !(page in answers || page === "devices")) throw new HttpError(400, "Page inconnue.");
-      asked = { page, at: Date.now() };
-      sendJson(res, { ok: true });
-    });
-    router.post("/opened", ({ res }) => {
-      const page = asked && Date.now() - asked.at < OPEN_MS ? asked.page : null;
-      asked = null;
-      sendJson(res, { page });
-    });
     for (const [name, answer] of Object.entries(answers)) router.get(`/${name}`, async ({ res }) => sendJson(res, await answer()));
   },
 };
