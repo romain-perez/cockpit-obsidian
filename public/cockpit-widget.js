@@ -1,7 +1,8 @@
 // Cockpit widgets for the iPhone home screen, for the free app Scriptable.
 // Copied from the Cockpit (Applis > Appareils), which writes its address below.
 // Run once in Scriptable to ask for access, then add a medium widget and pick this script.
-// The parameter of the widget chooses what it shows: "agenda" (default).
+// The parameter of the widget chooses what it shows: "agenda" (default: time, date and next events)
+// or "agenda simple" (without the time).
 const SERVER = "__COCKPIT_ADDRESS__";
 
 const RED = {
@@ -88,7 +89,22 @@ function dayName(date, now) {
   if (gap === 1) return "demain";
   return gap < 7 ? DAYS[day.getDay()] : `${DAYS[day.getDay()].slice(0, 3)}. ${d} ${MONTHS[m - 1]}`;
 }
+const shortDay = (date) => `${Number(date.slice(8))} ${MONTHS[Number(date.slice(5, 7)) - 1]}`;
 const when = (event, now) => dayName(event.date, now) + (event.start ? `, ${hour(event.start)}` : "");
+const LONG_MONTHS = [
+  "janvier",
+  "février",
+  "mars",
+  "avril",
+  "mai",
+  "juin",
+  "juillet",
+  "août",
+  "septembre",
+  "octobre",
+  "novembre",
+  "décembre",
+];
 const shorten = (text, length) => (text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text);
 
 // ---------------------------------------------------------------- drawing
@@ -118,8 +134,8 @@ const FLAMES = [
 ];
 
 /** Background with the shadow flames in the corner (one curve every 6 numbers, after the starting point). */
-function flameBackground() {
-  const [width, height, scale] = [364, 170, 0.8];
+function flameBackground(scale) {
+  const [width, height] = [364, 170];
   const context = new DrawContext();
   context.size = new Size(width, height);
   context.respectScreenScale = true;
@@ -142,70 +158,131 @@ function flameBackground() {
   return context.getImage();
 }
 
-function agendaWidget({ at, data, problem }, now) {
+/** The time, always right: a stopwatch started at midnight, that iOS runs by itself (seconds can't be hidden). */
+function writeClock(parent, now, size) {
+  const elapsed = ((now.getHours() * 60 + now.getMinutes()) * 60 + now.getSeconds()) * 1000 + now.getMilliseconds();
+  const node = parent.addDate(new Date(now.getTime() - elapsed));
+  node.applyTimerStyle();
+  node.font = new Font("AvenirNext-DemiBold", size);
+  node.textColor = new Color(RED.text);
+  node.lineLimit = 1;
+  node.minimumScaleFactor = 0.75;
+  node.leftAlignText();
+}
+
+/** Day and month of an event, one above the other, in a room of its own: a long title must not squeeze them. */
+function writeDay(parent, date, size) {
+  const [, month, day] = date.split("-").map(Number);
+  const column = parent.addStack();
+  column.layoutVertically();
+  for (const [text, height, color, bold] of [
+    [String(day), size, RED.text, true],
+    [MONTHS[month - 1], 14, RED.accent, true],
+  ]) {
+    const line = column.addStack();
+    line.size = new Size(Math.max(38, size * 1.2), Math.round(height * 1.15));
+    line.centerAlignContent();
+    write(line, text, height, color, { bold });
+    line.addSpacer();
+  }
+}
+
+/** What both agenda widgets share: events not over yet, age of the data, next refresh. */
+function agendaBase({ at, data }, now, flames) {
   const widget = new ListWidget();
-  widget.setPadding(16, 18, 14, 18);
-  widget.backgroundImage = flameBackground();
+  widget.setPadding(14, 18, 13, 18);
+  widget.backgroundImage = flameBackground(flames);
   widget.url = `${SERVER}/#agenda`;
 
-  const clock = `${isoDate(now)}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-  const events = (data?.events ?? []).filter((e) => e.until > clock);
-  const [next, ...others] = events;
+  const today = isoDate(now);
+  const clock = `${today}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  const events = (data?.events ?? []).filter((e) => e.until > clock).map((e) => ({ ...e, date: e.date < today ? today : e.date }));
 
+  let age = "";
+  if (at && now.getTime() - at > STALE_MINUTES * 60000) {
+    const read = new Date(at);
+    age = `lu ${isoDate(read) === today ? "à" : `le ${read.getDate()} à`} ${hour(`${pad(read.getHours())}:${pad(read.getMinutes())}`)}`;
+  }
+
+  // Every 15 minutes if iOS agrees, and as soon as an event is over or the day changes
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  const over = events[0] ? Math.max(new Date(events[0].until).getTime(), now.getTime() + 60000) : Infinity;
+  widget.refreshAfterDate = new Date(Math.min(now.getTime() + REFRESH_MINUTES * 60000, midnight, over));
+  return { widget, events, age };
+}
+
+/** Time and date, then the next event and the one after it. */
+function clockAgendaWidget(loaded, now) {
+  const { widget, events, age } = agendaBase(loaded, now, 0.72);
+  const [next, after] = events;
+  writeClock(widget, now, 38);
+  const day = widget.addStack();
+  write(day, `${DAYS[now.getDay()]} ${now.getDate()} ${LONG_MONTHS[now.getMonth()]}`, 15, RED.accent, { bold: true });
+  day.addSpacer();
+  if (age) write(day, age, 12, RED.soft);
+  widget.addSpacer();
+
+  const row = widget.addStack();
+  row.centerAlignContent();
+  if (next) {
+    writeDay(row, next.date, 30);
+    row.addSpacer(10);
+    const texts = row.addStack();
+    texts.layoutVertically();
+    write(texts, shorten(next.title, 26), 17, RED.text, { bold: true });
+    write(texts, when(next, now), 13, RED.soft);
+    if (after) write(texts, shorten(`puis ${shortDay(after.date)} : ${after.title}`, 28), 13, RED.soft);
+  } else write(row, loaded.problem ?? "Rien de prévu", 17, RED.text, { bold: true, lines: 2 });
+  row.addSpacer();
+  return widget;
+}
+
+/** The next event in large, then the two after it. */
+function agendaWidget(loaded, now) {
+  const { widget, events, age } = agendaBase(loaded, now, 0.8);
+  const [next, ...others] = events;
   const head = widget.addStack();
   head.centerAlignContent();
   write(head, "Agenda", 14, RED.accent, { bold: true });
   head.addSpacer(8);
   if (next) write(head, when(next, now), 14, RED.soft);
   head.addSpacer();
-  if (at && now - at > STALE_MINUTES * 60000) {
-    const read = new Date(at);
-    write(
-      head,
-      `lu ${isoDate(read) === isoDate(now) ? "à" : `le ${read.getDate()} à`} ${hour(`${pad(read.getHours())}:${pad(read.getMinutes())}`)}`,
-      12,
-      RED.soft,
-    );
-  }
+  if (age) write(head, age, 12, RED.soft);
   widget.addSpacer(4);
 
   const main = widget.addStack();
   main.centerAlignContent();
   if (next) {
-    const today = isoDate(now);
-    const number = String(Number((next.date < today ? today : next.date).slice(8)));
-    // Room of its own: a long title must not squeeze the date
-    const box = main.addStack();
-    box.size = new Size(number.length * 31, 56);
-    box.centerAlignContent();
-    write(box, number, 50, RED.text, { bold: true });
+    writeDay(main, next.date, 44);
     main.addSpacer(12);
     write(main, next.title, 20, RED.text, { bold: true, lines: 2 });
-  } else write(main, problem ?? "Rien de prévu", 20, RED.text, { bold: true, lines: 2 });
+  } else write(main, loaded.problem ?? "Rien de prévu", 20, RED.text, { bold: true, lines: 2 });
   main.addSpacer();
   widget.addSpacer();
 
   // Short enough to stay clear of the flames, which are wider at the bottom
   others.slice(0, 2).forEach((event, index, shown) => {
     const room = index === shown.length - 1 ? 31 : 36;
-    write(widget, shorten(`${when(event, now)} : ${event.title}`, room), 13, RED.soft);
+    write(widget, shorten(`${shortDay(event.date)} : ${event.title}`, room), 13, RED.soft);
   });
-
-  const refresh = now.getTime() + REFRESH_MINUTES * 60000;
-  widget.refreshAfterDate = new Date(next ? Math.min(refresh, Math.max(new Date(next.until).getTime(), now.getTime() + 60000)) : refresh);
   return widget;
 }
 
 // ---------------------------------------------------------------- start
 
-const WIDGETS = { agenda: agendaWidget };
+// Name written in the settings of the widget → data to load, drawing
+const WIDGETS = {
+  agenda: ["agenda", clockAgendaWidget],
+  "agenda simple": ["agenda", agendaWidget],
+};
 
 if (config.runsInWidget || (await askAccess())) {
   const asked = String(args.widgetParameter ?? "")
     .trim()
     .toLowerCase();
-  const name = asked in WIDGETS ? asked : "agenda";
-  const widget = WIDGETS[name](await load(name), new Date());
+  const [data, draw] = WIDGETS[asked] ?? WIDGETS.agenda;
+  const loaded = await load(data);
+  const widget = draw(loaded, new Date());
   if (config.runsInWidget) Script.setWidget(widget);
   else await widget.presentMedium();
 }

@@ -14,15 +14,24 @@ interface Options {
   offline?: boolean;
   files?: Map<string, string>;
   now?: Date;
+  parameter?: string;
 }
 /** Runs the script as a widget; returns the texts drawn, the files kept and the widget. */
-async function draw(events: unknown[], { status = 200, offline = false, files = new Map(), now = NOW }: Options = {}) {
+async function draw(
+  events: unknown[],
+  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple" }: Options = {},
+) {
   const texts: string[] = [];
   let shown: any = null;
   const calls: any[] = [];
   const stack = (): any => ({
     addText: (text: string) => (texts.push(text), {}),
     addStack: stack,
+    addDate: (date: Date) => (
+      texts.push(`clock from ${date.getHours()}:${date.getMinutes()}`),
+      { applyTimerStyle() {}, leftAlignText() {} }
+    ),
+    layoutVertically() {},
     addSpacer() {},
     centerAlignContent() {},
     setPadding() {},
@@ -46,7 +55,7 @@ async function draw(events: unknown[], { status = 200, offline = false, files = 
   await runInNewContext(`(async () => {${SCRIPT}\n})()`, {
     Date: FakeDate,
     config: { runsInWidget: true },
-    args: { widgetParameter: null },
+    args: { widgetParameter: parameter },
     Script: { setWidget: (w: unknown) => (shown = w), complete() {} },
     Keychain: { contains: () => true, get: () => "key" },
     FileManager: {
@@ -99,9 +108,10 @@ const EVENTS = [
 
 test("phone widget: next event, the two after it, nothing that is over", async () => {
   const { texts, widget, calls } = await draw(EVENTS);
-  assert.deepEqual(texts.slice(0, 5), ["Agenda", "aujourd'hui, 14 h", "10", "Dentiste", "demain : Congé"]);
-  assert.match(texts[5], /^jeu\. 20 mars, 7 h 55 : .*…$/);
-  assert.equal(texts.length, 6);
+  assert.deepEqual(texts.slice(0, 5), ["Agenda", "aujourd'hui, 14 h", "10", "mars", "Dentiste"]);
+  assert.equal(texts[5], "11 mars : Congé");
+  assert.match(texts[6], /^20 mars : Un titre .*…$/);
+  assert.equal(texts.length, 7);
   assert.equal(calls[0].headers.authorization, "Bearer key");
   assert.ok(widget.url.endsWith("/#agenda"));
   assert.equal(widget.refreshAfterDate.getTime() - NOW.getTime(), 15 * 60_000);
@@ -110,7 +120,7 @@ test("phone widget: next event, the two after it, nothing that is over", async (
 test("phone widget: keeps the last data without network, and says how old they are", async () => {
   const { files } = await draw(EVENTS);
   const later = await draw([], { offline: true, files, now: new Date(2031, 2, 10, 16, 0) });
-  assert.deepEqual(later.texts.slice(0, 5), ["Agenda", "demain", "lu à 9 h 30", "11", "Congé"]);
+  assert.deepEqual(later.texts.slice(0, 5), ["Agenda", "demain", "lu à 9 h 30", "11", "mars"]);
   assert.ok((await draw([], { offline: true })).texts.some((t) => /Tailscale/.test(t)));
   assert.ok((await draw([])).texts.includes("Rien de prévu"));
 });
@@ -141,4 +151,14 @@ test("phone widget: events of the note, with the moment they are over", () => {
     event("2031-03-12", "10:00", "Voyage", "2031-03-14T16:00"),
   ]);
   vault.cleanup();
+});
+
+test("phone widget: with the time, the date, the next event and the one after it", async () => {
+  for (const parameter of ["", " Agenda ", "inconnu"]) {
+    const { texts } = await draw(EVENTS, { parameter });
+    const first = ["clock from 0:0", "lundi 10 mars", "10", "mars", "Dentiste", "aujourd'hui, 14 h", "puis 11 mars : Congé"];
+    assert.deepEqual(texts, first);
+  }
+  const late = await draw(EVENTS, { parameter: "agenda", now: new Date(2031, 2, 10, 23, 55) });
+  assert.equal(late.widget.refreshAfterDate.getTime(), new Date(2031, 2, 11).getTime()); // the date changes at midnight
 });
