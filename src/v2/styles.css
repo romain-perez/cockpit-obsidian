@@ -3052,7 +3052,7 @@ button.more {
   .navigation a[aria-current] {
     color: var(--text);
   }
-  .bubble:not([hidden]) {
+  .bubble {
     display: block;
     position: absolute;
     inset: var(--margin) auto var(--margin) var(--margin);
@@ -3071,8 +3071,10 @@ button.more {
   .bubble.followed {
     transition: none;
   }
-  .tab-page {
+  .shell {
     touch-action: pan-y pinch-zoom; /* sideways is ours */
+    box-sizing: border-box;
+    min-height: 100dvh; /* a short page can be swiped from its empty part too */
   }
   .neighbour {
     position: fixed;

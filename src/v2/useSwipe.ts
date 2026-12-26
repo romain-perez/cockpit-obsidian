@@ -2,7 +2,7 @@
 // Positions are written straight on the elements: rendering React at each move would be too slow.
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import type { Page } from "./routes.ts";
-import { goesThrough, intentOf, isTab, neighbourOf, pagePosition, stretchAt, TABS, type Tab } from "./swipe.ts";
+import { goesThrough, intentOf, neighbourOf, pagePosition, placeOf, stretchAt, type Tab } from "./swipe.ts";
 
 const PHONE = "(max-width: 719px)"; // as in styles.css
 const EDGE = 20; // px left to iOS, which goes back from there
@@ -70,8 +70,7 @@ export function useSwipe(page: Page): {
   }, [page]);
 
   useEffect(() => {
-    if (!isTab(page)) return;
-    const index = TABS.indexOf(page);
+    const index = placeOf(page);
     let gesture: Gesture | null = null;
     let settling: ReturnType<typeof setTimeout> | undefined;
 
@@ -117,7 +116,7 @@ export function useSwipe(page: Page): {
       gesture = null;
       const arrives = through && target;
       place(arrives ? -side.current * width : 0, width, true);
-      moveBubble(arrives ? TABS.indexOf(target) : index, false);
+      moveBubble(arrives ? placeOf(target) : index, false);
       const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
       settling = setTimeout(
         () => {

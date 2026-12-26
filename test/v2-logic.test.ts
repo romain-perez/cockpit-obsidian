@@ -211,6 +211,8 @@ test("swipe: the page beside, a clear direction, and when it stays", () => {
   assert.equal(neighbourOf("home", 5), null);
   assert.equal(neighbourOf("jarvis", 5), "apps");
   assert.equal(neighbourOf("organize", -5), null);
+  assert.equal(neighbourOf("finances", 5), "home"); // an app stands where "Applis" is
+  assert.equal(neighbourOf("finances", -5), "jarvis");
 
   assert.equal(intentOf(6, 2), null);
   assert.equal(intentOf(-20, 5), "swipe");

@@ -22,7 +22,7 @@ import { ServersPage } from "./servers/ServersPage.tsx";
 import { ServersProvider } from "./servers/useServers.tsx";
 import { TasksPage } from "./tasks/TasksPage.tsx";
 import type { Page, Route } from "./routes.ts";
-import { isTab } from "./swipe.ts";
+import { placeOf } from "./swipe.ts";
 import { UndoProvider } from "./undo.tsx";
 import { useRoute } from "./useRoute.ts";
 import { useSwipe } from "./useSwipe.ts";
@@ -84,7 +84,6 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
       .map((f) => ({ title: f.name, detail: hostOf(f.url), url: f.url }));
   const [searching, setSearching] = useState(false);
   const { neighbour, current, beside, bubble } = useSwipe(page);
-  const tabIndex = NAVIGATION.findIndex((item) => item.page === page);
 
   useEffect(() => {
     // Opens on the last message (already drawn when the page came with a swipe)
@@ -165,14 +164,14 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
         <div
           key={shown === "organize" ? "home" : shown}
           ref={shown === page ? current : beside}
-          className={`shell page-${shown}${OWN_HEADER.has(shown) ? " own-header" : ""}${isTab(shown) ? " tab-page" : ""}${shown === page ? "" : " neighbour"}`}
+          className={`shell page-${shown}${OWN_HEADER.has(shown) ? " own-header" : ""}${shown === page ? "" : " neighbour"}`}
           {...(shown === page ? { id: "content", tabIndex: -1 } : { inert: true })}
         >
           {show(shown)}
         </div>
       ))}
       <nav className="navigation" aria-label="Navigation">
-        <span ref={bubble} className="bubble" hidden={tabIndex < 0} style={{ "--at": Math.max(0, tabIndex) } as CSSProperties} />
+        <span ref={bubble} className="bubble" style={{ "--at": placeOf(page) } as CSSProperties} />
         {NAVIGATION.map((item) => (
           <a key={item.page} href={item.href} aria-current={item.page === page ? "page" : undefined}>
             {item.label}

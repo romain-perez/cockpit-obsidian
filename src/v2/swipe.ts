@@ -3,10 +3,15 @@
 /** Same order as the bar. */
 export const TABS = ["home", "apps", "jarvis", "organize"] as const;
 export type Tab = (typeof TABS)[number];
-export const isTab = (page: string): page is Tab => (TABS as readonly string[]).includes(page);
+
+/** Place of a page in the bar. An app (agenda, finances…) stands where "Applis" is: home on its left, Jarvis on its right. */
+export function placeOf(page: string): number {
+  const place = (TABS as readonly string[]).indexOf(page);
+  return place < 0 ? TABS.indexOf("apps") : place;
+}
 
 /** Finger going left (dx < 0): the page on the right comes. */
-export const neighbourOf = (page: Tab, dx: number): Tab | null => TABS[TABS.indexOf(page) + (dx < 0 ? 1 : -1)] ?? null;
+export const neighbourOf = (page: string, dx: number): Tab | null => TABS[placeOf(page) + (dx < 0 ? 1 : -1)] ?? null;
 
 const START = 10; // px before deciding what the finger does
 /** "swipe" once the finger clearly goes sideways, "scroll" when it does not, null: too early to tell. */
