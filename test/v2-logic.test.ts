@@ -121,7 +121,10 @@ test("interface files: pages of a folder, main page by default, nothing outside"
   mkdirSync(join(dist, "help"), { recursive: true });
   writeFileSync(join(root, "secret.txt"), "secret");
   for (const file of ["index.html", "help/index.html", "app.js"]) writeFileSync(join(dist, file), file);
-  const resolved = (path: string) => resolveStaticFile(dist, path).slice(dist.length + 1);
+  const resolved = (path: string) =>
+    resolveStaticFile(dist, path)
+      .slice(dist.length + 1)
+      .replaceAll("\\", "/");
   assert.equal(resolved("/"), "index.html");
   assert.equal(resolved("/app.js"), "app.js");
   assert.equal(resolved("/help"), "help/index.html");

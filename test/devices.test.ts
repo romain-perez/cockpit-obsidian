@@ -61,7 +61,7 @@ test("devices: ask, confirm, use, remove", async () => {
   const file = join(vault.config.server.stateFolder, "devices.json");
   const secret = /\.([\w-]{43});/.exec(phone.cookie())![1];
   assert.equal(readFileSync(file, "utf8").includes(secret), false); // only its hash
-  assert.equal(statSync(file).mode & 0o777, 0o600);
+  if (process.platform !== "win32") assert.equal(statSync(file).mode & 0o777, 0o600); // Windows has no such rights
   assert.equal(JSON.stringify(listDevices(null, T0)).includes("hash"), false);
 
   assert.equal(await removeDevice(device.id), "Mon téléphone");

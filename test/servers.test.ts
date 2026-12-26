@@ -26,7 +26,7 @@ const settings = {
     { machine: "laptop", container: "^game$", name: "Jeu", link: "http://192.0.2.1:8090" },
   ],
 };
-const servers = buildConfig({ vault: { path: "/tmp" }, servers: settings }).config.servers;
+const servers = buildConfig({ vault: { path: tmpdir() }, servers: settings }).config.servers;
 const status = {
   checked: NOW - 60,
   network: true,
