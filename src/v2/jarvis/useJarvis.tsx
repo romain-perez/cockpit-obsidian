@@ -13,7 +13,7 @@ interface Jarvis {
   /** Why the last request was refused (Jarvis busy, silent…). */
   problem: string | null;
   /** All three resolve to false when it did not work (see `problem`). */
-  ask: (question: string) => Promise<boolean>;
+  ask: (question: string, spoken?: boolean) => Promise<boolean>;
   approve: (id: string, approved: boolean) => Promise<boolean>;
   reset: () => Promise<boolean>;
 }
@@ -70,7 +70,7 @@ export function JarvisProvider({ enabled, onPage, children }: { enabled: boolean
       version.current++;
     }
   }, []);
-  const ask = useCallback((question: string) => act("ask", { question }), [act]);
+  const ask = useCallback((question: string, spoken = false) => act("ask", { question, spoken }), [act]);
   const approve = useCallback((id: string, approved: boolean) => act("approve", { id, approved }), [act]);
   const reset = useCallback(() => act("reset", {}), [act]);
 

@@ -1274,9 +1274,33 @@ dd {
   flex: none;
   background: var(--tile);
 }
-.composer {
+.composer-row {
   position: sticky;
   bottom: calc(84px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.talk {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 58px;
+  background: var(--shadow-3);
+  color: var(--hero-button);
+}
+.talk:disabled,
+.ring-tile:disabled {
+  cursor: default;
+}
+.talk:disabled {
+  opacity: 0.4;
+}
+.composer {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   gap: 6px;
@@ -1342,6 +1366,72 @@ dd {
   font-weight: 500;
   letter-spacing: 1px;
   text-anchor: middle;
+}
+.ring-waves {
+  stroke: var(--action);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.voice-screen {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: calc(28px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
+  border: 0;
+  background: linear-gradient(var(--bg) 55%, var(--hero));
+  color: var(--text);
+}
+.voice-screen[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+}
+.voice-status {
+  color: var(--accent);
+  font-size: 18px;
+}
+.voice-screen .ring {
+  flex: none;
+  width: min(300px, 42dvh);
+  height: min(300px, 42dvh);
+}
+.voice-text {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: center;
+  font-size: 22px;
+  line-height: 1.3;
+}
+.voice-answer {
+  font-size: 18px;
+  color: var(--accent-soft);
+}
+.voice-buttons {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+.voice-buttons button {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 60px;
+  background: var(--tile-raised);
+}
+.voice-buttons .main {
+  width: 92px;
+  height: 92px;
+  border-radius: 92px;
+  background: var(--action);
+  color: var(--on-action);
 }
 .ring.working .ring-arcs {
   animation: spin 6s linear infinite;
@@ -2177,8 +2267,11 @@ button.more {
   .answer {
     max-width: 82%;
   }
-  .composer {
+  .composer-row {
     position: static;
+  }
+  .talk {
+    display: none;
   }
   .ring-tile {
     align-items: center;
@@ -2186,8 +2279,12 @@ button.more {
     gap: 16px;
     text-align: center;
   }
-  .ring-tile p {
-    font-size: 18px;
+  .ring-tile strong {
+    font-size: 20px;
+  }
+  .ring-tile span {
+    min-height: 45px; /* two lines: the tile keeps its size */
+    color: var(--accent-soft);
   }
   .conversation .suggestions {
     display: none;
@@ -2401,6 +2498,9 @@ button.more {
   }
   .jarvis aside {
     display: none;
+  }
+  .talk {
+    display: grid;
   }
   .month {
     position: relative;

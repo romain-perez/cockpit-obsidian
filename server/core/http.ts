@@ -44,6 +44,18 @@ export function readBody(req: IncomingMessage): Promise<Record<string, unknown>>
   });
 }
 
+/** Raw body (a recording), refused with a 413 beyond `maxBytes`. */
+export async function readBytes(req: IncomingMessage, maxBytes: number): Promise<Uint8Array<ArrayBuffer>> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const chunk of req as AsyncIterable<Buffer>) {
+    size += chunk.length;
+    if (size > maxBytes) throw new HttpError(413, "Enregistrement trop long.");
+    chunks.push(chunk);
+  }
+  return new Uint8Array(Buffer.concat(chunks));
+}
+
 export function sendJson(res: ServerResponse, data: unknown): void {
   res.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
   res.end(JSON.stringify(data));

@@ -4,6 +4,11 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté (refonte v2, étape 3) : **parler à Jarvis**.
+  - PC : clic sur l'anneau (un silence envoie la question) ou barre d'espace maintenue ; Échap annule ou l'interrompt. Téléphone : écran vocal complet.
+  - Une question posée à voix haute reçoit une réponse à voix haute, une question écrite une réponse silencieuse. L'anneau montre les ondes de la voix entendue.
+  - La reconnaissance et la voix tournent chez Jarvis, à la maison. Le micro est coupé dès la fin de la phrase.
+
 - Ajouté (refonte v2, étape 3) : **conversation avec Jarvis**, la même que sur ses autres interfaces.
   - Origine et heure de chaque message, activité en direct, demandes d'accord (Autoriser, Refuser), carte des rendez-vous qu'il ajoute, demandes rapides, nouvelle conversation après confirmation.
   - Barre de l'accueil : chercher dans les notes ou demander à Jarvis (Ctrl Entrée). La tuile Jarvis montre sa dernière réponse, ou qu'il attend un accord.
