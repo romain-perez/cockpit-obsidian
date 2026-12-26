@@ -1,7 +1,7 @@
 // Local server of the Cockpit (listens on 127.0.0.1 only).
 //   GET  /api/config                    public configuration for the interface (no secret, no absolute path)
 //   GET  /api/device                    is this device allowed? (the only data route open to an unknown device)
-//   POST /api/device                    { name } → asks for access, answers with the code to confirm
+//   POST /api/device                    { name, scope? } → asks for access, answers with the code to confirm
 //   GET  /api/devices                   devices allowed, requests; POST /allow { code }, /remove { id }
 //   GET  /api/modules                   modules switched on (manifests); /api/<id>/… belongs to module <id>
 //                                       (agenda: see server/modules/agenda/index.ts)
@@ -221,10 +221,11 @@ const server = createServer(async (req, res) => {
     if (url.pathname === "/api/device") {
       if (req.method === "GET") return sendJson(res, await deviceState(req, res));
       if (req.method !== "POST" || !originAllowed(req)) return sendText(res, 403, "Origine refusée");
-      return sendJson(res, await requestAccess(req, res, (await readBody(req)).name));
+      return sendJson(res, await requestAccess(req, res, await readBody(req)));
     }
     // Everything else under /api is data; the rest is the interface, the same for everyone
-    if (url.pathname.startsWith("/api/") && !deviceAllowed(req)) return sendText(res, 401, "Appareil non autorisé : recharge la page.");
+    if (url.pathname.startsWith("/api/") && !(await deviceAllowed(req, url.pathname)))
+      return sendText(res, 401, "Appareil non autorisé : recharge la page.");
     if (req.method === "GET" && (await handleGet(url, req, res))) return;
     if (req.method === "POST" && (await handlePost(url, req, res))) return;
     if (await modules.handle(url, req, res)) return;

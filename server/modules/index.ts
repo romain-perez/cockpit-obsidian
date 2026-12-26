@@ -9,6 +9,7 @@ import { financesModule } from "./finances/index.ts";
 import { homeModule } from "./home/index.ts";
 import { jarvisModule } from "./jarvis/index.ts";
 import { serversModule } from "./servers/index.ts";
+import { widgetsModule } from "./widgets/index.ts";
 
 export const builtInModules: readonly CockpitModule[] = [
   homeModule,
@@ -17,4 +18,5 @@ export const builtInModules: readonly CockpitModule[] = [
   jarvisModule,
   favoritesModule,
   financesModule,
+  widgetsModule,
 ];

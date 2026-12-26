@@ -4,6 +4,7 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : **widget Agenda pour l'écran d'accueil de l'iPhone**, avec l'app gratuite Scriptable (`public/cockpit-widget.js`, à copier depuis **Applis > Appareils**). Il garde les dernières données sans réseau. Sa clé, autorisée comme un appareil, lit seulement `/api/widgets/…`.
 - Ajouté : le Cockpit sur un serveur de la maison, ouvert depuis le téléphone ou la tablette.
   - `docker/` : image sans aucune dépendance installée, exemple de `compose.yaml`.
   - `server.deviceAccess` : seuls les appareils autorisés un par un ouvrent le Cockpit. Un nouvel appareil affiche un code, confirmé dans **Applis > Appareils** ou dans un terminal (`node server/devices-cli.ts allow <code>`). Un appareil retiré est refusé aussitôt.

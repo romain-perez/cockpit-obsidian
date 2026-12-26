@@ -33,19 +33,21 @@ export interface PublicConfig {
 
 // ---------------------------------------------------------------- devices
 
-export type DeviceState = { status: "allowed" } | { status: "waiting"; code: string } | { status: "unknown" };
+export type DeviceState = { status: "allowed" } | { status: "waiting"; code: string; key?: string } | { status: "unknown" };
 
 export interface DeviceInfo {
   id: string;
   name: string;
   added: number; // ms
   seen: number; // ms, within a day
+  widgets: boolean; // a key for the phone widgets: reads /api/widgets only
   current: boolean; // the one asking
 }
 export interface DeviceRequest {
   id: string;
   name: string;
   code: string;
+  widgets: boolean;
 }
 export interface DevicesData {
   devices: DeviceInfo[];
@@ -506,4 +508,12 @@ export interface WidgetData {
   exam: { title: string; date: string; day: string; inDays: number } | null; // within 7 days
   tasks: number;
   url: string; // address of the Cockpit
+}
+
+/** Event of the agenda widget. */
+export interface WidgetEvent {
+  date: string;
+  start: string; // "" = whole day
+  title: string;
+  until: string; // "2026-12-27T14:00", local time: over after that
 }

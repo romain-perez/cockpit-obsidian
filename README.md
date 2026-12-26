@@ -149,6 +149,10 @@ Le Cockpit peut tourner dans un conteneur et s'ouvrir depuis un téléphone. Il 
 
 `google` ne doit être activé qu'à un seul endroit à la fois.
 
+### Widget iPhone
+
+Avec l'app gratuite [Scriptable](https://scriptable.app) : dans **Applis > Appareils**, « Copier le script », puis le coller dans un nouveau script et le lancer. Il affiche un code à autoriser dans le Cockpit. Ajouter ensuite un widget Scriptable de taille moyenne et choisir ce script. Sa clé ne permet que de lire les données des widgets.
+
 ## Commandes
 
 ```bash
