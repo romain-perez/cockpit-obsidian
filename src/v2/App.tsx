@@ -10,6 +10,7 @@ import { AppsPage } from "./AppsPage.tsx";
 import { FavoritesPage } from "./favorites/FavoritesPage.tsx";
 import { matchFavorites } from "./favorites/favorites.ts";
 import { FavoritesProvider, useFavorites } from "./favorites/useFavorites.tsx";
+import { FinancesPage } from "./finances/FinancesPage.tsx";
 import { HomePage } from "./home/HomePage.tsx";
 import { JarvisPage } from "./jarvis/JarvisPage.tsx";
 import { JarvisProvider, useJarvis } from "./jarvis/useJarvis.tsx";
@@ -31,7 +32,17 @@ const NAVIGATION: { page: Page; label: string; href: string }[] = [
 ];
 
 /** Pages with a header of their own: on a wide screen it replaces the navigation. */
-const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers", "jarvis", "favorites"]);
+const OWN_HEADER: ReadonlySet<Page> = new Set([
+  "agenda",
+  "tasks",
+  "school",
+  "projects",
+  "notes",
+  "servers",
+  "jarvis",
+  "favorites",
+  "finances",
+]);
 
 export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
@@ -127,6 +138,8 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
           <ServersPage />
         ) : page === "favorites" ? (
           <FavoritesPage />
+        ) : page === "finances" ? (
+          <FinancesPage tab={tab} />
         ) : page === "apps" ? (
           <AppsPage onSearch={() => setSearching(true)} />
         ) : page === "jarvis" ? (

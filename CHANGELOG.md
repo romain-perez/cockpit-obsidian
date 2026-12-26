@@ -4,6 +4,10 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : app **Finances**, qui lit le plan de budget du vault (section `finances`, facultative).
+  - Argent prévu pour vivre, année en un coup d'œil, factures à cocher, répartition du mois, remboursements, épargne.
+  - Bilan du mois : trois montants déjà remplis avec le plan, l'écart est calculé et écrit dans la note du budget.
+  - Accueil : une carte à retourner. Les montants ne sont demandés qu'à ce moment, et la carte se referme seule après 8 secondes.
 - Ajouté : app **Favoris**, dans une note du vault (`vault.favoritesFile`, créée au premier ajout) qui reste modifiable à la main.
   - Un seul champ pour chercher ou coller une adresse à ajouter ; nom proposé d'après l'adresse ; groupes ; ordre avec les flèches ou en glissant ; suppression annulable.
   - Les favoris marqués d'une étoile sont sur l'accueil. `Ctrl K` les trouve aussi, avant les notes.

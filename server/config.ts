@@ -78,6 +78,7 @@ export interface Config {
     favoritesFile: string;
     gradesFile: string;
   };
+  finances: { planFile: string | null; reviewFile: string | null }; // notes of the vault, null: not used
   school: {
     yearFolderPattern: RegExp;
     finishedFolderName: string;
@@ -161,6 +162,7 @@ const DEFAULTS = {
     favoritesFile: "-Perso/Favoris.md",
     gradesFile: "École/_privé/Notes d'examen.md",
   },
+  finances: { planFile: null as string | null, reviewFile: null as string | null },
   school: {
     yearFolderPattern: "\\d+(ère|ème) année$",
     finishedFolderName: "_Terminés",
@@ -446,6 +448,10 @@ export function buildConfig(
       agendaFile: text("vault.agendaFile", merged.vault.agendaFile),
       favoritesFile: text("vault.favoritesFile", merged.vault.favoritesFile),
       gradesFile: text("vault.gradesFile", merged.vault.gradesFile),
+    },
+    finances: {
+      planFile: merged.finances.planFile === null ? null : text("finances.planFile", merged.finances.planFile),
+      reviewFile: merged.finances.reviewFile === null ? null : text("finances.reviewFile", merged.finances.reviewFile),
     },
     school: {
       yearFolderPattern: regex("school.yearFolderPattern", s.yearFolderPattern),
