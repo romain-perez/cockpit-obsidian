@@ -1,5 +1,5 @@
 // v2 interface: a home page made of tiles, and one page per app.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { hostOf } from "../../shared/favorites.ts";
 import type { PublicConfig } from "../../shared/types.ts";
 import { openNote, useApi } from "../api.ts";
@@ -22,8 +22,10 @@ import { ServersPage } from "./servers/ServersPage.tsx";
 import { ServersProvider } from "./servers/useServers.tsx";
 import { TasksPage } from "./tasks/TasksPage.tsx";
 import type { Page, Route } from "./routes.ts";
+import { placeOf } from "./swipe.ts";
 import { UndoProvider } from "./undo.tsx";
 import { useRoute } from "./useRoute.ts";
+import { useSwipe } from "./useSwipe.ts";
 
 const NAVIGATION: { page: Page; label: string; href: string }[] = [
   { page: "home", label: "Accueil", href: "#" },
@@ -81,10 +83,13 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
       .slice(0, 3)
       .map((f) => ({ title: f.name, detail: hostOf(f.url), url: f.url }));
   const [searching, setSearching] = useState(false);
+  const { neighbour, current, beside, bubble } = useSwipe(page);
 
   useEffect(() => {
-    if (page === "jarvis") return; // opens on the last message
-    scrollTo(0, 0); // in braces: recent browsers return a promise, which React would take for a cleanup function
+    // Opens on the last message (already drawn when the page came with a swipe)
+    if (page === "jarvis") document.querySelector(".messages-end")?.scrollIntoView({ block: "end" });
+    else scrollTo(0, 0);
+    // no "return" above: recent browsers return a promise, which React would take for a cleanup function
   }, [page]);
 
   // "/" or Ctrl+K: search
@@ -122,39 +127,51 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
     void jarvis.ask(question);
   };
 
+  const show = (page: Page) =>
+    page === "agenda" ? (
+      <AgendaPage date={date} add={add} />
+    ) : page === "tasks" ? (
+      <TasksPage />
+    ) : page === "school" ? (
+      <SchoolPage tab={tab} />
+    ) : page === "projects" ? (
+      <ProjectsPage tab={tab} />
+    ) : page === "notes" ? (
+      <NotesPage tab={tab} />
+    ) : page === "servers" ? (
+      <ServersPage />
+    ) : page === "favorites" ? (
+      <FavoritesPage />
+    ) : page === "finances" ? (
+      <FinancesPage tab={tab} />
+    ) : page === "devices" ? (
+      <DevicesPage />
+    ) : page === "apps" ? (
+      <AppsPage onSearch={() => setSearching(true)} />
+    ) : page === "jarvis" ? (
+      <JarvisPage />
+    ) : (
+      <HomePage organizing={page === "organize"} onSearch={() => setSearching(true)} />
+    );
+
   return (
     <>
       <a className="skip" href="#content" onClick={(e) => (e.preventDefault(), document.getElementById("content")?.focus())}>
         Aller au contenu
       </a>
-      <div className={`shell page-${page}${OWN_HEADER.has(page) ? " own-header" : ""}`} id="content" tabIndex={-1}>
-        {page === "agenda" ? (
-          <AgendaPage date={date} add={add} />
-        ) : page === "tasks" ? (
-          <TasksPage />
-        ) : page === "school" ? (
-          <SchoolPage tab={tab} />
-        ) : page === "projects" ? (
-          <ProjectsPage tab={tab} />
-        ) : page === "notes" ? (
-          <NotesPage tab={tab} />
-        ) : page === "servers" ? (
-          <ServersPage />
-        ) : page === "favorites" ? (
-          <FavoritesPage />
-        ) : page === "finances" ? (
-          <FinancesPage tab={tab} />
-        ) : page === "devices" ? (
-          <DevicesPage />
-        ) : page === "apps" ? (
-          <AppsPage onSearch={() => setSearching(true)} />
-        ) : page === "jarvis" ? (
-          <JarvisPage />
-        ) : (
-          <HomePage organizing={page === "organize"} onSearch={() => setSearching(true)} />
-        )}
-      </div>
+      {(neighbour ? [page, neighbour] : [page]).map((shown) => (
+        // "home" for both: the same page, arranged or not. The neighbour keeps its element once it becomes the page.
+        <div
+          key={shown === "organize" ? "home" : shown}
+          ref={shown === page ? current : beside}
+          className={`shell page-${shown}${OWN_HEADER.has(shown) ? " own-header" : ""}${shown === page ? "" : " neighbour"}`}
+          {...(shown === page ? { id: "content", tabIndex: -1 } : { inert: true })}
+        >
+          {show(shown)}
+        </div>
+      ))}
       <nav className="navigation" aria-label="Navigation">
+        <span ref={bubble} className="bubble" style={{ "--at": placeOf(page) } as CSSProperties} />
         {NAVIGATION.map((item) => (
           <a key={item.page} href={item.href} aria-current={item.page === page ? "page" : undefined}>
             {item.label}

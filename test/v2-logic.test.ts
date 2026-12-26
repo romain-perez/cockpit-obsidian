@@ -12,6 +12,7 @@ import type { AgendaEvent, CalendarDay } from "../shared/types.ts";
 import { monthDays, upcomingEvents } from "../src/v2/agenda/upcoming.ts";
 import { isEmbedded } from "../src/v2/embedded.ts";
 import { parseRoute } from "../src/v2/routes.ts";
+import { goesThrough, intentOf, neighbourOf, pagePosition, stretchAt } from "../src/v2/swipe.ts";
 import { createTestVault } from "./helpers.ts";
 
 const FRIDAY = "2026-12-25";
@@ -203,4 +204,29 @@ test("embedded: only inside another app, not in a browser nor from the home scre
     isEmbedded("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36", false),
     false,
   );
+});
+
+test("swipe: the page beside, a clear direction, and when it stays", () => {
+  assert.equal(neighbourOf("home", -5), "apps");
+  assert.equal(neighbourOf("home", 5), null);
+  assert.equal(neighbourOf("jarvis", 5), "apps");
+  assert.equal(neighbourOf("organize", -5), null);
+  assert.equal(neighbourOf("finances", 5), "home"); // an app stands where "Applis" is
+  assert.equal(neighbourOf("finances", -5), "jarvis");
+
+  assert.equal(intentOf(6, 2), null);
+  assert.equal(intentOf(-20, 5), "swipe");
+  assert.equal(intentOf(20, 18), "scroll"); // diagonal: the page scrolls
+
+  assert.equal(pagePosition(-100, 400, false), -100);
+  assert.equal(pagePosition(-900, 400, false), -400);
+  assert.ok(pagePosition(100, 400, true) < 30); // nothing there: it resists
+
+  assert.equal(goesThrough(-100, 400, 0), false);
+  assert.equal(goesThrough(-160, 400, 0), true);
+  assert.equal(goesThrough(-60, 400, -0.8), true); // flick
+  assert.equal(goesThrough(-300, 400, 0.8), false); // flick back
+
+  assert.equal(stretchAt(1), 1);
+  assert.ok(stretchAt(1.5) > 1.2);
 });
