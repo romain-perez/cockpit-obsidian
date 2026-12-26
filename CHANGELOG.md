@@ -4,6 +4,11 @@ Les versions suivent [SemVer](https://semver.org/lang/fr/) : `Y` pour une nouvel
 
 ## [Non publié]
 
+- Ajouté : app **Favoris**, dans une note du vault (`vault.favoritesFile`, créée au premier ajout) qui reste modifiable à la main.
+  - Un seul champ pour chercher ou coller une adresse à ajouter ; nom proposé d'après l'adresse ; groupes ; ordre avec les flèches ou en glissant ; suppression annulable.
+  - Les favoris marqués d'une étoile sont sur l'accueil. `Ctrl K` les trouve aussi, avant les notes.
+  - Seules les adresses `http` et `https` sont acceptées. Les initiales sont dessinées sur place : aucun site n'est contacté pour une icône.
+
 - Modifié : **la nouvelle interface remplace l'ancienne**, à l'adresse principale. `/v2` y mène, et les anciennes adresses (`#today/calendar`, `#school/stats`…) ouvrent la page équivalente. L'ancienne interface reste dans le plugin Obsidian.
 - Corrigé : même en-tête (date, menu, recherche, heure) sur l'accueil, Organiser et Applis : le menu ne se décale plus.
 

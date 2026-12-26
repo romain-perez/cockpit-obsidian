@@ -157,7 +157,8 @@ svg {
   /* What can be clicked as a whole lights up */
   .tiles .tile:not(.hero):has(> h2 > a:hover, > .tile-part:hover),
   .project:hover,
-  a.app:hover {
+  a.app:hover,
+  a.favorite:hover {
     background: color-mix(in srgb, var(--tile-raised) 55%, var(--tile));
   }
   .navigation a:hover,
@@ -1142,6 +1143,106 @@ dd {
 .journal a {
   font-weight: 500;
   text-decoration: none;
+}
+
+.to-left {
+  margin-right: auto;
+}
+
+/* favorites */
+.favorites {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.favorites .quick-add {
+  order: 0;
+}
+.edit {
+  min-width: 92px; /* same place whether it says Modifier or Terminé */
+  background: var(--tile);
+  color: var(--text-soft);
+}
+.edit[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--text);
+}
+.favorite-groups {
+  display: grid;
+  gap: 12px;
+}
+.favorite-groups .tile {
+  gap: 4px;
+  padding: 14px 16px 8px;
+}
+.favorite {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px; /* the same in both modes: nothing jumps */
+  margin: 0 -8px;
+  padding: 0 8px;
+  border-radius: var(--radius-control);
+  text-decoration: none;
+}
+div.favorite {
+  gap: 6px;
+}
+.favorite .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+div.favorite .name {
+  padding-left: 6px;
+}
+.favorite small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-muted);
+}
+.favorite .button {
+  padding: 0;
+}
+.star {
+  display: grid;
+  color: var(--accent);
+}
+.monogram {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tile-raised);
+  font-size: 19px;
+  font-weight: 500;
+}
+.tone-0 {
+  color: var(--tone-0);
+}
+.tone-1 {
+  color: var(--tone-1);
+}
+.tone-2 {
+  color: var(--tone-2);
+}
+.tone-3 {
+  color: var(--tone-3);
+}
+.tone-4 {
+  color: var(--tone-4);
+}
+.tone-5 {
+  color: var(--tone-5);
+}
+.tone-6 {
+  color: var(--tone-6);
 }
 
 /* jarvis */
@@ -2209,6 +2310,44 @@ button.more {
   }
   .page-servers .app-page {
     position: relative;
+  }
+  .favorites {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    gap: 22px 14px;
+  }
+  .favorites > :not(.agenda-head, .quick-add, .dialog) {
+    grid-column: 1 / -1;
+  }
+  .favorites .edit {
+    grid-column: 4;
+  }
+  .favorites .agenda-head .action {
+    grid-column: 5;
+  }
+  .favorites .under-tile {
+    justify-self: center;
+  }
+  .edit {
+    min-width: 104px;
+  }
+  .favorite-groups {
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+  .favorite-groups .tile {
+    gap: 8px;
+    padding: 20px 22px 14px;
+  }
+  .favorite {
+    height: 58px;
+  }
+  div.favorite {
+    cursor: grab;
+  }
+  .dragged {
+    opacity: 0.4;
   }
   /* conversation: as tall as the window, only the messages scroll */
   .messages-end {

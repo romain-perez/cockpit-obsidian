@@ -1,11 +1,15 @@
 // v2 interface: a home page made of tiles, and one page per app.
 import { useEffect, useState } from "react";
+import { hostOf } from "../../shared/favorites.ts";
 import type { PublicConfig } from "../../shared/types.ts";
 import { openNote, useApi } from "../api.ts";
 import { Search } from "../components/Search.tsx";
 import { ConfigContext } from "../config.tsx";
 import { AgendaPage } from "./agenda/AgendaPage.tsx";
 import { AppsPage } from "./AppsPage.tsx";
+import { FavoritesPage } from "./favorites/FavoritesPage.tsx";
+import { matchFavorites } from "./favorites/favorites.ts";
+import { FavoritesProvider, useFavorites } from "./favorites/useFavorites.tsx";
 import { HomePage } from "./home/HomePage.tsx";
 import { JarvisPage } from "./jarvis/JarvisPage.tsx";
 import { JarvisProvider, useJarvis } from "./jarvis/useJarvis.tsx";
@@ -27,7 +31,7 @@ const NAVIGATION: { page: Page; label: string; href: string }[] = [
 ];
 
 /** Pages with a header of their own: on a wide screen it replaces the navigation. */
-const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers", "jarvis"]);
+const OWN_HEADER: ReadonlySet<Page> = new Set(["agenda", "tasks", "school", "projects", "notes", "servers", "jarvis", "favorites"]);
 
 export default function App() {
   const { data: config, error } = useApi<PublicConfig>("/api/config");
@@ -36,7 +40,9 @@ export default function App() {
     <ConfigContext.Provider value={config}>
       <ServersProvider enabled={config.servers}>
         <UndoProvider>
-          <Shell jarvisEnabled={config.jarvis} />
+          <FavoritesProvider>
+            <Shell jarvisEnabled={config.jarvis} />
+          </FavoritesProvider>
         </UndoProvider>
       </ServersProvider>
     </ConfigContext.Provider>
@@ -54,6 +60,12 @@ function Shell({ jarvisEnabled }: { jarvisEnabled: boolean }) {
 
 function Pages({ route: { page, tab, date, add } }: { route: Route }) {
   const jarvis = useJarvis();
+  const { favorites } = useFavorites();
+  /** Sites offered by the search, before the notes. */
+  const findLinks = (query: string) =>
+    matchFavorites(favorites ?? [], query)
+      .slice(0, 3)
+      .map((f) => ({ title: f.name, detail: hostOf(f.url), url: f.url }));
   const [searching, setSearching] = useState(false);
 
   useEffect(() => {
@@ -113,6 +125,8 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
           <NotesPage tab={tab} />
         ) : page === "servers" ? (
           <ServersPage />
+        ) : page === "favorites" ? (
+          <FavoritesPage />
         ) : page === "apps" ? (
           <AppsPage onSearch={() => setSearching(true)} />
         ) : page === "jarvis" ? (
@@ -128,7 +142,7 @@ function Pages({ route: { page, tab, date, add } }: { route: Route }) {
           </a>
         ))}
       </nav>
-      {searching && <Search onClose={() => setSearching(false)} {...(jarvis.enabled ? { onAsk } : {})} />}
+      {searching && <Search onClose={() => setSearching(false)} findLinks={findLinks} {...(jarvis.enabled ? { onAsk } : {})} />}
     </>
   );
 }

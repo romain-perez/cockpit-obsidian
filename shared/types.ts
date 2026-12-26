@@ -1,6 +1,8 @@
 // Data contract between the server and the browser.
 // Field names are in English; the values meant for the user (titles, labels, details) are in French.
 
+import type { Favorite } from "./favorites.ts";
+
 // ---------------------------------------------------------------- configuration
 
 /** Configuration exposed to the browser (no secrets, no absolute paths). */
@@ -349,6 +351,13 @@ export interface ScheduleSource {
   online: boolean;
   updatedAt: string | null;
   error: string | null;
+}
+
+// ---------------------------------------------------------------- favorites
+
+export interface FavoritesData {
+  favorites: Favorite[]; // in the order of the note
+  link: string | null; // opens the note in Obsidian; null: no note yet
 }
 
 // ---------------------------------------------------------------- Jarvis

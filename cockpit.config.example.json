@@ -19,6 +19,7 @@
     "journalFolder": "Assistant/Journal", // une note AAAA-MM-JJ.md par jour
     "projectsFolder": "Assistant/Projets", // une fiche par projet (voir « projects » plus bas)
     "agendaFile": "Perso/Agenda.md", // créée au premier rendez-vous ajouté (seule note écrite par le Cockpit)
+    "favoritesFile": "Perso/Favoris.md", // créée au premier favori ajouté
     "gradesFile": "École/_privé/Notes d'examen.md"
   },
 

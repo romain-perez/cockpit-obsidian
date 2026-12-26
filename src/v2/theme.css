@@ -24,6 +24,14 @@
   --line: #5a3fa8;
   --blue: #8fb8ff;
   --pink: #dd9cf0;
+  /* initials of the favorites */
+  --tone-0: #b79bff;
+  --tone-1: #8fb8ff;
+  --tone-2: #dd9cf0;
+  --tone-3: #7fe0a5;
+  --tone-4: #ffb27a;
+  --tone-5: #7dd3fc;
+  --tone-6: #f5d06b;
   --danger: #ff7a85; /* real problems only */
   --danger-soft: #ffb3ba;
   --alert: #5c1526;

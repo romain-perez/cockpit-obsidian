@@ -75,6 +75,7 @@ export interface Config {
     journalFolder: string;
     projectsFolder: string;
     agendaFile: string;
+    favoritesFile: string;
     gradesFile: string;
   };
   school: {
@@ -157,6 +158,7 @@ const DEFAULTS = {
     journalFolder: "-Perso/Claude/Journal",
     projectsFolder: "-Perso/Claude/Projets",
     agendaFile: "-Perso/Agenda.md",
+    favoritesFile: "-Perso/Favoris.md",
     gradesFile: "École/_privé/Notes d'examen.md",
   },
   school: {
@@ -442,6 +444,7 @@ export function buildConfig(
       journalFolder: folder("vault.journalFolder", merged.vault.journalFolder),
       projectsFolder: folder("vault.projectsFolder", merged.vault.projectsFolder),
       agendaFile: text("vault.agendaFile", merged.vault.agendaFile),
+      favoritesFile: text("vault.favoritesFile", merged.vault.favoritesFile),
       gradesFile: text("vault.gradesFile", merged.vault.gradesFile),
     },
     school: {
