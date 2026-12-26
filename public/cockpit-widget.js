@@ -18,14 +18,16 @@ const RED = {
 const REFRESH_MINUTES = 15;
 const STALE_MINUTES = 60;
 const KEY_NAME = "cockpit-widget-key";
+// What a tap on a widget opens, chosen in the menu of the script.
+const TAP_NAME = "cockpit-widget-tap";
+const TAPS = { browser: "le navigateur", scriptable: "Scriptable, en plein écran", app: "l'app, par le raccourci" };
 // iOS only opens a web app of the home screen through Shortcuts: this one opens webapp://<address of the Cockpit>.
 // It always lands on the home page, so the script first tells the Cockpit which page to go to.
-// Chosen in the menu of the script; otherwise, a tap opens the page in the default browser.
 const SHORTCUT = "Ouvrir Cockpit";
-const SHORTCUT_NAME = "cockpit-widget-shortcut";
 
 // ---------------------------------------------------------------- access and data
 
+const tapChoice = () => (Keychain.contains(TAP_NAME) ? Keychain.get(TAP_NAME) : "browser");
 const savedKey = () => (Keychain.contains(KEY_NAME) ? Keychain.get(KEY_NAME) : null);
 
 async function call(path, body) {
@@ -204,9 +206,8 @@ function base({ at }, now, { page, flames, until }) {
   widget.setPadding(14, 18, 13, 18);
   if (flames) widget.backgroundImage = flameBackground(flames);
   else widget.backgroundColor = new Color(RED.tile);
-  widget.url = Keychain.contains(SHORTCUT_NAME)
-    ? `${URLScheme.forRunningScript()}?page=${page}` // see openPage()
-    : `${SERVER}/#${page}`;
+  // Otherwise the script runs again: see openPage()
+  widget.url = tapChoice() === "browser" ? `${SERVER}/#${page}` : `${URLScheme.forRunningScript()}?page=${page}`;
 
   let age = "";
   if (at && now.getTime() - at > STALE_MINUTES * 60000) {
@@ -538,22 +539,47 @@ async function choose() {
   alert.title = "Voir quel widget ?";
   const names = Object.keys(NAMES);
   names.forEach((name) => alert.addAction(name));
-  const shortcut = Keychain.contains(SHORTCUT_NAME);
-  alert.addAction(shortcut ? "Ouvrir plutôt dans le navigateur" : `Ouvrir avec le raccourci « ${SHORTCUT} »`);
+  alert.addAction(`Au toucher : ${TAPS[tapChoice()]}`);
   alert.addCancelAction("Fermer");
   const choice = await alert.presentSheet();
   if (choice !== names.length) return names[choice];
-  if (shortcut) Keychain.remove(SHORTCUT_NAME);
-  else Keychain.set(SHORTCUT_NAME, "yes");
+  await chooseTap();
   return choose();
 }
 
-/** After a tap on a widget, when the shortcut is chosen. Without network the app still opens, on its home page. */
+async function chooseTap() {
+  const alert = new Alert();
+  alert.title = "Ouvrir une page dans…";
+  alert.message = `Le raccourci s'appelle « ${SHORTCUT} ».`;
+  const taps = Object.keys(TAPS);
+  taps.forEach((tap) => alert.addAction(TAPS[tap]));
+  alert.addCancelAction("Annuler");
+  const choice = await alert.presentSheet();
+  if (choice !== -1) Keychain.set(TAP_NAME, taps[choice]);
+}
+
+/** After a tap on a widget. */
 async function openPage(page) {
+  if (tapChoice() === "app") {
+    // Without network the app still opens, on its home page
+    try {
+      await call("/api/widgets/open", { page });
+    } catch {}
+    Safari.open(`shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}`);
+    return;
+  }
+  const view = new WebView();
   try {
-    await call("/api/widgets/open", { page });
-  } catch {}
-  Safari.open(`shortcuts://run-shortcut?name=${encodeURIComponent(SHORTCUT)}`);
+    await view.loadURL(`${SERVER}/#${page}`);
+  } catch {
+    const alert = new Alert();
+    alert.title = "Cockpit injoignable";
+    alert.message = "Vérifie que Tailscale est allumé.";
+    alert.addCancelAction("Fermer");
+    await alert.presentAlert();
+    return;
+  }
+  await view.present(true);
 }
 
 if (config.runsInWidget) Script.setWidget(await build(String(args.widgetParameter ?? "")));

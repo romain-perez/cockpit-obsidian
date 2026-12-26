@@ -16,13 +16,13 @@ interface Options {
   files?: Map<string, string>;
   now?: Date;
   parameter?: string;
-  shortcut?: boolean;
+  tap?: "app" | "scriptable";
   tapped?: string;
 }
 /** Runs the script as a widget; returns the texts drawn, the files kept and the widget. */
 async function draw(
   answer: unknown,
-  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple", shortcut = false, tapped }: Options = {},
+  { status = 200, offline = false, files = new Map(), now = NOW, parameter = "agenda simple", tap, tapped }: Options = {},
 ) {
   const texts: string[] = [];
   let shown: any = null;
@@ -61,10 +61,21 @@ async function draw(
     Date: FakeDate,
     config: { runsInWidget: !tapped },
     URLScheme: { forRunningScript: () => "scriptable:///run/Cockpit" },
+    WebView: class {
+      async loadURL(url: string) {
+        opened = url;
+      }
+      async present(full: boolean) {
+        if (full) opened += " full screen";
+      }
+    },
     Safari: { open: (url: string) => (opened = url) },
     args: { widgetParameter: parameter, queryParameters: { page: tapped } },
     Script: { setWidget: (w: unknown) => (shown = w), complete() {} },
-    Keychain: { contains: (name: string) => name === "cockpit-widget-key" || shortcut, get: () => "key" },
+    Keychain: {
+      contains: (name: string) => name === "cockpit-widget-key" || Boolean(tap),
+      get: (name: string) => (name === "cockpit-widget-key" ? "key" : tap),
+    },
     FileManager: {
       local: () => ({
         joinPath: (a: string, b: string) => `${a}/${b}`,
@@ -121,7 +132,7 @@ test("phone widget: next event, the two after it, nothing that is over", async (
   assert.equal(texts.length, 7);
   assert.equal(calls[0].headers.authorization, "Bearer key");
   assert.ok(widget.url.endsWith("/#agenda"));
-  const { widget: other } = await draw(EVENTS, { shortcut: true });
+  const { widget: other } = await draw(EVENTS, { tap: "scriptable" });
   assert.equal(other.url, "scriptable:///run/Cockpit?page=agenda");
   assert.equal(widget.refreshAfterDate.getTime() - NOW.getTime(), 15 * 60_000);
 });
@@ -261,11 +272,14 @@ test("phone widget: what the server keeps of each page", () => {
 });
 
 test("phone widget: a tap tells the page to the Cockpit, then opens the app through the shortcut", async () => {
-  const { calls, opened } = await draw({ ok: true }, { tapped: "finances" });
+  const { calls, opened } = await draw({ ok: true }, { tapped: "finances", tap: "app" });
   assert.ok(calls[0].url.endsWith("/api/widgets/open"));
   assert.deepEqual(JSON.parse(calls[0].body), { page: "finances" });
   assert.equal(opened, "shortcuts://run-shortcut?name=Ouvrir%20Cockpit");
-  assert.ok((await draw({}, { tapped: "finances", offline: true })).opened); // the app opens anyway
+  const inside = await draw({}, { tapped: "finances", tap: "scriptable" });
+  assert.ok(inside.opened.endsWith("/#finances full screen"));
+  assert.equal(inside.calls.length, 0);
+  assert.ok((await draw({}, { tapped: "finances", tap: "app", offline: true })).opened); // the app opens anyway
 
   const routes = new Map<string, (request: any) => unknown>();
   widgetsModule.registerRoutes({ get() {}, post: (path, handler) => routes.set(path, handler) });
