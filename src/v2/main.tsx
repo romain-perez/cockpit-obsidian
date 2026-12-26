@@ -8,6 +8,11 @@ import "./theme.css";
 import "./styles.css";
 import App from "./App.tsx";
 import { DeviceGate } from "./devices/DeviceGate.tsx";
+import { isEmbedded } from "./embedded.ts";
+
+// Leaves room for the buttons of Scriptable (styles.css)
+const { standalone = false } = navigator as Navigator & { standalone?: boolean };
+document.documentElement.classList.toggle("embedded", isEmbedded(navigator.userAgent, standalone));
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

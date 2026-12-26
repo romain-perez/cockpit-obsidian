@@ -10,6 +10,7 @@ import { changeTile, completeLayout, moveTile, parseLayout, placeTile, type Home
 import { parseQuickAdd } from "../shared/quick-add.ts";
 import type { AgendaEvent, CalendarDay } from "../shared/types.ts";
 import { monthDays, upcomingEvents } from "../src/v2/agenda/upcoming.ts";
+import { isEmbedded } from "../src/v2/embedded.ts";
 import { parseRoute } from "../src/v2/routes.ts";
 import { createTestVault } from "./helpers.ts";
 
@@ -191,4 +192,15 @@ test("addresses: pages, tabs, days, and those of the former interface", () => {
     "#personal": "notes folders",
   };
   for (const [hash, expected] of Object.entries(former)) assert.equal(route(hash).slice(0, 2).filter(Boolean).join(" "), expected, hash);
+});
+
+test("embedded: only inside another app, not in a browser nor from the home screen", () => {
+  const webView = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+  assert.equal(isEmbedded(webView, false), true);
+  assert.equal(isEmbedded(webView, true), false); // same name, but opened by its icon
+  assert.equal(isEmbedded(`${webView} FxiOS/145.0 Safari/605.1.15`, false), false);
+  assert.equal(
+    isEmbedded("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0 Safari/537.36", false),
+    false,
+  );
 });
