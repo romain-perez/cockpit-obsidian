@@ -32,6 +32,12 @@
   --tone-4: #ffb27a;
   --tone-5: #7dd3fc;
   --tone-6: #f5d06b;
+  /* where money goes: distinct for color-blind eyes too, checked on --tile */
+  --money-charge: #7f5be6;
+  --money-bill: #e76624;
+  --money-saved: #00a888;
+  --money-repaid: #dd6fc0;
+  --money-free: #5b5270;
   --danger: #ff7a85; /* real problems only */
   --danger-soft: #ffb3ba;
   --alert: #5c1526;

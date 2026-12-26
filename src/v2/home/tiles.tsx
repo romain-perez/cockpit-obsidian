@@ -5,6 +5,7 @@ import type { SchoolData, TodayData } from "../../../shared/types.ts";
 import { dayName, hour } from "../format.ts";
 import { parseDate } from "../../utils.ts";
 import { FavoritesTile } from "../favorites/FavoritesTile.tsx";
+import { FinancesTile } from "../finances/FinancesTile.tsx";
 import { JarvisTile } from "../jarvis/JarvisTile.tsx";
 import { ServersTile } from "../servers/ServersTile.tsx";
 import { useTaskCheck } from "../tasks/useTaskCheck.ts";
@@ -125,9 +126,7 @@ function ProjectsTile({ today }: TileProps) {
   );
 }
 
-// ---------------------------------------------------------------- finances and the others to come
-
-const soon = (text: string) => () => <p className="muted">{text}</p>;
+// ---------------------------------------------------------------- list
 
 /** In the default order. The agenda is not here: it is always the main tile. */
 export const TILES: readonly TileDefinition[] = [
@@ -135,7 +134,7 @@ export const TILES: readonly TileDefinition[] = [
   { id: "school", name: "École", color: "blue", href: "#school", size: "small", content: SchoolTile },
   { id: "tasks", name: "À faire", color: "text", href: "#tasks", size: "wide", content: TasksTile },
   { id: "projects", name: "Projets", color: "pink", href: "#projects", size: "small", content: ProjectsTile },
-  { id: "finances", name: "Finances", color: "accent", size: "small", content: soon("Reste du mois, quand le module existera") },
+  { id: "finances", name: "Finances", color: "accent", href: "#finances", size: "small", content: FinancesTile },
   { id: "favorites", name: "Favoris", color: "blue", href: "#favorites", size: "wide", content: FavoritesTile },
   {
     id: "jarvis",

@@ -161,6 +161,31 @@ svg {
   a.favorite:hover {
     background: color-mix(in srgb, var(--tile-raised) 55%, var(--tile));
   }
+  .year a:hover {
+    background: color-mix(in srgb, var(--tile-raised) 70%, var(--tile));
+  }
+  .year a:hover .tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% - 30px);
+    left: 0;
+    display: block;
+    padding: 10px 14px;
+    border-radius: var(--radius-control);
+    background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--text);
+    font-size: 14px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .year a:nth-child(n + 7):hover .tip {
+    left: auto;
+    right: 0;
+  }
+  .flip:hover .flip-front {
+    filter: brightness(1.2);
+  }
   .navigation a:hover,
   .more:hover {
     color: var(--text);
@@ -1243,6 +1268,285 @@ div.favorite .name {
 }
 .tone-6 {
   color: var(--tone-6);
+}
+
+/* finances */
+.month-nav {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--tile);
+}
+.month-nav strong {
+  flex: 1;
+  text-align: center;
+}
+.month-nav .button {
+  background: none;
+  color: var(--accent);
+}
+.month-nav [aria-disabled="true"] {
+  visibility: hidden;
+}
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.money-figure {
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1;
+}
+.tile .money-figure > small {
+  display: inline;
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--accent-soft);
+}
+.money-charge {
+  --money: var(--money-charge);
+}
+.money-bill {
+  --money: var(--money-bill);
+}
+.money-saved {
+  --money: var(--money-saved);
+}
+.money-repaid {
+  --money: var(--money-repaid);
+}
+.money-free {
+  --money: var(--money-free);
+}
+
+/* the year: one column per month, which is also the way to choose it */
+.year {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: 168px;
+}
+.year a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  border-radius: 10px;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+.year a[aria-current] {
+  background: var(--tile-raised);
+  color: var(--text);
+}
+.year .plot {
+  flex: 1;
+  width: min(20px, 70%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 8px;
+}
+.year .stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+.year i {
+  flex-basis: 0;
+  min-height: 2px;
+  background: var(--money);
+}
+.year i:last-child {
+  border-radius: 4px 4px 0 0;
+}
+.year .label {
+  padding-bottom: 6px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.year .long {
+  display: none;
+}
+.year .tip {
+  display: none;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+.legend li,
+.money-lines h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--money);
+}
+
+/* every month is laid out at the same place, only one is visible: the tiles keep the height of the longest */
+.month-layers {
+  display: grid;
+}
+.month-layers > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.month-layers > [aria-hidden="true"] {
+  display: none;
+}
+.to-pay label > span {
+  flex: 1;
+}
+.to-pay .amount {
+  flex: none;
+}
+.to-pay small {
+  display: block;
+}
+.split {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  margin: 2px 0 12px;
+}
+.split i {
+  flex-basis: 0;
+  min-width: 3px;
+  background: var(--money);
+}
+.split i:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.split i:last-child {
+  border-radius: 0 4px 4px 0;
+}
+.split i:only-child {
+  border-radius: 4px;
+}
+.money-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.money-lines h3 {
+  font-size: inherit;
+}
+.money-lines h3 .amount {
+  margin-left: auto;
+}
+.money-lines p {
+  padding-left: 18px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.debts {
+  /* one line per person */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.debts small {
+  display: block;
+}
+.money-gauge {
+  height: 8px;
+  margin-top: 5px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--tile-raised);
+}
+.money-gauge i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--money);
+}
+.tip-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tip-line .amount {
+  margin-left: auto;
+  padding-left: 16px;
+}
+.under-links {
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+}
+
+/* a card to turn over, like in a game of Memory */
+.flip {
+  flex: 1;
+  min-height: 104px;
+  margin: 0;
+  padding: 0;
+  border-radius: 14px;
+  perspective: 900px;
+  text-align: left;
+}
+.flip-card {
+  position: relative;
+  display: block;
+  height: 100%;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+.flip[aria-expanded="true"] .flip-card {
+  transform: rotateY(180deg);
+}
+.flip-front,
+.flip-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-front {
+  align-items: center;
+  background: var(--hero);
+  color: var(--accent-soft);
+}
+.flip-front span {
+  position: relative;
+}
+.flip-front .shadow {
+  right: -30px;
+  height: 90%;
+}
+.flip-back {
+  padding: 8px 12px;
+  background: var(--tile-raised);
+  transform: rotateY(180deg);
+}
+.flip-back > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.flip-back small {
+  color: var(--text-soft);
 }
 
 /* jarvis */
@@ -2348,6 +2652,32 @@ button.more {
   }
   .dragged {
     opacity: 0.4;
+  }
+  .month-nav {
+    width: 280px;
+    margin-left: auto;
+  }
+  .month-nav .button {
+    min-height: 52px;
+  }
+  .finances .hero {
+    min-height: 0;
+  }
+  .money-figure {
+    font-size: 72px;
+  }
+  .debts small {
+    display: inline;
+  }
+  .year .long {
+    display: inline;
+  }
+  .year .short {
+    display: none;
+  }
+  .month-layers > [aria-hidden="true"] {
+    display: block;
+    visibility: hidden;
   }
   /* conversation: as tall as the window, only the messages scroll */
   .messages-end {

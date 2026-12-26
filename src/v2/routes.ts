@@ -1,5 +1,18 @@
 // Addresses of the interface: #agenda/2026-12-27, #school/grades, #apps… (nothing: the home page).
-const PAGES = ["home", "agenda", "tasks", "school", "projects", "notes", "servers", "favorites", "apps", "jarvis", "organize"] as const;
+const PAGES = [
+  "home",
+  "agenda",
+  "tasks",
+  "school",
+  "projects",
+  "notes",
+  "servers",
+  "favorites",
+  "finances",
+  "apps",
+  "jarvis",
+  "organize",
+] as const;
 export type Page = (typeof PAGES)[number];
 
 export interface Route {

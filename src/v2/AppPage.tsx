@@ -13,10 +13,12 @@ interface Props<T extends string> {
   title: string;
   tabs?: readonly Tab<T>[];
   active?: T;
+  /** At the end of the header line. */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
-export const AppPage = <T extends string>({ page, title, tabs, active, children }: Props<T>) => (
+export const AppPage = <T extends string>({ page, title, tabs, active, actions, children }: Props<T>) => (
   <main className="app-page">
     <header className="page-head">
       <a className="button back" href="#apps" aria-label="Retour aux applis">
@@ -33,6 +35,7 @@ export const AppPage = <T extends string>({ page, title, tabs, active, children 
           ))}
         </nav>
       )}
+      {actions}
     </header>
     {children}
   </main>

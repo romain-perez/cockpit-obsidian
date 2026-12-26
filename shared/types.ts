@@ -2,6 +2,7 @@
 // Field names are in English; the values meant for the user (titles, labels, details) are in French.
 
 import type { Favorite } from "./favorites.ts";
+import type { FinanceMonth, FinanceReview } from "./finances.ts";
 
 // ---------------------------------------------------------------- configuration
 
@@ -358,6 +359,29 @@ export interface ScheduleSource {
 export interface FavoritesData {
   favorites: Favorite[]; // in the order of the note
   link: string | null; // opens the note in Obsidian; null: no note yet
+}
+
+// ---------------------------------------------------------------- finances
+
+export interface FinancesData {
+  today: string;
+  months: FinanceMonth[];
+  reviews: FinanceReview[];
+  canReview: boolean; // the note of the reviews exists
+  planFile: string | null;
+  reviewFile: string | null;
+  problem: string | null; // why there is no month to show
+}
+
+/** Other side of the home tile. */
+export interface FinancesSummary {
+  problem: string | null;
+  month: {
+    name: string;
+    end: string;
+    living: number | null;
+    next: { label: string; amount: number; due: string | null } | null;
+  } | null;
 }
 
 // ---------------------------------------------------------------- Jarvis

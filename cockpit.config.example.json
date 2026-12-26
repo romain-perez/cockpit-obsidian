@@ -23,6 +23,12 @@
     "gradesFile": "École/_privé/Notes d'examen.md"
   },
 
+  "finances": {
+    // facultatif : format des notes dans le README
+    "planFile": null, // « Perso/Finances/Plan.md » : un mois par section, avec les factures à cocher
+    "reviewFile": null // « Perso/Finances/Budget.md » : contient le tableau du suivi mensuel
+  },
+
   "school": {
     // Conventions des notes de modules (valeurs par défaut) :
     // "moduleNotePattern": "^-(M\\d+).*\\.md$",          note principale « -M295.md »
