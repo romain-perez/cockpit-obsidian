@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { test } from "node:test";
-import { buildConfig, ConfigError, deepMerge, expandHome, parseJsonc, publicConfig } from "../server/config.ts";
+import { buildConfig, ConfigError, deepMerge, expandHome, loadConfigFromDisk, parseJsonc, publicConfig } from "../server/config.ts";
 import { createTestVault } from "./helpers.ts";
 
 test("parseJsonc accepts comments and trailing commas, but keeps // inside strings", () => {
@@ -141,4 +142,14 @@ test("code roots: group name from the configuration, or the folder name", () => 
 test("expandHome only replaces a leading ~", () => {
   assert.ok(!expandHome("~/vault").startsWith("~"));
   assert.equal(expandHome("/a/~b"), "/a/~b");
+});
+
+test("without a configuration file, the vault given by the plugin is enough", () => {
+  const vault = createTestVault();
+  const env = { COCKPIT_VAULT: vault.config.vault.path, COCKPIT_EXCLUDED: "Travail| Archives/" };
+  const folders = buildConfig({}, { env }).config.vault.excludedFolders;
+  assert.ok(folders.includes("Travail/") && folders.includes("Archives/") && folders.includes(".obsidian/"));
+  // a file asked for by name must exist
+  assert.throws(() => loadConfigFromDisk({ ...env, COCKPIT_CONFIG: join(vault.config.vault.path, "missing.json") }), ConfigError);
+  vault.cleanup();
 });

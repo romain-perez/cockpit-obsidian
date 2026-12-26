@@ -59,12 +59,12 @@ Tout se règle dans **`cockpit.config.json`** (ignoré par git, commentaires `//
 | `drive`    | script de partage et adresse web du dossier partagé (facultatif)                                                           |
 | `desktop`  | ouverture d'Obsidian / VS Code et bascule de fenêtre sous Hyprland (facultatif)                                            |
 | `google`   | synchro Google Agenda (facultatif)                                                                                         |
-| `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda de la v2                     |
+| `agenda`   | `reminders` : rappels envoyés par un autre programme, affichés pour information dans l'agenda                              |
 | `jarvis`   | adresse et fichier du jeton de l'assistant Jarvis, qui donne l'état des serveurs et la conversation (désactivé par défaut) |
 | `servers`  | page Serveurs : noms des machines, services affichés, redémarrages possibles                                               |
-| `modules`  | modules de la plateforme v2 : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                                |
+| `modules`  | modules de la plateforme : actifs par défaut, `"<id>": { "enabled": false }` en coupe un                                   |
 
-Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT`.
+Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `COCKPIT_PORT`, `COCKPIT_VAULT` (suffit sans fichier de configuration), `COCKPIT_EXCLUDED` (dossiers jamais lus en plus, séparés par `|`).
 
 ### Conventions du vault (valeurs par défaut, modifiables)
 
@@ -83,7 +83,7 @@ Variables d'environnement : `COCKPIT_CONFIG` (autre fichier de configuration), `
 
 ## Dans Obsidian (facultatif)
 
-Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, en style « Hologramme », avec l'interface de la 1.5 (espaces et carrousel) : notes ouvertes directement dans Obsidian. Il passe par ce serveur pour les données et les actions. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
+Le plugin `extras/obsidian-plugin` affiche **tout le Cockpit** dans un onglet Obsidian, avec la même interface, et ouvre les notes directement. Il trouve le projet sur l'ordinateur et démarre le serveur s'il ne tourne pas déjà. Installation et utilisation : [extras/obsidian-plugin/README.md](extras/obsidian-plugin/README.md).
 
 ## Synchro Google Agenda (facultatif)
 
@@ -92,14 +92,14 @@ Le Cockpit crée deux calendriers (cours et perso) et les tient à jour ; un év
 1. Sur [console.cloud.google.com](https://console.cloud.google.com) : créer un projet, activer **Google Calendar API**, configurer l'écran de consentement (ajouter le champ d'application `…/auth/calendar.app.created`).
 2. Créer un identifiant **ID client OAuth → Application de bureau**, télécharger le JSON et l'enregistrer en `~/.config/cockpit/google-client.json` (`chmod 600`).
 3. Dans `cockpit.config.json` : `"google": { "enabled": true, … }`, redémarrer.
-4. Dans le Cockpit : **Aujourd'hui → Calendrier → Connecter Google**.
+4. Dans le Cockpit : **Agenda → Connecter Google**.
 
 Tant que l'application Google est en mode « test », le jeton expire après 7 jours : passer l'application en production (sans validation pour un usage personnel) pour ne plus avoir à se reconnecter.
 Fichiers dans `google.secretsFolder` (droits 600, jamais dans le vault ni dans le dépôt) : `google-client.json`, `google-token.json`, `google-calendars.json`, `google-phone-events.json`.
 
 ## Widget pour la barre Caelestia (facultatif)
 
-Pour les bureaux Hyprland avec [Caelestia](https://github.com/caelestia-dots/shell) : une pastille dans la barre (cours en cours ou prochain cours, salle, examen) et une bulle de détails. Installation et fonctionnement : [`extras/caelestia`](extras/caelestia/README.md).
+Pour les bureaux Hyprland avec [Caelestia](https://github.com/caelestia-dots/shell) : une pastille dans la barre (prochain rendez-vous, nombre de tâches, panne d'un serveur, test du lendemain) et une bulle de détails. Installation et fonctionnement : [`extras/caelestia`](extras/caelestia/README.md).
 
 ## Comment c'est construit
 
@@ -109,7 +109,7 @@ server/                 serveur Node (TypeScript exécuté directement, aucune d
   config.ts             lecture, valeurs par défaut et validation de cockpit.config.json
   core/                 safe-write (écritures sûres), dates, hachages stables, Markdown, HTTP,
                         contrat des modules (module.ts) et registre (registry.ts)
-  modules/              modules de la plateforme v2 (index.ts les liste) : agenda/ (note d'agenda, calendrier)
+  modules/              modules de la plateforme (index.ts les liste) : agenda/ (note d'agenda, calendrier)
   school/               horaire (.ics), modules, notes d'examen, données de l'espace École
   vault/                index du vault, recherche, perso, journal et activité
   projects/             fiches de projets et état git

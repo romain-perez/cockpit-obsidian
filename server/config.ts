@@ -3,7 +3,8 @@
 //   cockpit.config.json          your values (ignored by git) — copy cockpit.config.example.json
 //   COCKPIT_CONFIG=/path.json    use another configuration file
 //   COCKPIT_PORT=4321            override server.port
-//   COCKPIT_VAULT=~/vault        override vault.path
+//   COCKPIT_VAULT=~/vault        override vault.path (enough by itself: without a file, every other value is the default)
+//   COCKPIT_EXCLUDED="A|B"       folders never read, added to vault.excludedFolders
 //
 // Every value has a default except vault.path. The file is validated at startup: errors stop the
 // server with a clear message, optional features (drive, google, desktop) are switched off with a warning.
@@ -320,6 +321,13 @@ export function buildConfig(
   const merged = deepMerge(structuredClone(DEFAULTS), raw ?? {});
   if (env.COCKPIT_PORT) merged.server.port = Number(env.COCKPIT_PORT);
   if (env.COCKPIT_VAULT) merged.vault.path = env.COCKPIT_VAULT;
+  if (env.COCKPIT_EXCLUDED)
+    merged.vault.excludedFolders = [
+      ...merged.vault.excludedFolders,
+      ...env.COCKPIT_EXCLUDED.split("|")
+        .map((folder) => folder.trim())
+        .filter(Boolean),
+    ];
 
   const regex = (key: string, source: string, flags = ""): RegExp => {
     try {
@@ -604,6 +612,8 @@ export function buildConfig(
 export function loadConfigFromDisk(env: NodeJS.ProcessEnv = process.env): LoadResult {
   const file = env.COCKPIT_CONFIG ? resolve(expandHome(env.COCKPIT_CONFIG)) : resolve(PROJECT_ROOT, "cockpit.config.json");
   if (!existsSync(file)) {
+    // Started by the Obsidian plugin on a computer without configuration
+    if (env.COCKPIT_VAULT && !env.COCKPIT_CONFIG) return buildConfig({}, { env });
     throw new ConfigError([
       `fichier de configuration introuvable : ${file}`,
       "copie cockpit.config.example.json en cockpit.config.json et remplis au moins vault.path",

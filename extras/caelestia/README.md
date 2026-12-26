@@ -1,6 +1,6 @@
 # Widget Cockpit pour la barre Caelestia
 
-Facultatif. Ajoute à la barre de [Caelestia](https://github.com/caelestia-dots/shell) une pastille du Cockpit : cours en cours (heure de fin) ou prochain cours (jour et heure de début), salle, pastille rouge « Test » la veille et le jour d'un examen. Au survol, une bulle montre la progression du cours, les cours suivants, l'examen de la semaine et le nombre de tâches ; un clic ouvre le Cockpit.
+Facultatif. Ajoute à la barre de [Caelestia](https://github.com/caelestia-dots/shell) une pastille du Cockpit : prochain rendez-vous (jour et heure, ou heure de fin s'il a commencé), nombre de tâches, icône rouge si un serveur est en panne, pastille rouge « Test » la veille et le jour d'un examen. Les couleurs sont celles de la barre. Au survol, une bulle montre les prochains rendez-vous, les premières tâches et l'état des serveurs ; un clic ouvre le Cockpit.
 
 ## Installer
 
@@ -71,4 +71,4 @@ Retire la surcouche, l'entrée de `shell.json` et les unités systemd, puis rela
 
 ## Données
 
-La pastille lit `GET /api/widget` toutes les minutes : cours en cours (`now`, avec progression et minutes restantes), prochain cours (`next`), cours suivants (`following`), examen dans les 7 jours (`exam`) et nombre de tâches (`tasks`).
+La pastille lit `GET /api/widget` toutes les minutes : prochains rendez-vous (`events`), examen dans les 7 jours (`exam`), tâches (`tasks`) et état des serveurs (`servers`, vide si Jarvis n'est pas configuré).

@@ -11,7 +11,7 @@ import { checkReview, parsePlan, parseReviews, tickItem, writeReview } from "../
 import { chf, freeOf, incomeOf, livingOf, monthAt, nextItem, parseAmount, plannedSpending, spentOn } from "../shared/finances.ts";
 import type { FinancesData, FinancesSummary } from "../shared/types.ts";
 import { splitLabel } from "../shared/finances.ts";
-import { debtsOf, missingReview, partsOf, savingsOf } from "../src/v2/finances/finances.ts";
+import { debtsOf, missingReview, partsOf, savingsOf } from "../src/finances/finances.ts";
 import { createTestVault } from "./helpers.ts";
 
 const PLAN = `# Plan

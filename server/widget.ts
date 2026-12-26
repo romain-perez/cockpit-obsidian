@@ -1,97 +1,78 @@
-// Compact data for the desktop bar widget (extras/caelestia): current or next course, the following ones,
-// the next exam within a week and the number of tasks. Read every minute by the bar: keep it light.
+// Data of the desktop bar widget (extras/caelestia): next events, first tasks and state of the servers,
+// with the same rules as the home page. Read every minute by the bar: keep it light.
+import { failures, openAlerts, summary } from "../shared/servers-summary.ts";
+import type { ServersData, Task, WidgetData } from "../shared/types.ts";
+import type { Upcoming } from "../shared/upcoming.ts";
+import { upcomingEvents } from "../shared/upcoming.ts";
 import { config } from "./config.ts";
-import { addDays, daysBetween, relativeDayLabel, toIsoDate } from "./core/dates.ts";
-import { readAgenda } from "./modules/agenda/store.ts";
-import { modulesByCode } from "./school/modules.ts";
-import { blocksOfDay, readPeriods } from "./school/schedule.ts";
-import { courseMapper } from "./school/school-data.ts";
+import { addDays, daysBetween, relativeDayLabel, today } from "./core/dates.ts";
+import { buildCalendar } from "./modules/agenda/calendar.ts";
+import { readServers } from "./modules/servers/index.ts";
 import { buildToday } from "./today.ts";
-import type { Course, WidgetCourse, WidgetData } from "../shared/types.ts";
 
-const LOOKAHEAD_DAYS = 14;
-const FOLLOWING_COURSES = 3;
+const DAYS_AHEAD = 90; // like the main tile of the home page
+const MAX_ROWS = 4;
 const EXAM_WINDOW_DAYS = 7;
-
-const toMinutes = (clock: string) => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5));
 
 export interface WidgetInput {
   today: string; // "2026-11-18"
-  clock: string; // "14:55"
-  coursesOf: (date: string) => Course[];
-  exams: { title: string; date: string }[];
-  tasks: number;
-  url: string;
+  time: string; // "14:55"
+  events: Upcoming[]; // not finished yet, in order
+  tasks: Pick<Task, "title" | "when" | "severity">[];
+  servers: ServersData | null; // null: not followed
+}
+
+/** "ven. 20", with the month once the number alone could be another one: "ven. 20 févr." */
+function dayLabel(from: string, date: string): string {
+  const label = relativeDayLabel(from, date);
+  if (daysBetween(from, date) < 28) return label;
+  return `${label} ${new Date(`${date}T12:00:00`).toLocaleDateString("fr-CH", { month: "short" })}`;
 }
 
 /** Pure: used by tests. */
-export function widgetFrom({ today, clock, coursesOf, exams, tasks, url }: WidgetInput): WidgetData {
-  const now = toMinutes(clock);
-  const coming: WidgetCourse[] = [];
-  for (let offset = 0; offset <= LOOKAHEAD_DAYS && coming.length < FOLLOWING_COURSES + 2; offset++) {
-    const date = addDays(today, offset);
-    for (const c of coursesOf(date)) {
-      if (offset === 0 && toMinutes(c.end) <= now) continue; // already over
-      coming.push({
-        code: c.code,
-        label: c.label,
-        date,
-        day: relativeDayLabel(today, date),
-        start: c.start,
-        end: c.end,
-        room: c.room,
-        roomShort: c.room.split(/\s+/)[0] ?? "",
-        teacher: c.teacher,
-        color: c.color,
-      });
-    }
-  }
-  const first = coming[0];
-  const ongoing = first && first.date === today && toMinutes(first.start) <= now;
-  const current = ongoing
-    ? {
-        ...first,
-        progress: Math.min(1, (now - toMinutes(first.start)) / Math.max(1, toMinutes(first.end) - toMinutes(first.start))),
-        remainingMinutes: toMinutes(first.end) - now,
-      }
-    : null;
-  const next = ongoing ? (coming[1] ?? null) : (first ?? null);
-
-  const exam = exams
-    .map((e) => ({ ...e, inDays: daysBetween(today, e.date) }))
-    .filter((e) => e.inDays >= 0 && e.inDays <= EXAM_WINDOW_DAYS)
-    .sort((a, b) => a.inDays - b.inDays)[0];
-
+export function widgetFrom({ today, time, events, tasks, servers }: WidgetInput): WidgetData {
+  const exam = events.find((e) => e.exam);
+  const inDays = exam ? daysBetween(today, exam.date) : 0;
   return {
-    now: current,
-    next,
-    following: coming.slice(1, 1 + FOLLOWING_COURSES), // after the first course shown (current or next)
-    exam: exam ? { title: exam.title, date: exam.date, day: relativeDayLabel(today, exam.date), inDays: exam.inDays } : null,
-    tasks,
-    url,
+    events: events.slice(0, MAX_ROWS).map(({ title, place, date, start, end, exam }) => ({
+      title,
+      place,
+      date,
+      day: dayLabel(today, date),
+      start,
+      end,
+      exam,
+      now: date === today && start !== "" && start <= time,
+    })),
+    exam: exam && inDays <= EXAM_WINDOW_DAYS ? { title: exam.title, day: relativeDayLabel(today, exam.date), inDays } : null,
+    tasks: {
+      total: tasks.length,
+      first: tasks.slice(0, MAX_ROWS).map(({ title, when, severity }) => ({ title, when, urgent: severity === "urgent" })),
+    },
+    servers: servers && {
+      ...summary(servers),
+      state:
+        !servers.reachable || servers.stale
+          ? "unknown"
+          : failures(servers).length
+            ? "failure"
+            : openAlerts(servers).length
+              ? "warning"
+              : "ok",
+    },
   };
 }
 
-export async function buildWidget(date = new Date()): Promise<WidgetData> {
-  const today = toIsoDate(date);
-  const clock = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
-  const byCode = modulesByCode();
-  const toCourse = courseMapper(byCode);
-  const periods = readPeriods();
-  const exams = [
-    ...[...byCode.values()].flatMap((m) =>
-      m.exams.filter((e) => e.date && !e.done).map((e) => ({ title: `${e.name} · ${m.code}`, date: e.date! })),
-    ),
-    ...readAgenda()
-      .filter((e) => e.type === "exam")
-      .map((e) => ({ title: e.module ? `${e.title} · ${e.module}` : e.title, date: e.date })),
-  ];
+export async function buildWidget(): Promise<WidgetData> {
+  const { locale, jarvis } = config();
+  const day = today();
+  const time = new Date().toLocaleTimeString("fr-CH", { hour: "2-digit", minute: "2-digit", timeZone: locale.timeZone });
+  const [{ tasks }, servers] = await Promise.all([buildToday(), jarvis.enabled ? readServers().catch(() => null) : null]);
   return widgetFrom({
-    today,
-    clock,
-    coursesOf: (day) => blocksOfDay(periods, day).map(toCourse),
-    exams,
-    tasks: (await buildToday()).tasks.length,
-    url: `http://localhost:${config().server.port}`,
+    today: day,
+    time,
+    events: upcomingEvents(buildCalendar(day, addDays(day, DAYS_AHEAD)).days, day, time),
+    tasks,
+    servers,
   });
 }

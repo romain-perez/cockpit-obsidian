@@ -93,11 +93,22 @@ function focusWindow(classPattern: string, attempt = 1): void {
   );
 }
 
+/** Program that opens an address (obsidian://, vscode://) outside Hyprland. No shell: the address stays one argument. */
+export const opener = (platform: NodeJS.Platform = process.platform): string =>
+  platform === "win32" ? "explorer.exe" : platform === "darwin" ? "open" : "xdg-open";
+
+/** Starts a program and leaves it; a missing one must not stop the server. */
+function launch(command: string, argument: string): void {
+  const child = spawn(command, [argument], { detached: true, stdio: "ignore" });
+  child.on("error", (e) => console.warn(`Attention : ${command} ne démarre pas (${e.message}).`));
+  child.unref();
+}
+
 /** Opens a note; if Obsidian was not running, it starts on its workspace and we follow it. */
 export async function openInObsidian(link: string): Promise<void> {
   const { obsidian } = config().desktop;
   if (!hyprlandAvailable()) {
-    spawn("xdg-open", [link], { detached: true, stdio: "ignore" }).unref();
+    launch(opener(), link);
     return;
   }
   const wasRunning = await windowExists(obsidian.windowClass);
@@ -120,6 +131,8 @@ export async function openInObsidian(link: string): Promise<void> {
 export async function openInEditor(folder: string): Promise<void> {
   const { editor } = config().desktop;
   if (hyprlandAvailable()) await launchThroughHyprland(editor.command, folder);
-  else spawn(editor.command, [folder], { detached: true, stdio: "ignore" }).unref();
+  // On Windows, "code" is a script that only a shell can start: its address does the same
+  else if (process.platform === "win32") launch(opener(), `vscode://file/${folder.replaceAll("\\", "/")}`);
+  else launch(editor.command, folder);
   focusWindow(editor.windowClass);
 }

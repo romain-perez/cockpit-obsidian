@@ -1,21 +1,12 @@
 import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
-import {
-  clockLabel,
-  courseTitle,
-  dayLabel,
-  examShort,
-  gradePosition,
-  longDate,
-  notePathFromLink,
-  remainingLabel,
-  resolveExternalLink,
-  ringArc,
-  schoolDays,
-  visibleTasks,
-} from "../extras/obsidian-plugin/src/logic.ts";
-import { HOLOGRAM_COLORS, recolor, scopeCss, scopeSelector } from "../extras/obsidian-plugin/scope-css.ts";
-import type { SchoolDay, Task } from "../shared/types.ts";
+import { scopeCss, scopeSelector } from "../extras/obsidian-plugin/scope-css.ts";
+import { notePathFromLink, resolveExternalLink } from "../extras/obsidian-plugin/src/logic.ts";
+import { findNode, isRecent, projectOfPlugin, readProject, searchProject } from "../extras/obsidian-plugin/src/project.ts";
+import { isLocal, serverEnvironment } from "../extras/obsidian-plugin/src/server.ts";
 
 test("plugin: obsidian:// links of this vault become note paths, others stay outside", () => {
   const link = "obsidian://open?vault=vault&file=%C3%89cole%2F2%C3%A8me%20ann%C3%A9e%2FM295%20Back-End%2FS%C3%A9quence%206";
@@ -26,53 +17,11 @@ test("plugin: obsidian:// links of this vault become note paths, others stay out
   assert.equal(notePathFromLink("http://127.0.0.1:4321", "vault"), null);
 });
 
-test("plugin: remaining time and progress ring", () => {
-  assert.equal(remainingLabel(168), "2:48");
-  assert.equal(remainingLabel(5), "0:05");
-  assert.equal(remainingLabel(-3), "0:00");
-  const full = 2 * Math.PI * 48;
-  assert.deepEqual(ringArc(0, 48), { length: full, offset: full });
-  assert.equal(ringArc(0.25, 48).offset, full * 0.75);
-  assert.equal(ringArc(1.5, 48).offset, 0);
+test("plugin: links other than notes open outside Obsidian", () => {
+  assert.equal(resolveExternalLink("https://drive.google.com/x", "http://127.0.0.1:4321"), "https://drive.google.com/x");
+  assert.equal(resolveExternalLink("/api/google/connect", "http://127.0.0.1:4321"), "http://127.0.0.1:4321/api/google/connect");
+  assert.equal(resolveExternalLink("#school", "http://127.0.0.1:4321"), null);
 });
-
-test("plugin: school days skip the weekend, labels in French", () => {
-  const day = (date: string): SchoolDay => ({ date, courses: [], exams: [] });
-  const week = ["2026-11-28", "2026-11-29", "2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05"].map(day);
-  assert.deepEqual(
-    schoolDays(week).map((d) => d.date),
-    ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"],
-  );
-  assert.equal(dayLabel("2026-12-01"), "MAR 01");
-  assert.equal(longDate(new Date(2026, 10, 30, 9, 12)), "lundi 30 novembre");
-  assert.equal(clockLabel(new Date(2026, 10, 30, 9, 2)), "09:02");
-  assert.equal(examShort("TDC · M347"), "TDC");
-});
-
-test("plugin: course titles, CFC scale and tasks order", () => {
-  const modules = [{ code: "M426", title: "Développer un logiciel avec des méthodes agiles" }];
-  assert.equal(courseTitle({ code: "M426", label: "M426" }, modules), "Développer un logiciel avec des méthodes agiles");
-  assert.equal(courseTitle({ code: "ANGL", label: "Anglais" }, modules), "Anglais");
-  assert.ok(Math.abs(gradePosition(5.1) - 55) < 1e-9);
-  assert.equal(gradePosition(3), 0);
-  assert.equal(gradePosition(6.5), 100);
-  const task = (id: string, severity: Task["severity"]): Task => ({
-    id,
-    title: id,
-    detail: "",
-    when: "",
-    severity,
-    color: "",
-    fingerprint: id,
-  });
-  const { shown, more } = visibleTasks([task("a", "info"), task("b", "urgent"), task("c", "warning"), task("d", "urgent")], 3);
-  assert.deepEqual(
-    shown.map((t) => t.id),
-    ["b", "d", "c"],
-  );
-  assert.equal(more, 1);
-});
-
 test("plugin: the web stylesheet is scoped to the Cockpit tab", () => {
   const css = `/* comment */
 :root { --a: 1; }
@@ -94,11 +43,87 @@ body.dark .x { color: red; }
   assert.match(out, /@media \(prefers-reduced-motion: reduce\) \{\n\.app \.card \{/);
   assert.ok(!out.includes("comment"));
   assert.equal(scopeSelector(":root-x", ".app"), ".app :root-x");
-  assert.equal(recolor("a: rgba(242, 181, 140, 0.5); b: #F2B58C;", HOLOGRAM_COLORS), "a: rgba(95, 212, 255, 0.5); b: #5fd4ff;");
+  assert.match(scopeCss(".a { height: calc(100dvh - 24px); width: 50vw; }", ".x"), /calc\(100cqh - 24px\).*50cqw/s);
 });
 
-test("plugin: links other than notes open outside Obsidian", () => {
-  assert.equal(resolveExternalLink("https://drive.google.com/x", "http://127.0.0.1:4321"), "https://drive.google.com/x");
-  assert.equal(resolveExternalLink("/api/google/connect", "http://127.0.0.1:4321"), "http://127.0.0.1:4321/api/google/connect");
-  assert.equal(resolveExternalLink("#school", "http://127.0.0.1:4321"), null);
+/** Temporary folders with copies of the project; removed at the end. */
+function disk(run: (root: string, project: (path: string, files?: string[]) => string) => Promise<void>) {
+  return async () => {
+    const root = mkdtempSync(join(tmpdir(), "cockpit-disk-"));
+    const project = (path: string, files: string[] = ["server/modules/index.ts"]) => {
+      const folder = join(root, path);
+      mkdirSync(join(folder, "server", "modules"), { recursive: true });
+      writeFileSync(join(folder, "package.json"), JSON.stringify({ name: "cockpit" }));
+      for (const file of ["server/main.ts", ...files]) writeFileSync(join(folder, file), "");
+      return folder;
+    };
+    try {
+      await run(root, project);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  };
+}
+
+test(
+  "plugin: finds the project wherever it was cloned",
+  disk(async (root, project) => {
+    assert.equal(await searchProject([root]), null);
+    const other = join(root, "other");
+    mkdirSync(other);
+    writeFileSync(join(other, "package.json"), JSON.stringify({ name: "something-else" }));
+    const folder = project("Documents/dev/my-cockpit");
+    assert.deepEqual(await searchProject([root]), { folder, configured: false, current: true });
+    assert.equal((await readProject(other)) ?? null, null);
+  }),
+);
+
+test(
+  "plugin: a copy already set up wins, then an up-to-date one; vault, hidden folders and packages are skipped",
+  disk(async (root, project) => {
+    project("vault/copy");
+    project(".cache/copy");
+    project("site/node_modules/cockpit");
+    const vault = join(root, "vault");
+    assert.equal(await searchProject([root], [vault]), null);
+    project("old", []);
+    assert.equal((await searchProject([root], [vault]))?.current, false);
+    const recent = project("code/recent");
+    assert.equal((await searchProject([root], [vault]))?.folder, recent);
+    const configured = project("a/b/configured", ["server/modules/index.ts", "cockpit.config.json"]);
+    assert.equal((await searchProject([root], [vault]))?.folder, configured);
+  }),
+);
+
+test(
+  "plugin: installed as a link, it knows its own project",
+  { skip: process.platform === "win32" && "links need a special right on Windows" },
+  disk(async (root, project) => {
+    const folder = project("cockpit");
+    const dist = join(folder, "extras/obsidian-plugin/dist");
+    mkdirSync(dist, { recursive: true });
+    symlinkSync(dist, join(root, "link"));
+    assert.equal((await projectOfPlugin(join(root, "link")))?.folder, folder);
+    assert.equal(await projectOfPlugin(root), null);
+    assert.equal(await projectOfPlugin(join(root, "missing")), null);
+  }),
+);
+
+test("plugin: finds a Node recent enough", async () => {
+  assert.equal(await findNode(["no-such-program"]), null);
+  assert.equal((await findNode(["no-such-program", process.execPath]))?.version, process.versions.node);
+  assert.ok(isRecent("24.0.0") && isRecent("26.13.1") && !isRecent("22.20.0"));
+});
+
+test("plugin: only starts a server on this computer, with the open vault when nothing is configured", () => {
+  assert.ok(isLocal("http://127.0.0.1:4321") && isLocal("http://localhost:4321"));
+  assert.ok(!isLocal("https://cockpit.example.net") && !isLocal("nonsense"));
+  const project = { folder: "/p", configured: false, current: true };
+  assert.deepEqual(serverEnvironment(project, "http://127.0.0.1:4400", "/v", ["Travail", "Archives"]), {
+    COCKPIT_EXIT_WITH_PARENT: "1",
+    COCKPIT_PORT: "4400",
+    COCKPIT_VAULT: "/v",
+    COCKPIT_EXCLUDED: "Travail|Archives",
+  });
+  assert.equal("COCKPIT_VAULT" in serverEnvironment({ ...project, configured: true }, "http://127.0.0.1:4321", "/v", []), false);
 });

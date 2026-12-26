@@ -1,61 +1,84 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { widgetFrom } from "../server/widget.ts";
-import type { Course } from "../shared/types.ts";
+import type { ServersData } from "../shared/types.ts";
+import type { Upcoming } from "../shared/upcoming.ts";
 
-const course = (code: string, start: string, end: string, room = "F119 Labo ICT"): Course => ({
-  code,
-  label: code,
+const event = (title: string, date: string, start = "", end = "", exam = false): Upcoming => ({
+  key: title,
+  title,
+  date,
   start,
   end,
-  room,
-  teacher: "Prof",
-  color: "#c084fc",
+  exam,
+  place: "",
+  event: null,
   link: null,
 });
-// Wednesday 18: Maths then M295; Thursday 19: M347; Friday 20: M295 (+ exam)
-const week: Record<string, Course[]> = {
-  "2026-11-18": [course("Maths", "10:30", "12:00", "E302"), course("M295", "12:45", "16:50")],
-  "2026-11-19": [course("M347", "07:55", "12:00", "E304 ICT")],
-  "2026-11-20": [course("M295", "07:55", "12:00")],
+const input = {
+  today: "2026-11-18",
+  time: "14:55",
+  events: [
+    event("Dentiste", "2026-11-18", "14:30", "15:30"),
+    event("Repas", "2026-11-19", "19:00"),
+    event("Test 3 · M295", "2026-11-20", "07:55", "", true),
+    event("Congé", "2026-11-23"),
+    event("Cinéma", "2026-11-28", "20:00"),
+  ],
+  tasks: [
+    { title: "Refcard", when: "demain", severity: "urgent" as const },
+    { title: "Séquence", when: "", severity: "info" as const },
+  ],
+  servers: null,
 };
-const input = (clock: string, today = "2026-11-18") => ({
-  today,
-  clock,
-  coursesOf: (date: string) => week[date] ?? [],
-  exams: [{ title: "Test 3 · M295", date: "2026-11-20" }],
-  tasks: 3,
-  url: "http://localhost:4321",
-});
+const servers: ServersData = {
+  reachable: true,
+  error: null,
+  checkedAt: 1,
+  stale: false,
+  site: null,
+  machines: [],
+  backups: [],
+  alerts: [],
+};
 
-test("during a course: progress, time left, then the following courses", () => {
-  const w = widgetFrom(input("14:55"));
-  assert.equal(w.now?.code, "M295");
-  assert.equal(w.now?.roomShort, "F119");
-  assert.equal(w.now?.remainingMinutes, 115);
-  assert.ok(w.now!.progress > 0.5 && w.now!.progress < 0.55);
-  assert.equal(w.next?.code, "M347");
-  assert.equal(w.next?.day, "demain");
+test("bar widget: next events, the one going on is marked", () => {
+  const { events } = widgetFrom(input);
   assert.deepEqual(
-    w.following.map((c) => c.code),
-    ["M347", "M295"],
+    events.map((e) => [e.title, e.day, e.now]),
+    [
+      ["Dentiste", "aujourd'hui", true],
+      ["Repas", "demain", false],
+      ["Test 3 · M295", "ven. 20", false],
+      ["Congé", "lun. 23", false],
+    ],
   );
+  assert.equal(widgetFrom({ ...input, events: [event("Loin", "2027-01-15")] }).events[0].day, "ven. 15 janv.");
+  // later today, or the whole day: not "now"
+  assert.equal(widgetFrom({ ...input, time: "14:00" }).events[0].now, false);
+  assert.equal(widgetFrom({ ...input, events: [event("Congé", "2026-11-18")] }).events[0].now, false);
 });
 
-test("between two courses and after the last one", () => {
-  const between = widgetFrom(input("12:20"));
-  assert.equal(between.now, null);
-  assert.equal(between.next?.code, "M295");
-  assert.equal(between.next?.day, "aujourd'hui");
-  const evening = widgetFrom(input("18:00"));
-  assert.equal(evening.now, null);
-  assert.equal(evening.next?.code, "M347");
+test("bar widget: next exam within a week, even after the rows shown", () => {
+  assert.deepEqual(widgetFrom(input).exam, { title: "Test 3 · M295", day: "ven. 20", inDays: 2 });
+  assert.equal(widgetFrom({ ...input, today: "2026-11-10" }).exam, null);
+  assert.equal(widgetFrom({ ...input, events: [] }).exam, null);
 });
 
-test("exam within 7 days, nothing when there is no course nor exam", () => {
-  assert.deepEqual(widgetFrom(input("08:00")).exam, { title: "Test 3 · M295", date: "2026-11-20", day: "ven. 20", inDays: 2 });
-  const empty = widgetFrom({ ...input("08:00", "2026-12-24"), exams: [] });
-  assert.equal(empty.now, null);
-  assert.equal(empty.next, null);
-  assert.equal(empty.exam, null);
+test("bar widget: tasks", () => {
+  const { tasks } = widgetFrom(input);
+  assert.equal(tasks.total, 2);
+  assert.deepEqual(tasks.first[0], { title: "Refcard", when: "demain", urgent: true });
+});
+
+test("bar widget: state of the servers", () => {
+  const state = (data: Partial<ServersData>) => widgetFrom({ ...input, servers: { ...servers, ...data } }).servers?.state;
+  const alert = { key: "a", title: "Le Pi ne répond plus", start: 1, end: null, critical: true };
+  assert.equal(widgetFrom(input).servers, null);
+  assert.equal(state({}), "ok");
+  assert.equal(state({ alerts: [{ ...alert, end: 2 }] }), "ok");
+  assert.equal(state({ alerts: [{ ...alert, critical: false }] }), "warning");
+  assert.equal(state({ alerts: [alert] }), "failure");
+  assert.equal(state({ alerts: [alert], stale: true }), "unknown");
+  assert.equal(state({ reachable: false }), "unknown");
 });

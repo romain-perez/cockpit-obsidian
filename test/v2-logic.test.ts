@@ -9,10 +9,10 @@ import { readLayout, saveLayout } from "../server/modules/home/store.ts";
 import { changeTile, completeLayout, moveTile, parseLayout, placeTile, type HomeLayout } from "../shared/home-layout.ts";
 import { parseQuickAdd } from "../shared/quick-add.ts";
 import type { AgendaEvent, CalendarDay } from "../shared/types.ts";
-import { monthDays, upcomingEvents } from "../src/v2/agenda/upcoming.ts";
-import { isEmbedded } from "../src/v2/embedded.ts";
-import { parseRoute } from "../src/v2/routes.ts";
-import { goesThrough, intentOf, neighbourOf, pagePosition, stretchAt } from "../src/v2/swipe.ts";
+import { monthDays, upcomingEvents } from "../src/agenda/upcoming.ts";
+import { isEmbedded } from "../src/embedded.ts";
+import { parseRoute } from "../src/routes.ts";
+import { goesThrough, intentOf, neighbourOf, pagePosition, stretchAt } from "../src/swipe.ts";
 import { createTestVault } from "./helpers.ts";
 
 const FRIDAY = "2026-12-25";

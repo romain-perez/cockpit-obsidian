@@ -3,7 +3,7 @@
   "name": "Cockpit",
   "version": "1.5.0",
   "minAppVersion": "1.8.0",
-  "description": "Tout le Cockpit dans un onglet Obsidian (style Hologramme). Passe par le serveur du Cockpit pour les données et les actions.",
+  "description": "Tout le Cockpit dans un onglet Obsidian. Trouve le projet sur l'ordinateur et démarre son serveur s'il ne tourne pas.",
   "author": "Romain Perez",
   "isDesktopOnly": true
 }

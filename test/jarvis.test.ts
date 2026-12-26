@@ -12,7 +12,7 @@ import { jarvisModule } from "../server/modules/jarvis/index.ts";
 import { buildJarvisState } from "../server/modules/jarvis/state.ts";
 import type { AgendaEvent, JarvisState } from "../shared/types.ts";
 import { parseInline, parseMarkdown, plainText } from "../shared/jarvis-markdown.ts";
-import { spokenSentences } from "../src/v2/jarvis/speech.ts";
+import { spokenSentences } from "../src/jarvis/speech.ts";
 import { createTestVault } from "./helpers.ts";
 
 const event = { date: "2026-12-29", start: "14:00", title: "Dentiste" } as AgendaEvent;

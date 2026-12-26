@@ -1,0 +1,56 @@
+/* Themes of the interface: a theme only sets these variables (every color of styles.css comes from here). */
+:root,
+:root[data-theme="monarque"] {
+  color-scheme: dark;
+  --bg: #0a080f;
+  --tile: #17131f;
+  --tile-quiet: #110e18;
+  --tile-raised: #2a2338;
+  --hero: #241246;
+  --hero-button: #150a2c;
+  --shadow-1: #41208a;
+  --shadow-2: #6a3bd6;
+  --shadow-3: #a67cff;
+  --text: #f1ecfb;
+  --text-soft: #c3b9d8;
+  --text-muted: #b3a9c9;
+  --text-faint: #8a80a0;
+  --accent: #b79bff;
+  --accent-soft: #d6c6ff;
+  --action: #e3d8ff;
+  --on-action: #241246;
+  --selected: #57309f;
+  --today: #342b47;
+  --line: #5a3fa8;
+  /* bar of the phone: what is behind shows through */
+  --glass: rgb(36 18 70 / 0.58);
+  --glass-edge: rgb(214 198 255 / 0.2);
+  --glass-drop: rgb(183 155 255 / 0.2);
+  --glass-shine: rgb(255 255 255 / 0.4);
+  --blue: #8fb8ff;
+  --pink: #dd9cf0;
+  /* initials of the favorites */
+  --tone-0: #b79bff;
+  --tone-1: #8fb8ff;
+  --tone-2: #dd9cf0;
+  --tone-3: #7fe0a5;
+  --tone-4: #ffb27a;
+  --tone-5: #7dd3fc;
+  --tone-6: #f5d06b;
+  /* where money goes: distinct for color-blind eyes too, checked on --tile */
+  --money-charge: #7f5be6;
+  --money-bill: #e76624;
+  --money-saved: #00a888;
+  --money-repaid: #dd6fc0;
+  --money-free: #5b5270;
+  --danger: #ff7a85; /* real problems only */
+  --danger-soft: #ffb3ba;
+  --alert: #5c1526;
+  --on-alert: #ffd5d9;
+  --danger-action: #ffe1e4;
+  --on-danger-action: #4a0d1b;
+  --ok: #7fe0a5;
+  --radius-tile: 18px;
+  --radius-control: 12px;
+  --font: "Kanit", "Segoe UI", system-ui, sans-serif;
+}
